@@ -1,0 +1,36 @@
+# Render Blueprint: one free web service. Secrets are entered in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: qoyn-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.main
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: HOST
+        value: 0.0.0.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO_PRIVATE
+        value: "false"
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: INVITE_INBOX
+        sync: false
+      - key: RUNS_PER_HOUR
+        value: "30"

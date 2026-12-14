@@ -1,0 +1,75 @@
+skill_id,label,label_ar,aliases,category,role
+html_css,HTML and CSS,HTML و CSS,html|css|html5|css3|صفحات ويب|تصميم صفحات,web,frontend
+javascript,JavaScript,جافاسكربت,js|javascript|es6|جافا سكريبت,web,frontend
+typescript,TypeScript,تايب سكربت,ts|typescript,web,frontend
+react,React,React,reactjs|react.js|رياكت,web,frontend
+vue,Vue.js,Vue,vue|vuejs|nuxt,web,frontend
+nextjs,Next.js,Next.js,next|nextjs,web,frontend
+responsive_design,responsive web design,تصميم متجاوب,responsive|mobile friendly|يشتغل عالموبايل|متجاوب,web,frontend
+web_accessibility,web accessibility,إتاحة الويب,a11y|wcag|accessibility,web,frontend
+php,PHP,PHP,php|php8,backend,backend
+laravel,Laravel,Laravel,laravel|لارافيل,backend,backend
+python,Python,بايثون,python|python3|بايثون,backend,backend
+django,Django,Django,django,backend,backend
+fastapi,FastAPI,FastAPI,fastapi|flask,backend,backend
+nodejs,Node.js,Node.js,node|nodejs|express|nest,backend,backend
+java,Java,جافا,java|spring|spring boot,backend,backend
+csharp_dotnet,C# and .NET,C# و .NET,c#|.net|asp.net|dotnet,backend,backend
+rest_api,REST API design,تصميم واجهات REST,api|rest|restful|web services|ربط أنظمة,backend,backend
+authentication,user authentication and authorisation,تسجيل الدخول والصلاحيات,login|auth|oauth|jwt|تسجيل دخول|صلاحيات,backend,backend
+sql,SQL,SQL,sql|queries|استعلامات,data_store,backend
+mysql,MySQL,MySQL,mysql|mariadb,data_store,backend
+postgresql,PostgreSQL,PostgreSQL,postgres|postgresql,data_store,backend
+mongodb,MongoDB,MongoDB,mongo|mongodb|nosql,data_store,backend
+firebase,Firebase,Firebase,firebase|firestore,data_store,backend
+payment_gateway,online payment integration,ربط الدفع الإلكتروني,payment|stripe|paypal|checkout|دفع إلكتروني|بوابة دفع|فيزا|كليك|cliq,commerce,backend
+websockets,real-time messaging (WebSockets),التحديث اللحظي,websocket|realtime|socket.io|لحظي,backend,backend
+flutter,Flutter,Flutter,flutter|dart|فلاتر,mobile,mobile
+react_native,React Native,React Native,react native|expo,mobile,mobile
+android_kotlin,Android (Kotlin),أندرويد,android|kotlin|أندرويد,mobile,mobile
+ios_swift,iOS (Swift),iOS,ios|swift|swiftui|آيفون,mobile,mobile
+push_notifications,push notifications,الإشعارات الفورية,push|fcm|notifications|إشعارات,mobile,mobile
+data_analysis,data analysis,تحليل البيانات,analysis|pandas|analytics|تحليل,data,data
+power_bi,Power BI,Power BI,powerbi|power bi|باور بي آي,data,data
+excel_advanced,advanced spreadsheets,إكسل متقدم,excel|spreadsheets|google sheets|إكسل|شيتات,data,data
+etl,data pipelines (ETL),تجميع ونقل البيانات,etl|pipeline|data import|استيراد بيانات,data,data
+data_visualization,data visualisation and dashboards,لوحات المؤشرات والرسوم,dashboard|charts|visualization|داشبورد|لوحة تحكم|تقارير,data,data
+statistics,statistics,الإحصاء,statistics|forecast|تنبؤ|إحصاء,data,data
+machine_learning,machine learning,تعلم الآلة,ml|machine learning|scikit-learn|model,ai,ai
+nlp,natural language processing,معالجة اللغة الطبيعية,nlp|text classification|sentiment,ai,ai
+arabic_nlp,Arabic language processing,معالجة اللغة العربية,arabic nlp|لهجة|عربي|تحليل نصوص عربية,ai,ai
+computer_vision,computer vision,الرؤية الحاسوبية,vision|opencv|image recognition|صور|كاميرا,ai,ai
+llm_integration,LLM API integration,ربط النماذج اللغوية,llm|gpt|gemini|ai assistant|ذكاء اصطناعي,ai,ai
+chatbot_dev,chatbot development,بناء روبوتات المحادثة,chatbot|bot|شات بوت|رد آلي,ai,ai
+recommendation_systems,recommendation systems,أنظمة التوصية,recommendation|recommender|توصيات|اقتراحات,ai,ai
+ui_design,user interface design,تصميم الواجهات,ui|interface|واجهة|تصميم,design,design
+ux_research,user experience research,بحث تجربة المستخدم,ux|usability|تجربة المستخدم,design,design
+figma,Figma,Figma,figma|prototype|نموذج تصميم,design,design
+branding,visual branding,الهوية البصرية,brand|logo|هوية بصرية|شعار,design,design
+git,Git version control,Git,git|github|version control,devops,devops
+docker,Docker,Docker,docker|containers,devops,devops
+ci_cd,CI/CD,التكامل والنشر المستمر,ci|cd|github actions|pipeline,devops,devops
+linux_admin,Linux administration,إدارة لينكس,linux|server|سيرفر|خادم,devops,devops
+cloud_aws,cloud services (AWS),الخدمات السحابية,aws|cloud|azure|gcp|سحابة,devops,devops
+web_hosting,web hosting and deployment,الاستضافة والنشر,hosting|deploy|domain|استضافة|دومين|رفع الموقع,devops,devops
+cybersecurity,web application security,أمن تطبيقات الويب,security|owasp|أمن|حماية,devops,devops
+manual_testing,manual software testing,الاختبار اليدوي,testing|qa|test cases|اختبار,qa,qa
+automated_testing,automated testing,الاختبار المؤتمت,pytest|jest|unit tests|automation testing,qa,qa
+selenium,Selenium / end-to-end testing,اختبار الواجهات المؤتمت,selenium|playwright|cypress|e2e,qa,qa
+project_management,project management,إدارة المشاريع,agile|scrum|management|إدارة مشروع,product,product
+technical_writing,technical writing,الكتابة التقنية,documentation|docs|توثيق,product,product
+wordpress,WordPress,ووردبريس,wordpress|woocommerce|ووردبريس,commerce,frontend
+ecommerce_platforms,e-commerce platforms,منصات التجارة الإلكترونية,shopify|woocommerce|ecommerce|متجر إلكتروني|سلة|زد,commerce,backend
+seo,search engine optimisation,تحسين محركات البحث,seo|google ranking|ظهور بجوجل,marketing,frontend
+digital_marketing,digital marketing,التسويق الرقمي,marketing|social media|instagram|تسويق|سوشال ميديا,marketing,product
+whatsapp_api,WhatsApp Business API,واجهة واتساب للأعمال,whatsapp|واتساب|واتس,commerce,backend
+maps_api,maps and geolocation,الخرائط وتحديد المواقع,maps|google maps|gps|location|خريطة|موقع|توصيل,backend,backend
+arabic_localization,Arabic / RTL localisation,دعم العربية واتجاه RTL,rtl|arabic ui|localization|عربي|تعريب,web,frontend
+inventory_systems,inventory management systems,أنظمة المخزون,inventory|stock|مخزون|مستودع|بضاعة,commerce,backend
+pos_integration,point-of-sale integration,ربط نقاط البيع,pos|cashier|كاشير|نقطة بيع,commerce,backend
+erp_integration,ERP integration,ربط أنظمة ERP,erp|odoo|accounting system|محاسبة|أودو,commerce,backend
+booking_systems,booking and scheduling systems,أنظمة الحجز والمواعيد,booking|appointments|calendar|حجز|مواعيد,commerce,backend
+iot_embedded,IoT and embedded firmware,إنترنت الأشياء والأنظمة المدمجة,iot|arduino|esp32|sensors|حساسات|أجهزة,hardware,iot
+solidity,blockchain smart contracts (Solidity),العقود الذكية على البلوكتشين,blockchain|solidity|smart contract|web3|بلوكتشين|عملات رقمية,blockchain,blockchain
+ar_development,augmented reality (ARKit/ARCore),الواقع المعزز,ar|augmented reality|arkit|arcore|واقع معزز,xr,xr
+sap_abap,SAP ERP integration (ABAP),ربط أنظمة SAP,sap|abap|ساب,commerce,erp

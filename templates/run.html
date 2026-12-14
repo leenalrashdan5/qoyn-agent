@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}تشغيل الوكيل{% endblock %}
+{% block body %}
+<section class="hero" style="padding-bottom:18px">
+  <div class="row between">
+    <div>
+      <div class="muted small">تشغيل رقم <span class="mono">{{ run.id }}</span> · بدأ {{ run.created_at | localtime("%H:%M") }}</div>
+      <h1 style="font-size:25px;margin-top:4px">{{ (run.state.requirements or {}).project_title or "الوكيل يعمل على وصف المشروع" }}</h1>
+    </div>
+    <a class="btn" href="/">وصف جديد</a>
+  </div>
+  <details style="margin-top:10px"><summary>نص الوصف الأصلي</summary><div class="card tight small" style="margin-top:8px;white-space:pre-wrap">{{ run.brief }}</div></details>
+</section>
+<div id="live" data-run="{{ run.id }}">{% include "_live.html" %}</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const live = document.getElementById('live'), id = live.dataset.run;
+  let last = '';
+  async function tick() {
+    const open = [...live.querySelectorAll('details[open][data-k]')].map(d => d.dataset.k);
+    try {
+      const r = await fetch(`/runs/${id}/live`, {cache: 'no-store'});
+      const html = await r.text();
+      if (html !== last) {
+        last = html; live.innerHTML = html;
+        open.forEach(k => { const d = live.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
+      }
+    } catch (e) {}
+    const st = live.querySelector('[data-status]')?.dataset.status;
+    if (['planning', 'running'].includes(st)) setTimeout(tick, 1200);
+  }
+  last = live.innerHTML; tick();
+  live.addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.innerHTML = '<span class="spinner"></span> جارٍ الإرسال…'; } });
+})();
+</script>
+{% endblock %}

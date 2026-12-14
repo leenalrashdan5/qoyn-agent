@@ -1,0 +1,234 @@
+"""SQLite store: student pool, skills catalog, runs, steps, tool calls and audit log.
+
+SQLite ships with Python, so the app needs no database server.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import sqlite3
+import threading
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from typing import Any, Iterator
+
+from ..config import DATA_DIR, DB_PATH
+
+_lock = threading.RLock()
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS skills (
+    skill_id TEXT PRIMARY KEY, label TEXT, label_ar TEXT, aliases TEXT, category TEXT, role TEXT
+);
+CREATE TABLE IF NOT EXISTS students (
+    id TEXT PRIMARY KEY, name TEXT, email TEXT, major TEXT, year INTEGER,
+    roles TEXT, available_hours INTEGER, active_project TEXT
+);
+CREATE TABLE IF NOT EXISTS student_skills (
+    student_id TEXT, skill_id TEXT, level INTEGER, evidence TEXT, evidence_ref TEXT,
+    PRIMARY KEY (student_id, skill_id)
+);
+CREATE TABLE IF NOT EXISTS runs (
+    id TEXT PRIMARY KEY, created_at TEXT, updated_at TEXT, brief TEXT, status TEXT,
+    status_detail TEXT, plan_versions TEXT, state TEXT
+);
+CREATE TABLE IF NOT EXISTS steps (
+    run_id TEXT, idx INTEGER, action TEXT, reason TEXT, status TEXT, started_at TEXT,
+    ended_at TEXT, output TEXT, error TEXT, plan_version INTEGER,
+    PRIMARY KEY (run_id, idx)
+);
+CREATE TABLE IF NOT EXISTS tool_calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, tool TEXT, operation TEXT,
+    status TEXT, latency_ms INTEGER, summary TEXT
+);
+CREATE TABLE IF NOT EXISTS audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, actor TEXT, event TEXT, detail TEXT
+);
+CREATE TABLE IF NOT EXISTS assignments (
+    student_id TEXT, run_id TEXT, created_at TEXT, PRIMARY KEY (student_id, run_id)
+);
+"""
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+@contextmanager
+def connect() -> Iterator[sqlite3.Connection]:
+    with _lock:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH, timeout=30)
+        conn.row_factory = sqlite3.Row
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def init_db() -> None:
+    with connect() as c:
+        c.executescript(SCHEMA)
+
+
+def is_seeded() -> bool:
+    with connect() as c:
+        return c.execute("SELECT COUNT(*) FROM students").fetchone()[0] > 0
+
+
+def seed(force: bool = False) -> dict[str, int]:
+    """Load data/students.json and data/esco_skills.csv into SQLite."""
+    init_db()
+    students = json.loads((DATA_DIR / "students.json").read_text(encoding="utf-8"))["students"]
+    with open(DATA_DIR / "esco_skills.csv", encoding="utf-8", newline="") as f:
+        skills = list(csv.DictReader(f))
+    with connect() as c:
+        if force:
+            for t in ("skills", "students", "student_skills", "assignments"):
+                c.execute(f"DELETE FROM {t}")
+        c.executemany(
+            "INSERT OR REPLACE INTO skills VALUES (:skill_id,:label,:label_ar,:aliases,:category,:role)", skills)
+        for s in students:
+            c.execute("INSERT OR REPLACE INTO students VALUES (?,?,?,?,?,?,?,?)",
+                      (s["id"], s["name"], s["email"], s["major"], s["year"], json.dumps(s["roles"]),
+                       s["available_hours"], s["active_project"]))
+            for k in s["skills"]:
+                c.execute("INSERT OR REPLACE INTO student_skills VALUES (?,?,?,?,?)",
+                          (s["id"], k["skill"], k["level"], k["evidence"], k.get("evidence_ref")))
+    return {"students": len(students), "skills": len(skills)}
+
+
+# ---------- catalog & students ----------
+
+def skill_catalog() -> list[dict]:
+    with connect() as c:
+        return [dict(r) for r in c.execute("SELECT * FROM skills ORDER BY skill_id")]
+
+
+def load_students() -> list[dict]:
+    """All students with their skills and their current active assignment, if any."""
+    with connect() as c:
+        rows = [dict(r) for r in c.execute("SELECT * FROM students ORDER BY id")]
+        skills: dict[str, list[dict]] = {}
+        for r in c.execute("SELECT * FROM student_skills"):
+            skills.setdefault(r["student_id"], []).append(dict(r))
+        assigned = {r["student_id"]: r["run_id"] for r in c.execute("SELECT * FROM assignments")}
+    for r in rows:
+        r["roles"] = json.loads(r["roles"])
+        r["skills"] = {k["skill_id"]: k for k in skills.get(r["id"], [])}
+        if not r["active_project"] and r["id"] in assigned:
+            r["active_project"] = f"run {assigned[r['id']]}"
+    return rows
+
+
+def pool_stats() -> dict[str, int]:
+    with connect() as c:
+        return {
+            "students": c.execute("SELECT COUNT(*) FROM students").fetchone()[0],
+            "skills": c.execute("SELECT COUNT(*) FROM skills").fetchone()[0],
+            "busy": c.execute("SELECT COUNT(*) FROM students WHERE active_project IS NOT NULL").fetchone()[0]
+            + c.execute("SELECT COUNT(DISTINCT student_id) FROM assignments").fetchone()[0],
+        }
+
+
+def record_assignments(run_id: str, student_ids: list[str]) -> None:
+    with connect() as c:
+        for sid in student_ids:
+            c.execute("INSERT OR IGNORE INTO assignments VALUES (?,?,?)", (sid, run_id, now_iso()))
+
+
+def release_assignments(run_id: str) -> None:
+    with connect() as c:
+        c.execute("DELETE FROM assignments WHERE run_id=?", (run_id,))
+
+
+# ---------- runs ----------
+
+def create_run(run_id: str, brief: str) -> None:
+    ts = now_iso()
+    with connect() as c:
+        c.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",
+                  (run_id, ts, ts, brief, "planning", "", "[]", "{}"))
+
+
+def runs_last_hour() -> int:
+    since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="seconds")
+    with connect() as c:
+        return c.execute("SELECT COUNT(*) FROM runs WHERE created_at >= ?", (since,)).fetchone()[0]
+
+
+def get_run(run_id: str) -> dict | None:
+    with connect() as c:
+        r = c.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+    if not r:
+        return None
+    d = dict(r)
+    d["plan_versions"] = json.loads(d["plan_versions"] or "[]")
+    d["state"] = json.loads(d["state"] or "{}")
+    return d
+
+
+def list_runs(limit: int = 12) -> list[dict]:
+    with connect() as c:
+        rows = c.execute("SELECT id, created_at, brief, status FROM runs ORDER BY created_at DESC LIMIT ?",
+                         (limit,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def update_run(run_id: str, **fields: Any) -> None:
+    sets, vals = [], []
+    for k, v in fields.items():
+        if k in ("plan_versions", "state"):
+            v = json.dumps(v, ensure_ascii=False)
+        sets.append(f"{k}=?")
+        vals.append(v)
+    sets.append("updated_at=?")
+    vals.append(now_iso())
+    with connect() as c:
+        c.execute(f"UPDATE runs SET {', '.join(sets)} WHERE id=?", (*vals, run_id))
+
+
+# ---------- steps ----------
+
+def replace_pending_steps(run_id: str, steps: list[dict], plan_version: int) -> None:
+    """Drop not-yet-started steps and write the new remaining plan after the finished ones."""
+    with connect() as c:
+        c.execute("DELETE FROM steps WHERE run_id=? AND status='pending'", (run_id,))
+        start = c.execute("SELECT COALESCE(MAX(idx)+1, 0) FROM steps WHERE run_id=?", (run_id,)).fetchone()[0]
+        for i, s in enumerate(steps):
+            c.execute("INSERT INTO steps (run_id, idx, action, reason, status, plan_version) VALUES (?,?,?,?,?,?)",
+                      (run_id, start + i, s["action"], s.get("reason", ""), "pending", plan_version))
+
+
+def get_steps(run_id: str) -> list[dict]:
+    with connect() as c:
+        rows = c.execute("SELECT * FROM steps WHERE run_id=? ORDER BY idx", (run_id,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["output"] = json.loads(d["output"]) if d["output"] else None
+        out.append(d)
+    return out
+
+
+def update_step(run_id: str, idx: int, **fields: Any) -> None:
+    if "output" in fields:
+        fields["output"] = json.dumps(fields["output"], ensure_ascii=False)
+    sets = ", ".join(f"{k}=?" for k in fields)
+    with connect() as c:
+        c.execute(f"UPDATE steps SET {sets} WHERE run_id=? AND idx=?", (*fields.values(), run_id, idx))
+
+
+# ---------- tool calls & audit ----------
+
+def log_tool_call(run_id: str | None, tool: str, operation: str, status: str, latency_ms: int,
+                  summary: str = "") -> None:
+    with connect() as c:
+        c.execute("INSERT INTO tool_calls (run_id, ts, tool, operation, status, latency_ms, summary) "
+                  "VALUES (?,?,?,?,?,?,?)", (run_id, now_iso(), tool, operation, status, latency_ms, summary[:500]))
+
+
+def get_tool_calls(run_id: str) -> list[dict]:
+    with connect() as c:
+        return [dict(r) for r in c.execute("SELECT * FROM tool_calls WHERE run_id=? ORDER BY id", (run_id,))]

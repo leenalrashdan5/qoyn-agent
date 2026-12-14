@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}QOYN{% endblock %} · وكيل تشكيل فرق المشاريع</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="logo">Q</span><span>QOYN<small>من حاجة الشركة إلى فريق طلاب مُختار</small></span></a>
+    {% set labels = ["وصف المشروع", "تشغيل الوكيل", "الموافقة", "النتيجة"] %}
+    <nav class="stepper" aria-label="المراحل">
+      {% for l in labels %}
+        <span class="{% if screen == loop.index %}on{% elif screen and screen > loop.index %}past{% endif %}"><b>{{ loop.index }}</b>{{ l }}</span>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main><div class="wrap">{% block body %}{% endblock %}</div></main>
+<footer class="wrap footer row between">
+  <span>كل بيانات الطلاب والشركات في هذا النموذج وهمية ومولّدة للاختبار.</span>
+  <span class="row">{% for k, t in tools.items() %}<span class="pill {{ 'ok' if t.ok else 'danger' }}"><span class="dot"></span>{{ t.label }}</span>{% endfor %}</span>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

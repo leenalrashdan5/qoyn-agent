@@ -1,0 +1,261 @@
+"""QOYN agent — web app entry point.
+
+    pip install -r requirements.txt
+    python -m app.main          # then open http://127.0.0.1:8000
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import uvicorn
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from . import audit, executor, planner
+from .config import DATA_DIR, ROOT, settings
+from .matching import EVIDENCE_AR
+from .tools import store
+
+app = FastAPI(title="QOYN Agent", docs_url=None, redoc_url=None)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+templates = Jinja2Templates(directory=ROOT / "templates")
+
+MIN_BRIEF, MAX_BRIEF = 20, 6000
+STATUS_AR = {
+    "planning": ("الوكيل يخطط", "info"), "running": ("قيد التنفيذ", "info"),
+    "waiting_clarification": ("بانتظار إجابة الشركة", "warn"), "waiting_approval": ("بانتظار الموافقة البشرية", "warn"),
+    "done": ("اكتمل", "ok"), "failed": ("توقف بسبب خطأ", "danger"), "rejected": ("رُفض المقترح", "danger"),
+    "invalid_input": ("مدخل غير صالح", "danger"),
+}
+STEP_STATUS_AR = {"pending": "بالانتظار", "running": "يعمل الآن", "done": "تم", "failed": "فشل", "waiting": "متوقف",
+                  "edited": "عُدِّل", "rejected": "رُفض", "skipped": "أُلغي", "blocked": "حُجب"}
+EVENT_AR = {
+    "brief_submitted": "استلام وصف المشروع", "plan_created": "الوكيل أنشأ الخطة", "replanned": "الوكيل أعاد التخطيط",
+    "clarification_requested": "سؤال توضيحي للشركة", "clarification_answered": "إجابة الشركة",
+    "paused_for_clarification": "توقف بانتظار الإجابة", "paused_for_approval": "توقف بانتظار الموافقة",
+    "approval_granted": "✅ موافقة بشرية", "approval_rejected": "❌ رفض بشري", "approval_edit_requested": "✏️ طلب تعديل",
+    "github_repo_created": "إنشاء مستودع GitHub", "invitations_sent": "إرسال الدعوات", "run_completed": "اكتمل المسار",
+    "step_failed": "فشل خطوة", "retry_requested": "طلب إعادة المحاولة", "planning_failed": "فشل التخطيط",
+    "input_rejected": "رفض المدخل", "external_action_blocked": "حُجب إجراء خارجي", "replan_failed": "فشل إعادة التخطيط",
+    "unexpected_error": "خطأ غير متوقع", "replan_skipped": "تخطي إعادة التخطيط",
+}
+
+
+def localtime(ts: str | None, fmt: str = "%H:%M:%S") -> str:
+    if not ts:
+        return ""
+    try:
+        return datetime.fromisoformat(ts).astimezone(ZoneInfo(settings.timezone)).strftime(fmt)
+    except Exception:
+        return ts
+
+
+def event_ar(e: str) -> str:
+    if e.startswith("step_done:"):
+        return "✓ " + planner.LABELS_AR.get(e.split(":", 1)[1], e)
+    return EVENT_AR.get(e, e)
+
+
+templates.env.filters["localtime"] = localtime
+templates.env.filters["event_ar"] = event_ar
+templates.env.filters["tojson_pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
+templates.env.filters["jcompact"] = lambda v: json.dumps(v, ensure_ascii=False)
+templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS=planner.ACTIONS, TOOL_AR=planner.TOOL_AR,
+                             STATUS_AR=STATUS_AR, STEP_STATUS_AR=STEP_STATUS_AR, EVIDENCE_AR=EVIDENCE_AR)
+
+
+def sample_briefs() -> list[dict]:
+    out = []
+    for p in sorted((DATA_DIR / "briefs").glob("*.json")):
+        try:
+            out.append(json.loads(p.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            continue
+    return out
+
+
+def _page(request: Request, name: str, **ctx) -> HTMLResponse:
+    return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(), **ctx})
+
+
+def _run_or_404(request: Request, run_id: str):
+    run = store.get_run(run_id)
+    if not run:
+        return None, _page(request, "error.html", title="غير موجود", message="لم يتم العثور على هذا التشغيل.",
+                           screen=0)
+    return run, None
+
+
+# ------------------------------------------------------------------ pages
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request, error: str = "", brief: str = ""):
+    return _page(request, "index.html", briefs=sample_briefs(), runs=store.list_runs(), stats=store.pool_stats(),
+                 error=error, brief=brief, screen=1)
+
+
+@app.post("/runs")
+def create_run(request: Request, brief: str = Form("")):
+    text = (brief or "").strip()
+    error = ""
+    letters = re.findall(r"[^\W\d_]", text)
+    if not text:
+        error = "الرجاء كتابة وصف المشروع أو اختيار أحد الأمثلة الجاهزة."
+    elif len(text) < MIN_BRIEF or len(letters) < 10:
+        error = f"الوصف قصير جدًا. اكتبي جملة أو جملتين على الأقل عن المشروع ({MIN_BRIEF} حرفًا على الأقل)."
+    elif len(text) > MAX_BRIEF:
+        error = f"الوصف طويل جدًا ({len(text)} حرفًا). الحد الأقصى {MAX_BRIEF} حرف."
+    elif store.runs_last_hour() >= settings.runs_per_hour:
+        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاولي بعد قليل."
+    elif not settings.tool_status()["gemini"]["ok"]:
+        error = "مفتاح Gemini غير مضبوط في ملف .env؛ لا يمكن للوكيل التخطيط بدونه."
+    if error:
+        return _page(request, "index.html", briefs=sample_briefs(), runs=store.list_runs(), stats=store.pool_stats(),
+                     error=error, brief=text, screen=1)
+    run_id = executor.new_run(text)
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.get("/runs/{run_id}", response_class=HTMLResponse)
+def run_page(request: Request, run_id: str):
+    run, err = _run_or_404(request, run_id)
+    if err:
+        return err
+    return _page(request, "run.html", run=run, **_run_view(run_id), screen=2)
+
+
+@app.get("/runs/{run_id}/live", response_class=HTMLResponse)
+def run_live(request: Request, run_id: str):
+    """Server-rendered fragment that the run screen polls (no front-end build needed)."""
+    run, err = _run_or_404(request, run_id)
+    if err:
+        return err
+    return _page(request, "_live.html", run=run, **_run_view(run_id))
+
+
+def _run_view(run_id: str) -> dict:
+    steps = store.get_steps(run_id)
+    calls = store.get_tool_calls(run_id)
+    by_tool: dict[str, int] = {}
+    for c in calls:
+        by_tool[c["tool"]] = by_tool.get(c["tool"], 0) + 1
+    return {"steps": steps, "calls": calls, "calls_by_tool": by_tool}
+
+
+@app.get("/api/runs/{run_id}")
+def run_json(run_id: str):
+    run = store.get_run(run_id)
+    if not run:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return {"id": run_id, "status": run["status"], "status_detail": run["status_detail"],
+            "plan_versions": run["plan_versions"], "steps": store.get_steps(run_id),
+            "tool_calls": store.get_tool_calls(run_id)}
+
+
+@app.post("/runs/{run_id}/clarify")
+def clarify(request: Request, run_id: str, answer: str = Form(""), by: str = Form("")):
+    answer, by = answer.strip(), (by.strip() or "صاحب الشركة")
+    if len(answer) < 2:
+        return RedirectResponse(f"/runs/{run_id}?err=answer", status_code=303)
+    try:
+        executor.answer_clarification(run_id, answer[:2000], by[:80])
+    except executor.ActionError:
+        pass
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.get("/runs/{run_id}/approval", response_class=HTMLResponse)
+def approval_page(request: Request, run_id: str):
+    run, err = _run_or_404(request, run_id)
+    if err:
+        return err
+    if not run["state"].get("team"):
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)
+    waiting = run["status"] == "waiting_approval"
+    team = run["state"]["team"]
+    members = team["team"]
+    cap = {m["id"]: m["available_hours"] * run["state"]["requirements"]["duration_weeks"] for m in members}
+    return _page(request, "approval.html", run=run, s=run["state"], waiting=waiting, cap=cap,
+                 names={m["id"]: m["name"] for m in members}, screen=3)
+
+
+@app.post("/runs/{run_id}/decision")
+async def decision(request: Request, run_id: str):
+    form = await request.form()
+    d = form.get("decision", "")
+    by = (form.get("approver") or "").strip()[:80]
+    note = (form.get("note") or "").strip()[:1000]
+    exclude = [x for x in form.getlist("exclude") if isinstance(x, str)]
+    size = form.get("team_size") or None
+    if not by:
+        return RedirectResponse(f"/runs/{run_id}/approval?err=name", status_code=303)
+    if d == "edit" and not exclude and not size:
+        return RedirectResponse(f"/runs/{run_id}/approval?err=edit", status_code=303)
+    try:
+        executor.decide(run_id, d, by, note, exclude, int(size) if size else None)
+    except (executor.ActionError, ValueError):
+        return RedirectResponse(f"/runs/{run_id}/approval?err=state", status_code=303)
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.post("/runs/{run_id}/retry")
+def retry(run_id: str):
+    executor.retry(run_id)
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.get("/runs/{run_id}/result", response_class=HTMLResponse)
+def result_page(request: Request, run_id: str):
+    run, err = _run_or_404(request, run_id)
+    if err:
+        return err
+    return _page(request, "result.html", run=run, s=run["state"], audit_rows=audit.entries(run_id),
+                 calls=store.get_tool_calls(run_id), screen=4)
+
+
+@app.get("/runs/{run_id}/report.pdf")
+def report_pdf(run_id: str):
+    run = store.get_run(run_id)
+    rel = run and run["state"].get("report_path")
+    if not rel or not (ROOT / rel).exists():
+        return JSONResponse({"error": "التقرير غير متوفر بعد"}, status_code=404)
+    return FileResponse(ROOT / rel, media_type="application/pdf", filename=f"qoyn-kickoff-{run_id}.pdf")
+
+
+@app.get("/runs/{run_id}/audit.json")
+def audit_json(run_id: str):
+    return JSONResponse(audit.entries(run_id))
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "tools": {k: v["ok"] for k, v in settings.tool_status().items()}, **store.pool_stats()}
+
+
+# ------------------------------------------------------------------ startup
+
+def prepare() -> None:
+    store.init_db()
+    if not store.is_seeded():
+        counts = store.seed()
+        print(f"[qoyn] seeded database: {counts['students']} synthetic students, {counts['skills']} skills")
+
+
+def main() -> None:
+    prepare()
+    print("\n  QOYN agent")
+    for t in settings.tool_status().values():
+        print(f"   {'✓' if t['ok'] else '✗'} {t['label']:<14} {'' if t['ok'] else '→ set ' + t['env'] + ' in .env'}")
+    print(f"\n  Open http://127.0.0.1:{settings.port}\n")
+    uvicorn.run(app, host=settings.host, port=settings.port, log_level="warning")
+
+
+prepare()
+
+if __name__ == "__main__":
+    main()
