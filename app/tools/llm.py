@@ -24,7 +24,8 @@ FALLBACK_MODELS = [m.strip() for m in os.getenv(
     if m.strip()]
 # Gemini 3 "thinking" depth. Low keeps a planning call to a few seconds.
 THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "low").strip().lower()
-TIMEOUT = 60
+TIMEOUT = 35
+PASSES = 2  # cycle through all models twice before giving up (Gemini overload is usually brief)
 
 
 class LLMError(Exception):
@@ -61,7 +62,9 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
     }
     models = [settings.gemini_model] + [m for m in FALLBACK_MODELS if m != settings.gemini_model]
     last = "unknown error"
-    for model in models:
+    for model in models * PASSES:
+        if model == models[0] and last != "unknown error":
+            time.sleep(4.0)  # second pass: give the service a moment
         cfg = dict(body["generationConfig"])
         if THINKING_LEVEL and model.startswith("gemini-3"):
             cfg["thinkingConfig"] = {"thinkingLevel": THINKING_LEVEL}

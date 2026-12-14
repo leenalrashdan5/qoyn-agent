@@ -78,7 +78,8 @@ You plan; tools execute. Available actions (use the exact ids):
 """ + "\n".join(f"- {k} [{v[0]}]: {v[2]}" for k, v in ACTIONS.items()) + """
 
 Planning rules:
-- Choose ONLY the actions this situation needs, in a sensible order. Do not add steps "just in case".
+- Plan the WHOLE path to the goal, from the first analysis to the final report, even if a pause for a human
+  comes early. Choose ONLY the actions this situation needs, in a sensible order. Do not add steps "just in case".
 - If the brief lacks information that changes skills, scope or team size, include ask_clarification right after
   analyze_requirements. If the brief is already clear, do not.
 - human_approval must come before any external action (GitHub, e-mail).
