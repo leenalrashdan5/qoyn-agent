@@ -187,6 +187,8 @@ def build_team(students: list[dict], needs: list[Need], roles: list[str], hours:
             "critical_coverage": coverage_pct(alt, needs),
             "score": team_value(alt, needs),
         },
+        # Upper bound: what every eligible student together could cover (no team of this size can beat it).
+        "feasible_critical_coverage": coverage_pct(cands, needs),
         "baselines": {
             "random_avg_critical_coverage": round(sum(rand) / len(rand), 1),
             "fcfs_critical_coverage": coverage_pct(fcfs, needs),

@@ -28,7 +28,7 @@ class ActionError(Exception):
 class Result:
     output: dict
     observation: str | None = None
-    pause: str | None = None  # "clarification" | "approval"
+    pause: str | None = None  # "clarification" | "confirmation" | "approval"
     headline: str = ""
 
 
@@ -86,8 +86,15 @@ Return JSON:
  "missing_info": [{{"item": "Arabic", "why": "Arabic: how it changes skills/scope/team"}}],
  "assumptions": ["Arabic"]
 }}
-is_complete=false only when missing information would change the required skills, scope or team size
-(e.g. payment method, platforms, which data, number of users). Do not invent facts the brief does not state.
+is_complete=false only when a missing decision would change WHICH SKILLS are required or the core scope
+(e.g. web vs mobile app is unknown, payment method for a shop is unknown, which data a dashboard uses is unknown).
+A brief is INCOMPLETE when it is only one or two short sentences that name a product type without listing
+its concrete features (e.g. "a simple site for my shop where customers order", "an app for our gym", "an online
+store", "a system to organise work"), or when an ordering/shop site does not say how customers pay or receive
+their orders. A brief that states what to build AND lists its main features is complete. Weekly hours, budget, hosting, design style,
+exact user numbers, timeline details or nice-to-have integrations are NEVER reasons to ask, and neither is an unrealistic team size or
+duration (the system adjusts those itself; never ask about the team's members, majors or skills): put them in
+"assumptions" or leave them null. Do not invent facts the brief does not state.
 If the company has ALREADY answered a clarification, set is_complete=true unless something essential is still
 completely unknown; fill remaining small gaps as "assumptions" instead of asking again."""
 
@@ -98,9 +105,18 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
     req = generate_json(prompt, system="You are QOYN's requirements analyst. Reply with JSON only.",
                         run_id=ctx.run_id, operation="analyze_requirements", validate=validate)
     defaults = []
+    asked = {k: req.get(k) for k in ("team_size", "duration_weeks")}
     req["team_size"] = _clamp(req.get("team_size"), 2, 6, 3)
     req["duration_weeks"] = _clamp(req.get("duration_weeks"), 2, 16, 8)
     req["hours_per_week"] = _clamp(req.get("hours_per_week"), 4, 20, 8)
+    # Unrealistic numbers are adjusted, not asked about; the company sees why and can change them at checkpoint 1.
+    adjusted = []
+    if isinstance(asked["team_size"], (int, float)) and asked["team_size"] != req["team_size"]:
+        adjusted.append(f"طُلب فريق من {int(asked['team_size'])}؛ فرق الطلاب في المنصة من 2 إلى 6، فاقترحنا {req['team_size']}.")
+    if isinstance(asked["duration_weeks"], (int, float)) and asked["duration_weeks"] != req["duration_weeks"]:
+        adjusted.append(f"طُلبت مدة {int(asked['duration_weeks'])} أسبوع؛ المشاريع الطلابية بين 2 و16 أسبوعًا، فاقترحنا {req['duration_weeks']}.")
+    if adjusted:
+        req["assumptions"] = adjusted + list(req.get("assumptions") or [])
     for k, v in (("team_size", 3), ("duration_weeks", 8), ("hours_per_week", 8)):
         if req[k] == v:
             defaults.append(k)
@@ -366,6 +382,13 @@ Return JSON: {{"milestones": [{{"title": "Arabic", "description": "Arabic", "due
                   headline=f"{len(milestones)} مراحل و{n} مهمة موزعة على {len(team)} طلاب")
 
 
+def act_confirm_requirements(ctx: Ctx) -> Result:
+    """Stops the run until the company confirms (or corrects) what the agent understood. Checkpoint 1 of 3."""
+    req = ctx.state["requirements"]
+    return Result({"waiting": True, "shown": {k: req.get(k) for k in ("team_size", "duration_weeks", "hours_per_week")}},
+                  pause="confirmation", headline="بانتظار تأكيدك لما فهمه الوكيل")
+
+
 def act_human_approval(ctx: Ctx) -> Result:
     """Stops the run. Only a human decision on the approval screen can continue it."""
     return Result({"waiting": True}, pause="approval", headline="⛔ المسار متوقف بانتظار الموافقة البشرية")
@@ -514,7 +537,7 @@ def act_notify_company(ctx: Ctx) -> Result:
 
 ACTION_FUNCS = {
     "analyze_requirements": act_analyze_requirements, "ask_clarification": act_ask_clarification,
-    "map_skills": act_map_skills, "gap_analysis": act_gap_analysis, "rescope": act_rescope,
+    "confirm_requirements": act_confirm_requirements, "map_skills": act_map_skills, "gap_analysis": act_gap_analysis, "rescope": act_rescope,
     "propose_workshop": act_propose_workshop, "build_team": act_build_team, "plan_tasks": act_plan_tasks,
     "human_approval": act_human_approval, "create_github_repo": act_create_github_repo,
     "create_milestones_issues": act_create_milestones_issues, "verify_delivery": act_verify_delivery,

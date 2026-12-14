@@ -149,3 +149,26 @@ def verify_repo(run_id: str, full_name: str) -> dict:
         "issues": len(issue_list),
         "issues_with_milestone": sum(1 for i in issue_list if i.get("milestone")),
     }
+
+
+def issue_states(run_id: str, full_name: str) -> dict[int, dict]:
+    """Current state of every issue in the repository: {number: {state, closed_at, title}}."""
+    out: dict[int, dict] = {}
+    for page in range(1, 6):
+        r = _req("GET", f"/repos/{full_name}/issues?state=all&per_page=100&page={page}", run_id, "read issue states")
+        if not r.ok:
+            raise _fail(r, "قراءة حالة المهام")
+        items = [i for i in r.json() if "pull_request" not in i]
+        for i in items:
+            out[i["number"]] = {"state": i["state"], "closed_at": i.get("closed_at"), "title": i["title"]}
+        if len(r.json()) < 100:
+            break
+    return out
+
+
+def comment_issue(run_id: str, full_name: str, number: int, body: str) -> dict:
+    r = _req("POST", f"/repos/{full_name}/issues/{number}/comments", run_id, "reminder comment",
+             json={"body": body[:60000]})
+    if r.status_code != 201:
+        raise _fail(r, "إضافة تعليق تذكير")
+    return {"html_url": r.json()["html_url"]}

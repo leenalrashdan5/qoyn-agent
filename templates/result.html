@@ -72,6 +72,63 @@
     </section>
   </div>
 
+  {# ---------- weekly follow-up ---------- #}
+  {% set reps = s.tracking or [] %}
+  <section class="card" id="tracking" style="margin-top:20px">
+    <div class="card-h">
+      <div><h3>المتابعة الأسبوعية</h3><p>يقرأ الوكيل حالة المهام من GitHub. إذا بقي لمرحلة أسبوع أو أقل وأقل من نصف مهامها منجز، يذكّر الطلاب المعنيين ويُنبّه المشرف ويرسل لك تقريرًا.</p></div>
+    </div>
+    {% if request.query_params.get('track_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ request.query_params.get('track_err') }}</div></div>{% endif %}
+    <form method="post" action="/runs/{{ run.id }}/weekly" class="row" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> يتابع…'">
+      <div><label class="lbl" for="wk">الأسبوع</label>
+        <select id="wk" name="week" style="width:170px">{% for w in range(1, req.duration_weeks + 1) %}<option value="{{ w }}" {{ 'selected' if w == (reps[-1].week + 1 if reps and reps[-1].week < req.duration_weeks else week_now) }}>الأسبوع {{ w }}{{ ' (الحالي)' if w == week_now }}</option>{% endfor %}</select></div>
+      <input type="hidden" name="by" value="المشرف">
+      <button class="btn primary" type="submit">شغّل متابعة هذا الأسبوع</button>
+      <span class="tiny muted" style="flex:1;min-width:220px">المشروع بدأ للتو، لذلك يمكنك اختيار أسبوع لاحق لمحاكاة مرور الوقت. أغلق بعض المهام على GitHub لترى الفرق.</span>
+    </form>
+    {% if reps %}{% set r = reps[-1] %}
+    <hr class="divider">
+    <div class="row between" style="margin-bottom:10px">
+      <b>الأسبوع {{ r.week }}{% if r.simulated %} <span class="badge" style="height:22px">محاكاة</span>{% endif %}</b>
+      <span class="small muted">أُنجز {{ r.overall_pct }}٪ ({{ r.closed }} من {{ r.total }} مهمة)</span>
+    </div>
+    <p class="small" style="color:var(--ink-2);margin-bottom:12px">{{ r.summary }}{% if r.recommendation %} <span class="muted">· للمشرف: {{ r.recommendation }}</span>{% endif %}</p>
+    <div class="stack-sm">
+      {% for m in r.milestones %}
+      <div>
+        <div class="row between small"><span>{{ m.title }} <span class="muted tiny">· حتى الأسبوع {{ m.due_week }}</span></span>
+          <span class="badge {{ {'done':'ok','on_track':'brand','at_risk':'warn','late':'danger'}[m.status] }}" style="height:22px">{{ m.status_ar }} · {{ m.closed }}/{{ m.total }}</span></div>
+        <div class="meter {{ 'over' if m.status in ['late'] }}"><i style="width:{{ m.pct }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="tiny muted" style="margin-top:12px">
+      {% set sent = r.emails | selectattr('ok') | list %}
+      {% if r.reminders_for %}تذكير لـ{{ r.reminders_for | length }} طلاب (بريد + {{ r.comments }} تعليق على GitHub){% if r.at_risk or r.late %} · تنبيه للمشرف{% endif %} · {% endif %}
+      {{ sent | length }} رسائل وصلت ·
+      <a href="/runs/{{ run.id }}/weekly/{{ reps | length - 1 }}.pdf">تقرير الأسبوع PDF</a>
+    </p>
+    {% endif %}
+  </section>
+
+  {# ---------- checkpoint 3: delivery acceptance ---------- #}
+  <section class="card" id="accept" style="margin-top:20px">
+    {% if s.acceptance %}
+      <div class="card-h" style="margin-bottom:8px"><div><h3>تم قبول التسليم ✓</h3>
+        <p>قبله {{ s.acceptance.by }} في {{ s.acceptance.ts | localtime("%Y-%m-%d %H:%M") }} ({{ s.acceptance.closed }} من {{ s.acceptance.total }} مهمة مغلقة){% if s.acceptance.note %} — «{{ s.acceptance.note }}»{% endif %}.</p></div></div>
+      <div class="note ok"><span class="ic">✓</span><div>أُضيف المشروع كدليل عمل في ملف كل طالب، فيُوزن أعلى في الترشيحات القادمة، وصار الطلاب متاحين لمشاريع جديدة:
+        <div class="chips" style="margin-top:8px">{% for e in s.work_evidence or [] %}<span class="chip">{{ e.name }}: {{ e.skills[:3] | join('، ') }}</span>{% endfor %}</div></div></div>
+    {% else %}
+      <div class="card-h"><div><h3>قبول التسليم</h3><p>عندما ينتهي الفريق، تقبل التسليم هنا. بعد قبولك فقط يُضاف المشروع كدليل عمل موثّق في ملف كل طالب.</p></div></div>
+      {% if request.query_params.get('acc_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ 'اكتب اسمك قبل القبول.' if request.query_params.get('acc_err') == 'name' else request.query_params.get('acc_err') }}</div></div>{% endif %}
+      <form method="post" action="/runs/{{ run.id }}/accept" class="grid" style="grid-template-columns:220px 1fr auto;gap:12px;align-items:end">
+        <div><label class="lbl" for="accby">اسمك *</label><input type="text" id="accby" name="by" required maxlength="80" placeholder="صاحب الشركة"></div>
+        <div><label class="lbl" for="accnote">ملاحظة (اختياري)</label><input type="text" id="accnote" name="note" maxlength="500" placeholder="رأيك في التسليم"></div>
+        <button class="btn" type="submit">قبول التسليم</button>
+      </form>
+    {% endif %}
+  </section>
+
 {% elif run.status == "rejected" %}
   <section class="done-hero">
     <div class="big" style="background:var(--muted);box-shadow:0 0 0 8px var(--surface-3)">✕</div>

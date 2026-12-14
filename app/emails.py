@@ -145,3 +145,52 @@ def company_summary(req: dict, team_view: dict, plan: dict, repo: dict, approval
         *[f"- {a} ({b})" for a, b in roadmap], "", checked, url or "", "التقرير الكامل مرفق (PDF)."])
     return {"subject": f"انطلق مشروعك: {req['project_title']}", "text": text,
             "html": _wrap(f"الفريق جاهز: {len(team)} طلاب و{len(plan['milestones'])} مراحل", body)}
+
+
+def reminder(req: dict, member: dict, tasks: list[dict], week: int, repo: dict) -> dict:
+    first = member["name"].split()[0]
+    items = [(t["title"], f"مرحلة «{t['milestone']}» · الأسبوع {t['due_week']}") for t in tasks]
+    body = (
+        _h(f"{first}، تذكير بمهامك هذا الأسبوع", f"«{req['project_title']}» · الأسبوع {week}")
+        + _p("مهامك التالية ضمن مرحلة اقترب موعدها وأقل من نصف مهامها منجز. إذا كان هناك ما يعيقك، ردّ على هذه "
+             "الرسالة أو اكتب تعليقًا على المهمة في GitHub ليتدخل المشرف مبكرًا.")
+        + _section("مهامك المفتوحة", _list(items))
+        + _button("افتح مهامك", (repo.get("html_url") or "") + "/issues" if repo.get("html_url") else None))
+    text = "\n".join([f"{first}، تذكير بمهامك في «{req['project_title']}» (الأسبوع {week}):",
+                      *[f"- {a} ({b})" for a, b in items], (repo.get("html_url") or "") + "/issues"])
+    return {"subject": f"تذكير: مهامك في «{req['project_title']}» (الأسبوع {week})", "text": text,
+            "html": _wrap(f"{len(items)} مهام تحتاج انتباهك هذا الأسبوع", body)}
+
+
+def supervisor_alert(req: dict, a: dict, team: dict, repo: dict) -> dict:
+    risky = [(r["title"], f"{r['status_ar']} · {r['closed']}/{r['total']} · الأسبوع {r['due_week']}")
+             for r in a["milestones"] if r["status"] in ("at_risk", "late")]
+    who = [(team[sid]["name"] if sid in team else sid, f"{len(t)} مهام مفتوحة") for sid, t in a["reminders_for"].items()]
+    body = (
+        _h("تنبيه: مراحل تحتاج تدخلك", f"«{req['project_title']}» · الأسبوع {a['week']}")
+        + _p(a.get("summary", ""))
+        + _section("المراحل", _list(risky))
+        + (_section("طلاب وصلهم تذكير", _list(who)) if who else "")
+        + (_section("التوصية", f'<div style="font-size:14.5px;line-height:1.9">{escape(a["recommendation"])}</div>')
+           if a.get("recommendation") else "")
+        + _button("افتح المشروع", repo.get("html_url")))
+    text = "\n".join([f"تنبيه للمشرف: «{req['project_title']}» الأسبوع {a['week']}", a.get("summary", ""),
+                      *[f"- {x} ({y})" for x, y in risky], a.get("recommendation", "")])
+    return {"subject": f"تنبيه للمشرف: مراحل في خطر في «{req['project_title']}»", "text": text,
+            "html": _wrap("مراحل تحتاج تدخلك هذا الأسبوع", body)}
+
+
+def weekly_company(req: dict, a: dict, repo: dict) -> dict:
+    rows = [(r["title"], f"{r['status_ar']} · {r['closed']}/{r['total']}") for r in a["milestones"]]
+    body = (
+        _h(f"تقرير الأسبوع {a['week']}", f"«{req['project_title']}»")
+        + _facts([("الإنجاز", f"{a['overall_pct']}٪"), ("مهام منجزة", f"{a['closed']} من {a['total']}"),
+                  ("مراحل في خطر", str(len(a["at_risk"]) + len(a["late"])))])
+        + _p(a.get("summary", ""))
+        + _section("المراحل", _list(rows))
+        + _p("التقرير الكامل مرفق (PDF).")
+        + _button("تابع على GitHub", repo.get("html_url")))
+    text = "\n".join([f"تقرير الأسبوع {a['week']}: «{req['project_title']}»", f"الإنجاز {a['overall_pct']}٪",
+                      a.get("summary", ""), *[f"- {x} ({y})" for x, y in rows]])
+    return {"subject": f"تقرير الأسبوع {a['week']}: {req['project_title']}", "text": text,
+            "html": _wrap(f"الإنجاز {a['overall_pct']}٪ حتى الأسبوع {a['week']}", body)}

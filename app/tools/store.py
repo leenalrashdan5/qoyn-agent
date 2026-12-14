@@ -142,6 +142,23 @@ def record_assignments(run_id: str, student_ids: list[str]) -> None:
             c.execute("INSERT OR IGNORE INTO assignments VALUES (?,?,?)", (sid, run_id, now_iso()))
 
 
+def add_evidence(student_id: str, skill_ids: list[str], evidence_ref: str) -> int:
+    """Record an accepted project as evidence for these skills (the strongest evidence type). Returns how many
+    skills were upgraded from a weaker evidence type."""
+    n = 0
+    with connect() as c:
+        for sk in skill_ids:
+            row = c.execute("SELECT evidence FROM student_skills WHERE student_id=? AND skill_id=?",
+                            (student_id, sk)).fetchone()
+            if row is None:
+                continue
+            if row["evidence"] != "accepted_project":
+                n += 1
+            c.execute("UPDATE student_skills SET evidence='accepted_project', evidence_ref=? "
+                      "WHERE student_id=? AND skill_id=?", (evidence_ref, student_id, sk))
+    return n
+
+
 def release_assignments(run_id: str) -> None:
     with connect() as c:
         c.execute("DELETE FROM assignments WHERE run_id=?", (run_id,))

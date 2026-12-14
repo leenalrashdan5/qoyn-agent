@@ -159,3 +159,52 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
     store.log_tool_call(run_id, "reportlab", "build kickoff PDF", "ok", int((time.monotonic() - t0) * 1000),
                         f"{path.name} ({path.stat().st_size // 1024} KB)")
     return path
+
+
+def build_weekly(run_id: str, state: dict, a: dict) -> Path:
+    """Weekly progress report for the company: progress per milestone, risks, reminders, recommendation."""
+    t0 = time.monotonic()
+    _fonts()
+    st = _styles()
+    out_dir = OUTPUT_DIR / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    n = len(state.get("tracking", [])) + 1
+    path = out_dir / f"qoyn-week{a['week']}-{run_id}-{n}.pdf"
+    req = state.get("requirements", {})
+    names = {m["id"]: m["name"] for m in state.get("team", {}).get("team", [])}
+    W = A4[0] - 30 * mm
+    story = [
+        Paragraph(ar(f"QOYN — تقرير المتابعة الأسبوعي · الأسبوع {a['week']} من {req.get('duration_weeks', '?')}"),
+                  st["title"]),
+        Paragraph(ar(f"{req.get('project_title', '')} · صدر في {_local(store.now_iso())} ({settings.timezone})"
+                     + (" · أسبوع محاكى للعرض" if a.get("simulated") else "")), st["muted"]),
+        Spacer(1, 6),
+        Paragraph(ar("الخلاصة"), st["h"]),
+        Paragraph(ar(a.get("summary", "")), st["p"]),
+        Paragraph(ar(f"نسبة الإنجاز الكلية: {a['overall_pct']}٪ ({a['closed']} من {a['total']} مهمة مغلقة على GitHub)"),
+                  st["cellb"]),
+    ]
+    if a.get("recommendation"):
+        story += [Paragraph(ar("توصية للمشرف"), st["h"]), Paragraph(ar(a["recommendation"]), st["p"])]
+    story.append(Paragraph(ar("المراحل"), st["h"]))
+    rows = [["المرحلة", "الأسبوع المستحق", "المغلق", "الحالة"]]
+    for r in a["milestones"]:
+        rows.append([r["title"], str(r["due_week"]), f"{r['closed']} / {r['total']} ({r['pct']}٪)", r["status_ar"]])
+    story.append(_table(rows, st, [W * .46, W * .16, W * .2, W * .18]))
+    story.append(Paragraph(ar("القاعدة: المرحلة «في خطر» إذا بقي لها أسبوع أو أقل وأقل من نصف مهامها مغلق، "
+                              "و«متأخرة» إذا فات أسبوعها ولم تكتمل."), st["muted"]))
+    if a["reminders_for"]:
+        story.append(Paragraph(ar("التذكيرات المرسلة"), st["h"]))
+        rows = [["الطالب", "المهام المفتوحة في مراحل الخطر"]]
+        for sid, tasks in a["reminders_for"].items():
+            rows.append([names.get(sid, sid), " | ".join(t["title"] for t in tasks)])
+        story.append(_table(rows, st, [W * .25, W * .75]))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph(ar("مستودع المشروع: ") + escape(state.get("repo", {}).get("html_url", "")), st["muted"]))
+    story.append(Paragraph(ar("جميع بيانات الطلاب في هذا التقرير وهمية ومولّدة لأغراض الاختبار."), st["muted"]))
+    doc = SimpleDocTemplate(str(path), pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
+                            topMargin=15 * mm, bottomMargin=15 * mm, title=f"QOYN week {a['week']} {run_id}")
+    doc.build(story)
+    store.log_tool_call(run_id, "reportlab", "build weekly PDF", "ok", int((time.monotonic() - t0) * 1000),
+                        f"{path.name} ({path.stat().st_size // 1024} KB)")
+    return path

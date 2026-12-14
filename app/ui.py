@@ -11,6 +11,7 @@ from . import planner
 STEP_AR = {
     "analyze_requirements": "فهم فكرة مشروعك",
     "ask_clarification": "سؤال لك لتوضيح نقطة ناقصة",
+    "confirm_requirements": "تأكيدك أن الوكيل فهم مشروعك صح",
     "map_skills": "تحديد المهارات التي يحتاجها المشروع",
     "gap_analysis": "فحص توفّر هذه المهارات بين الطلاب",
     "rescope": "تعديل النطاق ليناسب المهارات المتاحة",
@@ -34,7 +35,7 @@ ROLE_AR = {"frontend": "واجهات أمامية", "backend": "خوادم وق�
 # Short status badge per run status: (text, tone).
 STATUS = {
     "planning": ("يخطط الآن", "info"), "running": ("يعمل الآن", "info"),
-    "waiting_clarification": ("بانتظار إجابتك", "warn"), "waiting_approval": ("بانتظار موافقتك", "warn"),
+    "waiting_clarification": ("بانتظار إجابتك", "warn"), "waiting_confirmation": ("بانتظار تأكيدك", "warn"), "waiting_approval": ("بانتظار موافقتك", "warn"),
     "done": ("اكتمل", "ok"), "failed": ("متوقف", "danger"), "rejected": ("مرفوض", "neutral"),
     "invalid_input": ("لم يبدأ", "neutral"),
 }
@@ -86,6 +87,8 @@ def story(entries: list[dict]) -> list[dict]:
             text = "سأل الوكيل سؤالًا لتوضيح نقطة ناقصة."
         elif ev == "clarification_answered":
             text = f"أجاب {who} على السؤال، وتابع الوكيل." if who != "company" else "وصلت إجابتك، وتابع الوكيل."
+        elif ev == "requirements_confirmed":
+            text = f"أكّد {who} أن الوكيل فهم المشروع صح" + ("، مع تعديلات." if d.get("changes") or d.get("note") else ".")
         elif ev == "paused_for_approval":
             text = "توقف الوكيل وعرض الفريق والخطة للمراجعة. لم يُنفَّذ شيء خارجي قبل الموافقة."
         elif ev == "approval_granted":
@@ -106,6 +109,14 @@ def story(entries: list[dict]) -> list[dict]:
             text = "جُهّز تقرير الانطلاق."
         elif ev == "step_done:notify_company":
             text = "أُرسل ملخص المشروع مع التقرير إلى بريد الشركة."
+        elif ev == "weekly_check_done":
+            risky = len(d.get("at_risk", [])) + len(d.get("late", []))
+            text = (f"متابعة الأسبوع {d.get('week')}: أُنجز {d.get('overall_pct')}٪"
+                    + (f"، و{risky} مراحل في خطر فأُرسلت تذكيرات وتنبيه للمشرف." if risky else "، ولا مراحل في خطر."))
+        elif ev == "delivery_accepted":
+            text = f"قبل {who} التسليم."
+        elif ev == "work_evidence_added":
+            text = f"أُضيف المشروع كدليل عمل في ملفات {len(d.get('students', []))} طلاب."
         elif ev == "run_completed":
             text = "انطلق المشروع."
         elif ev in ("step_failed", "planning_failed", "unexpected_error"):

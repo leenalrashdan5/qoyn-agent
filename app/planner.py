@@ -29,6 +29,9 @@ ACTIONS: dict[str, tuple[str, int, str]] = {
     "ask_clarification": ("gemini+human", 12, "Generate a clarifying question in the brief's own language/dialect and "
                           "PAUSE until the company answers. Use only when information that changes the skills, scope "
                           "or team size is missing."),
+    "confirm_requirements": ("human", 15, "STOP and show the company what the agent understood (requirements card: "
+                             "features, team size, duration, weekly hours) so they confirm or correct it before "
+                             "skills are mapped. Human checkpoint 1 of 3."),
     "map_skills": ("gemini+catalog", 20, "Map the requirements to skills in the ESCO-based skills catalog, marking each "
                    "as critical or nice-to-have."),
     "gap_analysis": ("sqlite", 30, "Query the student pool: how many eligible students cover each required skill, "
@@ -41,7 +44,7 @@ ACTIONS: dict[str, tuple[str, int, str]] = {
                    "role and one-active-project constraints; also a fallback team."),
     "plan_tasks": ("gemini", 50, "Write milestones and tasks, each assigned to the member whose skills fit."),
     "human_approval": ("human", 60, "STOP and wait for the supervisor/company to approve, edit or reject the team "
-                       "and plan. Mandatory before any external action."),
+                       "and plan. Mandatory before any external action. Human checkpoint 2 of 3."),
     "create_github_repo": ("github", 70, "Create the real project repository with a README."),
     "create_milestones_issues": ("github", 71, "Create the milestones and assigned issues in the repository."),
     "verify_delivery": ("github", 75, "Read the repository back from GitHub and check that the README, every "
@@ -52,23 +55,25 @@ ACTIONS: dict[str, tuple[str, int, str]] = {
 }
 EXTERNAL = {"create_github_repo", "create_milestones_issues", "send_invitations", "notify_company"}
 # Actions the goal itself cannot be reached without.
-GOAL_REQUIRED = ["analyze_requirements", "map_skills", "build_team", "plan_tasks", "human_approval",
+GOAL_REQUIRED = ["analyze_requirements", "confirm_requirements", "map_skills", "build_team", "plan_tasks", "human_approval",
                  "create_github_repo", "create_milestones_issues", "verify_delivery", "send_invitations",
                  "generate_report"]
-DEPENDS = {"gap_analysis": ["map_skills"], "build_team": ["map_skills"], "plan_tasks": ["build_team"],
+DEPENDS = {"map_skills": ["confirm_requirements"], "gap_analysis": ["map_skills"], "build_team": ["map_skills"], "plan_tasks": ["build_team"],
            "create_milestones_issues": ["create_github_repo"], "verify_delivery": ["create_milestones_issues"],
            "rescope": ["gap_analysis"],
            "propose_workshop": ["gap_analysis"]}
 
 LABELS_AR = {
     "analyze_requirements": "تحليل المتطلبات", "ask_clarification": "سؤال توضيحي للشركة",
+    "confirm_requirements": "تأكيد المتطلبات (موافقة 1)",
     "map_skills": "ربط المتطلبات بالمهارات", "gap_analysis": "تحليل الفجوة في المهارات",
     "rescope": "إعادة تحديد النطاق", "propose_workshop": "اقتراح ورشة تحضيرية", "build_team": "بناء الفريق",
-    "plan_tasks": "تخطيط المراحل والمهام", "human_approval": "موافقة بشرية",
+    "plan_tasks": "تخطيط المراحل والمهام", "human_approval": "موافقة بشرية على الفريق (موافقة 2)",
     "create_github_repo": "إنشاء مستودع GitHub", "create_milestones_issues": "إنشاء المراحل والمهام على GitHub",
     "verify_delivery": "التحقق من النتيجة على GitHub", "send_invitations": "إرسال الدعوات بالبريد", "generate_report": "توليد تقرير PDF",
     "notify_company": "إبلاغ الشركة بالبريد",
 }
+REQ_FIELDS_AR = {"team_size": "حجم الفريق", "duration_weeks": "المدة", "hours_per_week": "الساعات الأسبوعية"}
 TOOL_AR = {"catalog": "كتالوج ESCO", "matcher": "خوارزمية المطابقة", "gemini": "Gemini", "gemini+human": "Gemini + إنسان", "gemini+catalog": "Gemini + كتالوج المهارات",
            "sqlite": "SQLite", "gemini+sqlite": "Gemini + SQLite", "sqlite+matcher": "SQLite + خوارزمية المطابقة",
            "human": "إنسان", "github": "GitHub REST", "smtp": "SMTP", "reportlab": "ReportLab"}
@@ -86,7 +91,8 @@ Planning rules:
   comes early. Choose ONLY the actions this situation needs, in a sensible order. Do not add steps "just in case".
 - If the brief lacks information that changes skills, scope or team size, include ask_clarification right after
   analyze_requirements. If the brief is already clear, do not.
-- human_approval must come before any external action (GitHub, e-mail).
+- The company confirms the requirements (confirm_requirements) after analysis/clarification and before skills are
+  mapped, and human_approval must come before any external action (GitHub, e-mail).
 - Write each "reason" in Arabic, one short specific sentence that refers to THIS brief.
 - Reply with JSON only."""
 
@@ -117,7 +123,16 @@ def apply_guardrails(steps: list[dict], done: set[str]) -> tuple[list[dict], lis
         seen.add(a)
         clean.append(s)
 
-    have = seen | done
+    if "human_approval" in done:
+        # After the team and plan are approved, a re-plan may only continue the delivery. Rebuilding the team or the
+        # plan would need a new approval, so those steps are dropped here instead of silently re-opening the gate.
+        late = [s for s in clean if ACTIONS[s["action"]][1] <= ACTIONS["human_approval"][1]]
+        if late:
+            clean = [s for s in clean if s not in late]
+            notes.append("بعد الموافقة لا يُعاد بناء الفريق أو الخطة دون موافقة جديدة؛ حُذفت: "
+                         + "، ".join(LABELS_AR[s["action"]] for s in late))
+
+    have = {s["action"] for s in clean} | done | (seen if "human_approval" not in done else set())
     # Add whatever the goal cannot be reached without.
     for a in GOAL_REQUIRED:
         if a not in have:
@@ -126,7 +141,7 @@ def apply_guardrails(steps: list[dict], done: set[str]) -> tuple[list[dict], lis
             notes.append(f"أُضيفت الخطوة المطلوبة للهدف: {LABELS_AR[a]}")
     # Dependencies.
     for a, deps in DEPENDS.items():
-        if a in have:
+        if a in {s["action"] for s in clean}:
             for d in deps:
                 if d not in have:
                     clean.append({"action": d, "reason": f"لازمة قبل خطوة «{LABELS_AR[a]}».", "guardrail": True})

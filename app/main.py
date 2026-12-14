@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
+from urllib.parse import quote
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -17,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import audit, executor, planner, ui
+from . import audit, executor, planner, tracking, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
 from .tools import store
@@ -29,7 +31,7 @@ templates = Jinja2Templates(directory=ROOT / "templates")
 MIN_BRIEF, MAX_BRIEF = 20, 6000
 STATUS_AR = {
     "planning": ("الوكيل يخطط", "info"), "running": ("قيد التنفيذ", "info"),
-    "waiting_clarification": ("بانتظار إجابة الشركة", "warn"), "waiting_approval": ("بانتظار الموافقة البشرية", "warn"),
+    "waiting_clarification": ("بانتظار إجابة الشركة", "warn"), "waiting_confirmation": ("بانتظار تأكيد المتطلبات", "warn"), "waiting_approval": ("بانتظار الموافقة البشرية", "warn"),
     "done": ("اكتمل", "ok"), "failed": ("توقف بسبب خطأ", "danger"), "rejected": ("رُفض المقترح", "danger"),
     "invalid_input": ("مدخل غير صالح", "danger"),
 }
@@ -38,7 +40,10 @@ STEP_STATUS_AR = {"pending": "بالانتظار", "running": "يعمل الآن
 EVENT_AR = {
     "brief_submitted": "استلام وصف المشروع", "plan_created": "الوكيل أنشأ الخطة", "replanned": "الوكيل أعاد التخطيط",
     "clarification_requested": "سؤال توضيحي للشركة", "clarification_answered": "إجابة الشركة",
-    "paused_for_clarification": "توقف بانتظار الإجابة", "paused_for_approval": "توقف بانتظار الموافقة",
+    "paused_for_clarification": "توقف بانتظار الإجابة", "paused_for_confirmation": "توقف بانتظار تأكيد المتطلبات",
+    "requirements_confirmed": "✅ تأكيد المتطلبات (موافقة 1)",
+    "weekly_check_requested": "طلب متابعة أسبوعية", "weekly_check_done": "الوكيل أنهى المتابعة الأسبوعية",
+    "delivery_accepted": "✅ قبول التسليم (موافقة 3)", "work_evidence_added": "إضافة دليل العمل لملفات الطلاب", "paused_for_approval": "توقف بانتظار الموافقة",
     "approval_granted": "✅ موافقة بشرية", "approval_rejected": "❌ رفض بشري", "approval_edit_requested": "✏️ طلب تعديل",
     "github_repo_created": "إنشاء مستودع GitHub", "invitations_sent": "إرسال الدعوات", "run_completed": "اكتمل المسار",
     "step_failed": "فشل خطوة", "retry_requested": "طلب إعادة المحاولة", "planning_failed": "فشل التخطيط",
@@ -125,7 +130,7 @@ def create_run(request: Request, brief: str = Form("")):
     if not text:
         error = "الرجاء كتابة وصف المشروع أو اختيار أحد الأمثلة الجاهزة."
     elif len(text) < MIN_BRIEF or len(letters) < 10:
-        error = f"الوصف قصير جدًا. اكتبي جملة أو جملتين على الأقل عن المشروع ({MIN_BRIEF} حرفًا على الأقل)."
+        error = f"الوصف قصير جدًا. اكتب جملة أو جملتين على الأقل عن المشروع ({MIN_BRIEF} حرفًا على الأقل)."
     elif len(text) > MAX_BRIEF:
         error = f"الوصف طويل جدًا ({len(text)} حرفًا). الحد الأقصى {MAX_BRIEF} حرف."
     elif store.runs_last_hour() >= settings.runs_per_hour:
@@ -221,6 +226,19 @@ def clarify(request: Request, run_id: str, answer: str = Form(""), by: str = For
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
+@app.post("/runs/{run_id}/confirm")
+def confirm(run_id: str, by: str = Form(""), team_size: str = Form(""), duration_weeks: str = Form(""),
+            hours_per_week: str = Form(""), note: str = Form("")):
+    if store.get_run(run_id):
+        num = lambda v: int(v) if v.strip().isdigit() else None
+        try:
+            executor.confirm_requirements(run_id, (by.strip() or "صاحب الشركة")[:80], num(team_size),
+                                          num(duration_weeks), num(hours_per_week), note.strip()[:500])
+        except executor.ActionError:
+            pass
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
 @app.get("/runs/{run_id}/approval", response_class=HTMLResponse)
 def approval_page(request: Request, run_id: str):
     run, err = _run_or_404(request, run_id)
@@ -274,7 +292,41 @@ def result_page(request: Request, run_id: str):
     if err:
         return err
     return _page(request, "result.html", run=run, s=run["state"], story=ui.story(audit.entries(run_id)),
-                 screen=4)
+                 week_now=tracking.current_week(run["state"]), screen=4)
+
+
+@app.post("/runs/{run_id}/weekly")
+def weekly(run_id: str, week: str = Form("1"), by: str = Form("")):
+    if store.get_run(run_id):
+        try:
+            tracking.run_weekly(run_id, int(week) if week.isdigit() else 1, (by.strip() or "المشرف")[:80])
+        except executor.ActionError as e:
+            return RedirectResponse(f"/runs/{run_id}/result?track_err={quote(str(e))}#tracking", status_code=303)
+    return RedirectResponse(f"/runs/{run_id}/result#tracking", status_code=303)
+
+
+@app.post("/runs/{run_id}/accept")
+def accept(run_id: str, by: str = Form(""), note: str = Form("")):
+    if not by.strip():
+        return RedirectResponse(f"/runs/{run_id}/result?acc_err=name#accept", status_code=303)
+    if store.get_run(run_id):
+        try:
+            tracking.accept_delivery(run_id, by.strip()[:80], note.strip()[:500])
+        except executor.ActionError as e:
+            return RedirectResponse(f"/runs/{run_id}/result?acc_err={quote(str(e))}#accept", status_code=303)
+    return RedirectResponse(f"/runs/{run_id}/result#accept", status_code=303)
+
+
+@app.get("/runs/{run_id}/weekly/{n}.pdf")
+def weekly_pdf(request: Request, run_id: str, n: int):
+    run = store.get_run(run_id)
+    reports = (run or {}).get("state", {}).get("tracking", []) if run else []
+    rel = reports[n].get("report_path") if 0 <= n < len(reports) else None
+    if not rel or not (ROOT / rel).exists():
+        resp = _page(request, "error.html", title="التقرير غير متوفر", message="لم يعد هذا التقرير متاحًا.", screen=0)
+        resp.status_code = 404
+        return resp
+    return FileResponse(ROOT / rel, media_type="application/pdf", filename=Path(rel).name)
 
 
 @app.get("/runs/{run_id}/report.pdf")

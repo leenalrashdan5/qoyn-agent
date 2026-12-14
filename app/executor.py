@@ -1,7 +1,7 @@
 """The execution loop: run the planner's steps one by one, observe each result,
 re-plan when an observation changes the situation, and stop for humans.
 
-Run states: planning → running → (waiting_clarification | waiting_approval) → running → done
+Run states: planning → running → (waiting_clarification | waiting_confirmation | waiting_approval) → running → done
             or failed / rejected / invalid_input.
 """
 from __future__ import annotations
@@ -54,6 +54,35 @@ def answer_clarification(run_id: str, answer: str, by: str) -> None:
     state["_pending_observation"] = ("أجابت الشركة على السؤال التوضيحي: «" + answer +
                                      "». يجب إعادة تحليل المتطلبات بالمعلومات الجديدة قبل المتابعة.")
     store.update_run(run_id, state=state)
+    resume(run_id)
+
+
+def confirm_requirements(run_id: str, by: str, team_size: int | None, duration_weeks: int | None,
+                         hours_per_week: int | None, note: str) -> None:
+    """Human checkpoint 1: the company confirms or corrects the requirements card."""
+    run = store.get_run(run_id)
+    state = run["state"]
+    step = _waiting_step(run_id)
+    if not step or step["action"] != "confirm_requirements":
+        raise ActionError("لا يوجد تأكيد متطلبات بانتظارك.")
+    req = state["requirements"]
+    changes = {}
+    for key, val, lo, hi in (("team_size", team_size, 2, 6), ("duration_weeks", duration_weeks, 2, 24),
+                             ("hours_per_week", hours_per_week, 4, 30)):
+        if val is not None:
+            val = max(lo, min(hi, int(val)))
+            if val != req.get(key):
+                changes[key] = {"from": req.get(key), "to": val}
+                req[key] = val
+    if note:
+        req["constraints"] = list(req.get("constraints") or []) + [f"ملاحظة الشركة عند التأكيد: {note}"]
+    ts = store.now_iso()
+    state["requirements_confirmation"] = {"by": by, "ts": ts, "changes": changes, "note": note}
+    head = f"أكّد {by} المتطلبات" + (" مع تعديل " + "، ".join(planner.REQ_FIELDS_AR[k] for k in changes) if changes else "")
+    store.update_step(run_id, step["idx"], status="done", ended_at=ts,
+                      output={"by": by, "changes": changes, "note": note, "headline": head})
+    audit.log(run_id, f"human:{by}", "requirements_confirmed", {"changes": changes, "note": note})
+    store.update_run(run_id, state=state, status="running", status_detail="")
     resume(run_id)
 
 
@@ -151,7 +180,7 @@ def _plan_then_run(run_id: str) -> None:
         return
     if not plan.get("is_project_brief", True) or plan.get("language") == "other":
         msg = ("النص لا يبدو وصفًا لمشروع تقني." if not plan.get("is_project_brief", True)
-               else "لغة الوصف غير مدعومة حاليًا. اكتبي الوصف بالعربية (فصحى أو عامية) أو بالإنجليزية.")
+               else "لغة الوصف غير مدعومة حاليًا. يرجى كتابة الوصف بالعربية (فصحى أو عامية) أو بالإنجليزية.")
         store.update_run(run_id, status="invalid_input", status_detail=msg,
                          state={"plan_meta": {k: plan.get(k) for k in ("language", "is_project_brief", "rationale")}})
         audit.log(run_id, "agent", "input_rejected", {"reason": msg, "language": plan.get("language")})
@@ -201,7 +230,8 @@ def _loop(run_id: str) -> None:
         out = {**res.output, "headline": res.headline}
         if res.pause:
             store.update_step(run_id, nxt["idx"], status="waiting", output=out)
-            status = "waiting_clarification" if res.pause == "clarification" else "waiting_approval"
+            status = {"clarification": "waiting_clarification", "confirmation": "waiting_confirmation"}.get(
+                res.pause, "waiting_approval")
             store.update_run(run_id, state=ctx.state, status=status, status_detail="")
             audit.log(run_id, "agent", f"paused_for_{res.pause}", None)
             return
