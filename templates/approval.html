@@ -101,6 +101,11 @@
       {% for label, v, cls in rows %}
         <div><div class="row between small"><span>{{ label }}</span><b>{{ v }}٪</b></div><div class="bar {{ cls }}"><i style="width:{{ v }}%"></i></div></div>
       {% endfor %}
+      {% if team.near_misses %}
+      <div><div class="section-title">لماذا لم يُختر هؤلاء؟ (أقوى الطلاب خارج الفريق)</div>
+        {% for n in team.near_misses %}<div class="miss"><b class="small">{{ n.name }}</b> <span class="mono tiny muted">{{ n.id }}</span><div class="tiny muted">{{ n.reason }}</div></div>{% endfor %}
+      </div>
+      {% endif %}
       <div class="pv"><b class="small">الخيار البديل</b> <span class="tiny muted">(بدون {{ names.get(team.fallback.without, team.fallback.without) }})</span>
         <div class="chips" style="margin-top:6px">{% for m in team.fallback.team %}<span class="chip">{{ m.name }} <span class="mono tiny muted">{{ m.id }}</span></span>{% endfor %}</div></div>
     </section>

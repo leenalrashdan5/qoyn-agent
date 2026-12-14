@@ -32,6 +32,9 @@ def _placeholder(value: str) -> bool:
 class Settings:
     gemini_api_key: str = _env("GEMINI_API_KEY")
     gemini_model: str = _env("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    # USD per 1M tokens, for the per-run cost estimate (gemini-3.1-flash-lite list price; adjust if the model changes).
+    gemini_price_in: float = float(_env("GEMINI_PRICE_IN", "0.25") or 0.25)
+    gemini_price_out: float = float(_env("GEMINI_PRICE_OUT", "1.50") or 1.5)
     github_token: str = _env("GITHUB_TOKEN")
     github_org: str = _env("GITHUB_ORG")
     github_repo_private: bool = _env("GITHUB_REPO_PRIVATE", "false").lower() in ("1", "true", "yes")

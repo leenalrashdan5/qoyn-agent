@@ -165,6 +165,7 @@ def build_team(students: list[dict], needs: list[Need], roles: list[str], hours:
 
     return {
         "team": [_member_view(s, team, needs, hours) for s in team],
+        "near_misses": near_misses(students, team, needs, roles, hours, exclude),
         "matrix": _matrix(team, needs),
         "gaps": [n.skill_id for n in needs
                  if not any(skill_score(s, n.skill_id) >= COVER_THRESHOLD for s in team)],
@@ -184,6 +185,30 @@ def build_team(students: list[dict], needs: list[Need], roles: list[str], hours:
         },
         "eligible_count": len(cands),
     }
+
+
+def near_misses(students: list[dict], team: list[dict], needs: list[Need], roles: list[str], hours: int,
+                exclude: set[str], limit: int = 3) -> list[dict]:
+    """The strongest students who were NOT selected, and why (explainability)."""
+    team_ids = {t["id"] for t in team}
+    ranked = sorted((s for s in students if s["id"] not in team_ids),
+                    key=lambda s: (-team_value([s], needs), s["id"]))
+    out = []
+    for s in ranked[:limit]:
+        ok, why = eligibility(s, needs, roles, hours)
+        if s["id"] in exclude:
+            why = "استبعده المشرف في تعديل سابق"
+        elif ok:
+            covered = [n for n in needs if skill_score(s, n.skill_id) >= COVER_THRESHOLD]
+            stronger = []
+            for n in covered:
+                best = max(team, key=lambda t: skill_score(t, n.skill_id))
+                if skill_score(best, n.skill_id) >= skill_score(s, n.skill_id):
+                    stronger.append(f"{n.label}: {best['name']} أقوى")
+            why = ("مهاراته مغطاة في الفريق بعضو أقوى أو مساوٍ — " + "، ".join(stronger[:2])) if stronger else \
+                "إضافته لا ترفع التغطية بقدر الأعضاء المختارين ضمن حجم الفريق"
+        out.append({"id": s["id"], "name": s["name"], "solo_score": team_value([s], needs), "reason": why})
+    return out
 
 
 def _member_view(s: dict, team: list[dict], needs: list[Need], hours: int) -> dict:

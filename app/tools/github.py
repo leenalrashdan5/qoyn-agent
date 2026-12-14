@@ -129,3 +129,23 @@ def create_issue(run_id: str, full_name: str, title: str, body: str, milestone: 
     d = r.json()
     time.sleep(0.4)  # stay well below GitHub's secondary rate limit for content creation
     return {"number": d["number"], "html_url": d["html_url"], "title": d["title"]}
+
+
+def verify_repo(run_id: str, full_name: str) -> dict:
+    """Read the repository back from GitHub and report what actually exists there."""
+    repo = _req("GET", f"/repos/{full_name}", run_id, "verify repository")
+    if not repo.ok:
+        raise _fail(repo, "التحقق من المستودع")
+    readme = _req("GET", f"/repos/{full_name}/readme", run_id, "verify README")
+    milestones = _req("GET", f"/repos/{full_name}/milestones?state=all&per_page=100", run_id, "verify milestones")
+    issues = _req("GET", f"/repos/{full_name}/issues?state=all&per_page=100", run_id, "verify issues")
+    issue_list = [i for i in (issues.json() if issues.ok else []) if "pull_request" not in i]
+    return {
+        "repo_exists": True,
+        "html_url": repo.json()["html_url"],
+        "visibility": "private" if repo.json().get("private") else "public",
+        "readme_exists": readme.ok,
+        "milestones": len(milestones.json()) if milestones.ok else 0,
+        "issues": len(issue_list),
+        "issues_with_milestone": sum(1 for i in issue_list if i.get("milestone")),
+    }

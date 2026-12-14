@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS steps (
 );
 CREATE TABLE IF NOT EXISTS tool_calls (
     id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, tool TEXT, operation TEXT,
-    status TEXT, latency_ms INTEGER, summary TEXT
+    status TEXT, latency_ms INTEGER, summary TEXT, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, actor TEXT, event TEXT, detail TEXT
@@ -70,6 +70,10 @@ def connect() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(tool_calls)")}
+        for col in ("tokens_in", "tokens_out"):  # databases created before these columns existed
+            if col not in cols:
+                c.execute(f"ALTER TABLE tool_calls ADD COLUMN {col} INTEGER DEFAULT 0")
 
 
 def is_seeded() -> bool:
@@ -223,12 +227,28 @@ def update_step(run_id: str, idx: int, **fields: Any) -> None:
 # ---------- tool calls & audit ----------
 
 def log_tool_call(run_id: str | None, tool: str, operation: str, status: str, latency_ms: int,
-                  summary: str = "") -> None:
+                  summary: str = "", tokens_in: int = 0, tokens_out: int = 0) -> None:
     with connect() as c:
-        c.execute("INSERT INTO tool_calls (run_id, ts, tool, operation, status, latency_ms, summary) "
-                  "VALUES (?,?,?,?,?,?,?)", (run_id, now_iso(), tool, operation, status, latency_ms, summary[:500]))
+        c.execute("INSERT INTO tool_calls (run_id, ts, tool, operation, status, latency_ms, summary, tokens_in, "
+                  "tokens_out) VALUES (?,?,?,?,?,?,?,?,?)",
+                  (run_id, now_iso(), tool, operation, status, latency_ms, summary[:500], tokens_in, tokens_out))
 
 
 def get_tool_calls(run_id: str) -> list[dict]:
     with connect() as c:
         return [dict(r) for r in c.execute("SELECT * FROM tool_calls WHERE run_id=? ORDER BY id", (run_id,))]
+
+
+def run_metrics(run_id: str, price_in: float, price_out: float) -> dict:
+    """Totals for one run: tool calls, LLM tokens, time spent in tools and an estimated LLM cost (USD)."""
+    calls = get_tool_calls(run_id)
+    tin = sum(c["tokens_in"] or 0 for c in calls)
+    tout = sum(c["tokens_out"] or 0 for c in calls)
+    by_tool: dict[str, int] = {}
+    for c in calls:
+        by_tool[c["tool"]] = by_tool.get(c["tool"], 0) + 1
+    return {
+        "calls": len(calls), "by_tool": by_tool, "tokens_in": tin, "tokens_out": tout,
+        "tool_seconds": round(sum(c["latency_ms"] or 0 for c in calls) / 1000, 1),
+        "llm_cost_usd": round(tin / 1e6 * price_in + tout / 1e6 * price_out, 4),
+    }

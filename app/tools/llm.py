@@ -93,8 +93,10 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
                         (data.get("candidates") or [{}])[0].get("finishReason", "EMPTY")
                     store.log_tool_call(run_id, "gemini", f"{operation} · {model}", f"200 empty ({reason})", ms)
                     raise LLMError(f"Gemini لم ترجع نصًا (السبب: {reason}).")
+                tin = int(usage.get("promptTokenCount") or 0)
+                tout = int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
                 store.log_tool_call(run_id, "gemini", f"{operation} · {model}", "200", ms,
-                                    f"tokens in={usage.get('promptTokenCount')} out={usage.get('candidatesTokenCount')}")
+                                    f"tokens in={tin} out={tout}", tokens_in=tin, tokens_out=tout)
                 return text
             store.log_tool_call(run_id, "gemini", f"{operation} · {model}", str(r.status_code), ms, r.text[:300])
             if r.status_code == 400 and "thinking" in r.text.lower() and "thinkingConfig" in model_body["generationConfig"]:

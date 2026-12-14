@@ -79,14 +79,17 @@
           <div class="row between"><b>v{{ v.version }}</b><span class="muted tiny">{{ v.ts | localtime }}</span></div>
           {% if v.version > 1 %}<div class="trig">السبب: {{ v.trigger }}</div>{% endif %}
           {% if v.rationale %}<p class="small" style="margin-top:4px;color:var(--text-2)">{{ v.rationale }}</p>{% endif %}
-          <ol>{% for a in v.steps %}<li>{{ LABELS.get(a, a) }}</li>{% endfor %}</ol>
+          {% set d = plan_diffs.get(v.version) %}
+          {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ d.done }} خطوات منفّذة قبل هذه النسخة · الخطوات المتبقية:</div>{% endif %}
+          <ol>{% for a in v.steps %}<li class="{{ 'added' if d and a in d.added }}">{{ LABELS.get(a, a) }}{% if d and a in d.added %} <span class="diff-tag">+ جديدة</span>{% endif %}</li>{% endfor %}</ol>
+          {% if d and d.removed %}<div class="removed">{% for a in d.removed %}<span>− {{ LABELS.get(a, a) }}</span>{% endfor %}</div>{% endif %}
           {% for n in v.guardrails %}<div class="tiny" style="margin-top:6px"><span class="gtag">حارس أمان</span> {{ n }}</div>{% endfor %}
         </div>
         {% else %}<div class="empty small">بانتظار الخطة الأولى</div>{% endfor %}
       </section>
+      {% include "_metrics.html" %}
       <section class="card">
         <div class="card-h"><h3>استدعاءات الأدوات الحقيقية</h3><span class="sub">{{ calls | length }}</span></div>
-        <div class="row" style="margin-bottom:8px">{% for t, n in calls_by_tool.items() %}<span class="tool {{ t }}">{{ t }} × {{ n }}</span>{% endfor %}</div>
         <div class="calls">
         {% for c in calls | reverse %}
           <div class="call" title="{{ c.summary }}">

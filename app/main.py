@@ -139,12 +139,25 @@ def run_live(request: Request, run_id: str):
 
 
 def _run_view(run_id: str) -> dict:
-    steps = store.get_steps(run_id)
-    calls = store.get_tool_calls(run_id)
-    by_tool: dict[str, int] = {}
-    for c in calls:
-        by_tool[c["tool"]] = by_tool.get(c["tool"], 0) + 1
-    return {"steps": steps, "calls": calls, "calls_by_tool": by_tool}
+    run = store.get_run(run_id)
+    return {"steps": store.get_steps(run_id), "calls": store.get_tool_calls(run_id),
+            "metrics": _metrics(run_id), "plan_diffs": _plan_diffs(run["plan_versions"] if run else [])}
+
+
+def _metrics(run_id: str) -> dict:
+    return store.run_metrics(run_id, settings.gemini_price_in, settings.gemini_price_out)
+
+
+def _plan_diffs(versions: list[dict]) -> dict[int, dict]:
+    """For each plan version: which steps were added or dropped compared with the version before it."""
+    diffs = {}
+    for prev, cur in zip(versions, versions[1:]):
+        before, after = set(prev["steps"]), set(cur["steps"])
+        finished = set(cur.get("done_before", []))  # executed steps are not "removed", they are done
+        diffs[cur["version"]] = {"added": sorted(after - before),
+                                 "removed": sorted(before - after - finished),
+                                 "done": len(cur.get("done_before", []))}
+    return diffs
 
 
 @app.get("/api/runs/{run_id}")
@@ -215,7 +228,7 @@ def result_page(request: Request, run_id: str):
     if err:
         return err
     return _page(request, "result.html", run=run, s=run["state"], audit_rows=audit.entries(run_id),
-                 calls=store.get_tool_calls(run_id), screen=4)
+                 metrics=_metrics(run_id), screen=4)
 
 
 @app.get("/runs/{run_id}/report.pdf")

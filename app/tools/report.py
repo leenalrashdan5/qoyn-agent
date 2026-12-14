@@ -137,6 +137,10 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
         story.append(Paragraph(ar("مستودع GitHub: ") + escape(repo.get("html_url", "")), st["p"]))
         story.append(Paragraph(ar(f"المراحل: {len(state.get('milestones', []))} · المهام: {len(state.get('issues', []))}"),
                                st["muted"]))
+    ver = state.get("verification")
+    if ver:
+        story.append(Paragraph(ar(f"تحقق الوكيل من GitHub بعد التنفيذ: {ver['passed']} من {ver['total']} فحوصات ناجحة"),
+                               st["muted"]))
     sent = sum(1 for e in emails if e.get("ok"))
     if emails:
         story.append(Paragraph(ar(f"الدعوات المرسلة بالبريد: {sent} من {len(emails)}"), st["p"]))

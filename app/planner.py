@@ -44,6 +44,8 @@ ACTIONS: dict[str, tuple[str, int, str]] = {
                        "and plan. Mandatory before any external action."),
     "create_github_repo": ("github", 70, "Create the real project repository with a README."),
     "create_milestones_issues": ("github", 71, "Create the milestones and assigned issues in the repository."),
+    "verify_delivery": ("github", 75, "Read the repository back from GitHub and check that the README, every "
+                        "milestone and every issue really exist; report any mismatch."),
     "send_invitations": ("smtp", 80, "E-mail each selected student an invitation with their tasks and the repo link."),
     "generate_report": ("reportlab", 85, "Produce the kickoff PDF report with team, coverage, plan and audit log."),
     "notify_company": ("smtp", 90, "E-mail the company a summary with the repo link and the PDF report attached."),
@@ -51,9 +53,11 @@ ACTIONS: dict[str, tuple[str, int, str]] = {
 EXTERNAL = {"create_github_repo", "create_milestones_issues", "send_invitations", "notify_company"}
 # Actions the goal itself cannot be reached without.
 GOAL_REQUIRED = ["analyze_requirements", "map_skills", "build_team", "plan_tasks", "human_approval",
-                 "create_github_repo", "create_milestones_issues", "send_invitations", "generate_report"]
+                 "create_github_repo", "create_milestones_issues", "verify_delivery", "send_invitations",
+                 "generate_report"]
 DEPENDS = {"gap_analysis": ["map_skills"], "build_team": ["map_skills"], "plan_tasks": ["build_team"],
-           "create_milestones_issues": ["create_github_repo"], "rescope": ["gap_analysis"],
+           "create_milestones_issues": ["create_github_repo"], "verify_delivery": ["create_milestones_issues"],
+           "rescope": ["gap_analysis"],
            "propose_workshop": ["gap_analysis"]}
 
 LABELS_AR = {
@@ -62,7 +66,7 @@ LABELS_AR = {
     "rescope": "إعادة تحديد النطاق", "propose_workshop": "اقتراح ورشة تحضيرية", "build_team": "بناء الفريق",
     "plan_tasks": "تخطيط المراحل والمهام", "human_approval": "موافقة بشرية",
     "create_github_repo": "إنشاء مستودع GitHub", "create_milestones_issues": "إنشاء المراحل والمهام على GitHub",
-    "send_invitations": "إرسال الدعوات بالبريد", "generate_report": "توليد تقرير PDF",
+    "verify_delivery": "التحقق من النتيجة على GitHub", "send_invitations": "إرسال الدعوات بالبريد", "generate_report": "توليد تقرير PDF",
     "notify_company": "إبلاغ الشركة بالبريد",
 }
 TOOL_AR = {"catalog": "كتالوج ESCO", "matcher": "خوارزمية المطابقة", "gemini": "Gemini", "gemini+human": "Gemini + إنسان", "gemini+catalog": "Gemini + كتالوج المهارات",
@@ -99,7 +103,7 @@ def _validate_steps(data: dict) -> list[dict]:
     return out
 
 
-def apply_guardrails(steps: list[dict], done: set[str], initial: bool) -> tuple[list[dict], list[str]]:
+def apply_guardrails(steps: list[dict], done: set[str]) -> tuple[list[dict], list[str]]:
     """Enforce catalog, dependencies and the approval gate. Returns (steps, notes)."""
     notes: list[str] = []
     clean, seen = [], set()
@@ -132,9 +136,8 @@ def apply_guardrails(steps: list[dict], done: set[str], initial: bool) -> tuple[
     ordered = sorted(clean, key=lambda s: ACTIONS[s["action"]][1])
     if [s["action"] for s in ordered] != [s["action"] for s in clean]:
         notes.append("أُعيد ترتيب بعض الخطوات لاحترام تسلسل الاعتماديات وبوابة الموافقة.")
-    # Approval gate: external actions may only follow a human_approval that is pending or done.
-    if any(s["action"] in EXTERNAL for s in ordered) and "human_approval" not in have:
-        notes.append("أُضيفت بوابة الموافقة البشرية قبل الإجراءات الخارجية.")
+    # The approval gate itself is guaranteed twice: human_approval is in GOAL_REQUIRED and sorts before every
+    # external action (phase 60 < 70), and the executor refuses any external action without a recorded approval.
     return ordered, notes
 
 

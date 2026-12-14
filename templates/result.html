@@ -30,6 +30,16 @@
   <div class="alert info"><span class="ic">ℹ️</span><div>لم يصل المسار إلى الإجراءات الخارجية بعد (الحالة: {{ STATUS_AR[run.status][0] }}).</div></div>
   {% endif %}
 
+  {% if s.verification %}
+  <section class="card">
+    <div class="card-h"><h2>🔎 تحقق الوكيل من النتيجة على GitHub</h2><span class="pill {{ 'ok' if s.verification.passed == s.verification.total else 'warn' }}">{{ s.verification.passed }}/{{ s.verification.total }} ناجحة</span></div>
+    <p class="muted small" style="margin-bottom:10px">بعد التنفيذ، أعاد الوكيل قراءة المستودع من GitHub API وقارن ما وجده بما خطط له ({{ s.verification.ts | localtime }}).</p>
+    <table><thead><tr><th>الفحص</th><th>المتوقع</th><th>الموجود فعلًا</th><th></th></tr></thead><tbody>
+    {% for c in s.verification.checks %}<tr><td>{{ c.check }}</td><td>{{ c.expected }}</td><td>{{ c.actual }}</td><td>{% if c.ok %}<span class="pill ok">✓</span>{% else %}<span class="pill danger">✗</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  {% endif %}
+
   <div class="grid cols-2">
     <section class="card">
       <div class="card-h"><h2>حالة البريد</h2><span class="sub">يُوجَّه بريد الطلاب الوهميين إلى صندوق الاختبار</span></div>
@@ -47,9 +57,9 @@
         <span>بواسطة <b style="font-size:14px;color:var(--text)">{{ s.approval.by }}</b> · {{ s.approval.ts | localtime("%Y-%m-%d %H:%M:%S") }} ({{ settings.timezone }})</span></div>
         {% if s.approval.note %}<p class="small" style="margin-top:8px">«{{ s.approval.note }}»</p>{% endif %}
       {% else %}<div class="empty small">لا يوجد قرار بعد</div>{% endif %}
-      <div class="row" style="margin-top:14px"><span class="tool gemini">gemini × {{ calls | selectattr('tool','equalto','gemini') | list | length }}</span><span class="tool github">github × {{ calls | selectattr('tool','equalto','github') | list | length }}</span><span class="tool smtp">smtp × {{ calls | selectattr('tool','equalto','smtp') | list | length }}</span></div>
     </section>
   </div>
+  {% include "_metrics.html" %}
 
   <section class="card">
     <div class="card-h"><h2>سجل التدقيق</h2><a class="pill" href="/runs/{{ run.id }}/audit.json">JSON ↗</a></div>
