@@ -15,6 +15,7 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import audit, executor, planner, ui
 from .config import DATA_DIR, ROOT, settings
@@ -89,12 +90,26 @@ def _page(request: Request, name: str, **ctx) -> HTMLResponse:
 def _run_or_404(request: Request, run_id: str):
     run = store.get_run(run_id)
     if not run:
-        return None, _page(request, "error.html", title="غير موجود", message="لم يتم العثور على هذا التشغيل.",
-                           screen=0)
+        resp = _page(request, "error.html", title="هذا الطلب لم يعد متاحًا",
+                     message="ربما انتهت صلاحيته أو أُعيد تشغيل الخادم التجريبي فمُسحت الطلبات القديمة. "
+                             "ابدأ طلبًا جديدًا وسيعمل الوكيل من البداية خلال دقيقة.", screen=0)
+        resp.status_code = 404
+        return None, resp
     return run, None
 
 
 # ------------------------------------------------------------------ pages
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    """Unknown addresses get the same friendly page instead of a bare JSON error."""
+    if exc.status_code == 404 and not request.url.path.startswith(("/api/", "/static/")):
+        resp = _page(request, "error.html", title="الصفحة غير موجودة",
+                     message="الرابط غير صحيح أو لم يعد متاحًا.", screen=0)
+        resp.status_code = 404
+        return resp
+    return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, error: str = "", brief: str = ""):
@@ -137,7 +152,8 @@ def run_live(request: Request, run_id: str):
     """Server-rendered fragment that the run screen polls (no front-end build needed)."""
     run, err = _run_or_404(request, run_id)
     if err:
-        return err
+        return HTMLResponse('<div data-status="gone" class="note warn"><span class="ic">!</span><div>هذا الطلب لم يعد متاحًا. '
+                            '<a href="/">ابدأ طلبًا جديدًا</a></div></div>', status_code=404)
     return _page(request, "_live.html", run=run, **_run_view(run_id))
 
 
@@ -193,6 +209,8 @@ def run_json(run_id: str):
 
 @app.post("/runs/{run_id}/clarify")
 def clarify(request: Request, run_id: str, answer: str = Form(""), by: str = Form("")):
+    if not store.get_run(run_id):
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)
     answer, by = answer.strip(), (by.strip() or "صاحب الشركة")
     if len(answer) < 2:
         return RedirectResponse(f"/runs/{run_id}?err=answer", status_code=303)
@@ -224,6 +242,8 @@ def approval_page(request: Request, run_id: str):
 
 @app.post("/runs/{run_id}/decision")
 async def decision(request: Request, run_id: str):
+    if not store.get_run(run_id):
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)
     form = await request.form()
     d = form.get("decision", "")
     by = (form.get("approver") or "").strip()[:80]
@@ -243,7 +263,8 @@ async def decision(request: Request, run_id: str):
 
 @app.post("/runs/{run_id}/retry")
 def retry(run_id: str):
-    executor.retry(run_id)
+    if store.get_run(run_id):
+        executor.retry(run_id)
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
@@ -257,11 +278,14 @@ def result_page(request: Request, run_id: str):
 
 
 @app.get("/runs/{run_id}/report.pdf")
-def report_pdf(run_id: str):
+def report_pdf(request: Request, run_id: str):
     run = store.get_run(run_id)
     rel = run and run["state"].get("report_path")
     if not rel or not (ROOT / rel).exists():
-        return JSONResponse({"error": "التقرير غير متوفر بعد"}, status_code=404)
+        resp = _page(request, "error.html", title="التقرير غير متوفر",
+                     message="لم يُجهَّز تقرير لهذا الطلب بعد، أو لم يعد الطلب متاحًا.", screen=0)
+        resp.status_code = 404
+        return resp
     return FileResponse(ROOT / rel, media_type="application/pdf", filename=f"qoyn-kickoff-{run_id}.pdf")
 
 
