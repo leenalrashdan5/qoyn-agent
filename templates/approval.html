@@ -31,7 +31,8 @@
   {% if has_gap or s.rescope or (s.workshop and not s.workshop.skipped) or req.assumptions %}
   <section class="card stack-sm">
     <h3 style="margin-bottom:6px">نقاط يجب أن تعرفها</h3>
-    {% if has_gap %}
+    {% set wk = s.workshop if (s.workshop and not s.workshop.skipped) else None %}
+    {% if has_gap and not wk %}
       <div class="note warn"><span class="ic">!</span><div><b>مهارات لم نجد لها طالبًا مناسبًا:</b>
         {% for g in team.gaps %}{% for k in s.skills if k.skill_id == g %}{{ k.label }}{{ '، ' if not loop.last }}{% endfor %}{% endfor %}</div></div>
     {% endif %}
@@ -40,9 +41,8 @@
         {% if s.rescope.changes %}<ul class="small" style="margin-top:6px">{% for c in s.rescope.changes %}<li>– {{ c }}</li>{% endfor %}</ul>{% endif %}</div></div>
     {% endif %}
     {% if s.workshop and not s.workshop.skipped %}
-      <div class="note info"><span class="ic">i</span><div><b>نقترح تدريبًا قصيرًا للفريق: {{ s.workshop.title }}</b>
-        <div class="small" style="margin-top:4px">{{ s.workshop.summary }}</div>
-        {% if s.workshop.sessions %}<div class="small muted" style="margin-top:4px">{% for x in s.workshop.sessions %}{{ x.topic }} ({{ x.hours }} س){{ ' · ' if not loop.last }}{% endfor %}</div>{% endif %}</div></div>
+      <div class="note info"><span class="ic">i</span><div><b>المدة صارت {{ wk.weeks_after or req.duration_weeks }} أسابيع{% if wk.weeks_before %} بدل {{ wk.weeks_before }}{% endif %}</b>
+        <div class="small" style="margin-top:4px">{{ wk.customer_note or ('جزء من مشروعك يحتاج خبرة في ' ~ (wk.skill_labels or [])|join('، ') ~ '، فأضفنا أسبوعًا في البداية يجهّز فيه الفريق هذا الجزء.') }}</div></div></div>
     {% endif %}
     {% if req.assumptions %}
       <div class="note"><span class="ic" style="background:var(--surface-3);color:var(--muted)">i</span><div><b>افترضنا التالي</b> (يمكنك التعديل لاحقًا):

@@ -67,7 +67,7 @@ LABELS_AR = {
     "analyze_requirements": "تحليل المتطلبات", "ask_clarification": "سؤال توضيحي للشركة",
     "confirm_requirements": "تأكيد المتطلبات (موافقة 1)",
     "map_skills": "ربط المتطلبات بالمهارات", "gap_analysis": "تحليل الفجوة في المهارات",
-    "rescope": "إعادة تحديد النطاق", "propose_workshop": "اقتراح ورشة تحضيرية", "build_team": "بناء الفريق",
+    "rescope": "إعادة تحديد النطاق", "propose_workshop": "أسبوع تجهيز لمهارة غير متوفرة", "build_team": "بناء الفريق",
     "plan_tasks": "تخطيط المراحل والمهام", "human_approval": "موافقة بشرية على الفريق (موافقة 2)",
     "create_github_repo": "إنشاء مستودع GitHub", "create_milestones_issues": "إنشاء المراحل والمهام على GitHub",
     "verify_delivery": "التحقق من النتيجة على GitHub", "send_invitations": "إرسال الدعوات بالبريد", "generate_report": "توليد تقرير PDF",

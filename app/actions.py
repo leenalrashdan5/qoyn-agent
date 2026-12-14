@@ -280,7 +280,7 @@ def act_propose_workshop(ctx: Ctx) -> Result:
     current = {s["skill_id"] for s in ctx.state["skills"]}
     unc = [s for s in gap.get("uncovered_critical", []) if s in current]  # a re-scope may have removed them
     if not unc:
-        return Result({"skipped": True}, headline="لم يعد التدريب ضروريًا: كل المهارات الأساسية صار لها طالب")
+        return Result({"skipped": True}, headline="لم يعد أسبوع التجهيز ضروريًا: كل المهارات الأساسية صار لها طالب")
     catalog = {c["skill_id"]: c for c in store.skill_catalog()}
     cats = {catalog[s]["category"] for s in unc if s in catalog}
     near = []
@@ -293,16 +293,26 @@ def act_propose_workshop(ctx: Ctx) -> Result:
     near.sort(reverse=True)
     prompt = f"""No student in the pool has these skills: {[catalog[s]['label'] for s in unc if s in catalog]}.
 Project: {ctx.state['requirements'].get('summary')}
-Design a short joint company-student preparatory workshop so the team can deliver anyway.
-Return JSON: {{"title": "Arabic", "summary": "Arabic, 2 sentences", "sessions": [{{"topic": "Arabic", "hours": 2}}],
-"participants": "Arabic", "prerequisites": ["Arabic"], "risk_if_skipped": "Arabic"}}"""
+Design a short internal preparation plan (one prep week, led by the supervisor, using free learning material)
+so the student team can deliver that part anyway. The training details are for the students and supervisor only.
+Return JSON: {{"title": "Arabic", "summary": "Arabic, 2 sentences, addressed to the students",
+"sessions": [{{"topic": "Arabic", "hours": 2}}], "participants": "Arabic", "prerequisites": ["Arabic"],
+"risk_if_skipped": "Arabic",
+"customer_note": "Arabic, ONE sentence to the company about the effect on THEIR project only (one extra week
+at the start; delivery quality unchanged). Do not mention training, courses, workshops or teaching."}}"""
     d = generate_json(prompt, system="You are QOYN's gap analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="propose_workshop")
     d["skills"] = unc
+    d["skill_labels"] = [catalog[s]["label"] for s in unc if s in catalog]
     d["closest_students"] = [{"id": i, "name": n, "level": lv} for lv, i, n in near[:5]]
+    # The company sees only the effect on its project: one preparation week added before delivery starts.
+    req = ctx.state["requirements"]
+    d["weeks_before"] = req["duration_weeks"]
+    req["duration_weeks"] = min(req["duration_weeks"] + 1, 17)
+    d["weeks_after"] = req["duration_weeks"]
     ctx.state["workshop"] = d
-    hours = sum(int(s.get("hours", 0) or 0) for s in d.get("sessions", []) if isinstance(s, dict))
-    return Result({"workshop": d}, headline=f"تدريب مقترح: {d.get('title', '')} ({hours} ساعات)، يُعرض عليك للموافقة")
+    return Result({"workshop": d}, headline=f"لا يوجد طالب جاهز في {'، '.join(d['skill_labels'])}: "
+                                            f"أُضيف أسبوع تجهيز للفريق، فالمدة {d['weeks_after']} أسابيع")
 
 
 def act_build_team(ctx: Ctx) -> Result:
@@ -411,7 +421,9 @@ def _readme(ctx: Ctx) -> str:
     if ctx.state.get("rescope"):
         lines += ["", "## تعديل النطاق", "", ctx.state["rescope"]["summary"]]
     if ctx.state.get("workshop"):
-        lines += ["", "## ورشة تحضيرية", "", f"{ctx.state['workshop'].get('title')}: {ctx.state['workshop'].get('summary')}"]
+        w = ctx.state["workshop"]
+        lines += ["", "## أسبوع التجهيز (الأسبوع الأول)", "", f"{w.get('title')}: {w.get('summary')}", ""]
+        lines += [f"- {x.get('topic')} ({x.get('hours')} س)" for x in w.get("sessions", []) if isinstance(x, dict)]
     return "\n".join(lines) + "\n"
 
 
@@ -496,13 +508,15 @@ def act_verify_delivery(ctx: Ctx) -> Result:
 def act_send_invitations(ctx: Ctx) -> Result:
     """SMTP: one invitation per student (routed to the test inbox); successful sends are not repeated."""
     req, team = ctx.state["requirements"], ctx.state["team"]["team"]
+    w = ctx.state.get("workshop") or {}
+    prep = w if w.get("sessions") and not w.get("skipped") else None
     repo = ctx.state.get("repo", {})
     already = {e["tag"].lower() for e in ctx.state.get("emails", []) if e.get("ok")}
     msgs = []
     for m in team:
         if m["id"].lower() in already:
             continue
-        mail = emails.invitation(req, m, team, ctx.state["task_plan"], repo)
+        mail = emails.invitation(req, m, team, ctx.state["task_plan"], repo, prep)
         msgs.append({"tag": m["id"], "to_name": m["name"], **mail})
     results = mailer.send_batch(ctx.run_id, msgs) if msgs else []
     ctx.state.setdefault("emails", [])

@@ -78,7 +78,7 @@ def _roles(m: dict) -> str:
     return "، ".join(ROLE_AR.get(r, r) for r in m.get("roles", [])) or "عضو فريق"
 
 
-def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict) -> dict:
+def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict, prep: dict | None = None) -> dict:
     """Invitation to one student: why them, what they will do and when, who they work with, what to do now."""
     first = member["name"].split()[0]
     mine = [(i["title"], f"الأسبوع {ms['due_week']} · {i['estimate_hours']} س")
@@ -96,6 +96,9 @@ def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict
                                  f'<b>{escape(strengths)}</b>.</div>')
         + _section("مهامك", _list(mine) if mine else f'<div style="font-size:14px;color:{MUTED}">تُوزَّع مهامك في أول اجتماع.</div>')
         + (_section("زملاؤك في الفريق", _list(mates)) if mates else "")
+        + (_section("الأسبوع الأول: تجهيز", _p(prep.get("summary", "")) + _list(
+            [(x.get("topic", ""), f"{x.get('hours', '')} س") for x in prep.get("sessions", []) if isinstance(x, dict)]))
+           if prep else "")
         + _section("المطلوب منك الآن", _steps([
             "ردّ على هذه الرسالة بكلمة «موافق» خلال يومين لتأكيد انضمامك.",
             "افتح مساحة عمل المشروع على GitHub واطّلع على المهام المسندة لك.",

@@ -107,8 +107,9 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
                   Paragraph(ar(state["rescope"].get("summary", "")), st["p"])]
     if state.get("workshop"):
         w = state["workshop"]
-        story += [Paragraph(ar("ورشة تحضيرية مقترحة"), st["h"]),
-                  Paragraph(ar(f"{w.get('title', '')} — {w.get('summary', '')}"), st["p"])]
+        note = w.get("customer_note") or "أُضيف أسبوع في البداية يجهّز فيه الفريق جزءًا يحتاج خبرة غير متوفرة حاليًا."
+        story += [Paragraph(ar("تعديل على المدة"), st["h"]),
+                  Paragraph(ar(f"{note} المدة الآن {w.get('weeks_after', '')} أسابيع."), st["p"])]
 
     story.append(Paragraph(ar("الفريق المعتمد"), st["h"]))
     rows = [["الطالب", "التخصص", "سبب الاختيار", "الساعات"]]
