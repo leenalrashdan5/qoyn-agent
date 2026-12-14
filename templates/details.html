@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}السجل التقني{% endblock %}
+{% block body %}
+<div class="page-head row between" style="align-items:flex-end">
+  <div>
+    <div class="eyebrow">للتدقيق والشفافية · طلب <span class="mono">{{ run.id }}</span></div>
+    <h1 style="font-size:26px">السجل التقني لعمل الوكيل</h1>
+    <p class="lead">كل ما قرره الوكيل ولماذا، وكل استدعاء حقيقي لأداة خارجية بنتيجته وزمنه، وسجل التدقيق كما هو. هذه الصفحة للمراجعين والمطورين؛ صاحب الشركة لا يحتاجها.</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="/runs/{{ run.id }}">صفحة المشروع</a>
+    <a class="btn" href="/api/runs/{{ run.id }}" target="_blank">JSON</a>
+  </div>
+</div>
+
+<div class="stack">
+  {# ---------- metrics ---------- #}
+  <div class="grid g-4">
+    <div class="card stat"><b>{{ metrics.calls }}</b><span>استدعاء أداة حقيقي</span></div>
+    <div class="card stat"><b>{{ run.plan_versions | length }}</b><span>نسخة من الخطة</span></div>
+    <div class="card stat"><b>{{ "{:,}".format(metrics.tokens_in + metrics.tokens_out) }}</b><span>توكن Gemini · {{ metrics.tool_seconds }} ث زمن الأدوات</span></div>
+    <div class="card stat"><b class="ltr">${{ "%.4f" | format(metrics.llm_cost_usd) }}</b><span>كلفة Gemini التقديرية لهذا الطلب</span></div>
+  </div>
+  <div class="row">{% for t, n in metrics.by_tool.items() %}<span class="tool {{ t }}">{{ t }} × {{ n }}</span>{% endfor %}
+    <span class="tiny muted" style="margin-inline-start:auto">الأدوات المضبوطة:
+      {% for k, t in tools.items() %}<span class="badge {{ 'ok' if t.ok else 'danger' }}" style="height:22px">{{ t.label }}</span> {% endfor %}</span></div>
+
+  <div class="grid g-2">
+    {# ---------- plan versions ---------- #}
+    <section class="card">
+      <div class="card-h"><div><h2>نسخ الخطة</h2><p>الخطة يولّدها Gemini لكل وصف، ويعيد التخطيط عند أي ملاحظة جديدة. الحواجز (guardrails) تفرض الكتالوج والترتيب وبوابة الموافقة.</p></div></div>
+      {% for v in run.plan_versions %}
+      {% set d = plan_diffs.get(v.version) %}
+      <div class="pv">
+        <div class="row between"><b>النسخة {{ v.version }}</b><span class="tiny muted">{{ v.ts | localtime }}</span></div>
+        {% if v.version > 1 %}<div class="small" style="margin-top:4px"><span class="muted">السبب:</span> {{ v.trigger }}</div>{% endif %}
+        {% if v.rationale %}<div class="small" style="margin-top:4px;color:var(--ink-2)"><span class="muted">منطق الوكيل:</span> {{ v.rationale }}</div>{% endif %}
+        {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ d.done }} خطوات منفّذة قبلها · المتبقي:</div>{% endif %}
+        <ol>{% for a in v.steps %}<li class="{{ 'added' if d and a in d.added }}">{{ LABELS.get(a, a) }} <span class="mono faint">{{ a }}</span>{% if d and a in d.added %} · جديدة{% endif %}</li>{% endfor %}</ol>
+        {% if d and d.removed %}<div class="removed" style="margin-top:6px">{% for a in d.removed %}<span>{{ LABELS.get(a, a) }}</span>{% endfor %}</div>{% endif %}
+        {% if v.proposed_by_llm and v.proposed_by_llm != v.steps %}<div class="tiny muted" style="margin-top:6px">ما اقترحه Gemini قبل الحواجز: <span class="mono">{{ v.proposed_by_llm | join(' → ') }}</span></div>{% endif %}
+        {% for n in v.guardrails %}<div class="tiny" style="margin-top:6px"><span class="gtag">حاجز</span> {{ n }}</div>{% endfor %}
+      </div>
+      {% else %}<div class="empty small">لا توجد خطة بعد</div>{% endfor %}
+    </section>
+
+    {# ---------- steps with raw outputs ---------- #}
+    <section class="card">
+      <div class="card-h"><div><h2>الخطوات ومخرجاتها الخام</h2><p>الأداة المستخدمة في كل خطوة، وما أعادته كما هو.</p></div></div>
+      {% for s in steps %}
+      <div class="pv">
+        <div class="row between">
+          <span><b style="font-weight:500">{{ loop.index }}. {{ LABELS[s.action] }}</b> {% for t in ACTIONS[s.action][0].split('+') %}<span class="tool {{ t }}">{{ t }}</span> {% endfor %}</span>
+          <span class="badge {{ {'done':'ok','running':'info','waiting':'warn','failed':'danger','rejected':'danger','blocked':'danger','edited':'warn'}.get(s.status, '') }}" style="height:22px">{{ STEP_STATUS_AR.get(s.status, s.status) }}{% if s.plan_version %} · v{{ s.plan_version }}{% endif %}</span>
+        </div>
+        {% if s.reason %}<div class="small muted" style="margin-top:4px">{{ s.reason }}</div>{% endif %}
+        {% if s.error %}<div class="small" style="color:var(--danger);margin-top:4px">{{ s.error }}</div>{% endif %}
+        {% if s.output %}<details style="margin-top:6px"><summary class="tiny">المخرجات</summary><pre class="json">{{ s.output | tojson_pretty }}</pre></details>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  {# ---------- tool calls ---------- #}
+  <section class="card">
+    <div class="card-h"><div><h2>استدعاءات الأدوات الخارجية</h2><p>كل طلب أُرسل فعلًا إلى Gemini وGitHub وخادم البريد، برمز الاستجابة وزمنه.</p></div><span class="badge">{{ calls | length }}</span></div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th style="width:80px">الوقت</th><th style="width:80px">الأداة</th><th>العملية</th><th style="width:110px">النتيجة</th><th>ملخص</th></tr></thead>
+      <tbody>
+      {% for c in calls %}
+        <tr>
+          <td class="mono tiny">{{ c.ts | localtime }}</td>
+          <td><span class="tool {{ c.tool }}">{{ c.tool }}</span></td>
+          <td class="mono tiny" style="direction:ltr;text-align:left">{{ c.operation }}</td>
+          <td><span class="{{ 'code-ok' if c.status in ['200','201','250','ok'] else 'code-bad' }}">{{ c.status }} · {{ c.latency_ms }}ms</span></td>
+          <td class="tiny muted" dir="auto">{{ (c.summary or '')[:160] }}</td>
+        </tr>
+      {% else %}<tr><td colspan="5" class="empty">لا استدعاءات بعد</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  {# ---------- audit ---------- #}
+  <section class="card">
+    <div class="card-h"><div><h2>سجل التدقيق</h2><p>سجل إلحاقي لا يُعدّل: كل خطة وحاجز وإجراء وقرار بشري، بالفاعل والوقت ({{ settings.timezone }}).</p></div><a class="btn" href="/runs/{{ run.id }}/audit.json">تنزيل JSON</a></div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th style="width:80px">الوقت</th><th style="width:140px">الفاعل</th><th style="width:210px">الحدث</th><th>التفاصيل</th></tr></thead>
+      <tbody>
+      {% for a in audit_rows %}
+        <tr>
+          <td class="mono tiny">{{ a.ts | localtime }}</td>
+          <td>{% if a.actor.startswith('human') %}<span class="tool human">إنسان: {{ a.actor[6:] }}</span>{% elif a.actor == 'agent' %}<span class="tool gemini">الوكيل</span>{% else %}<span class="tool">النظام</span>{% endif %}</td>
+          <td class="small">{{ a.event | event_ar }}</td>
+          <td class="tiny muted" dir="auto" style="unicode-bidi:plaintext">{% if a.detail %}{% for k, v in a.detail.items() if v not in [None, "", []] %}<div><span class="mono">{{ k }}</span>: {{ (v if v is string else (v | jcompact))[:220] }}</div>{% endfor %}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

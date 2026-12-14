@@ -1,83 +1,96 @@
 {% extends "base.html" %}
-{% block title %}النتيجة{% endblock %}
+{% block title %}الانطلاق{% endblock %}
 {% block body %}
 {% set req = s.requirements or {} %}
-<section class="hero" style="padding-bottom:18px">
-  <div class="row between">
-    <div><div class="muted small">تشغيل <span class="mono">{{ run.id }}</span></div><h1 style="font-size:26px;margin-top:4px">{{ req.project_title or "نتيجة التشغيل" }}</h1></div>
-    <div class="row"><a class="btn" href="/runs/{{ run.id }}">خطوات الوكيل</a><a class="btn" href="/">وصف جديد</a></div>
-  </div>
-</section>
-<div class="stack">
-  {% if s.repo %}
-  <section class="card success">
-    <div class="row between">
-      <div>
-        <div class="section-title">مستودع GitHub الحقيقي</div>
-        <a class="repo-link" href="{{ s.repo.html_url }}" target="_blank" rel="noopener">{{ s.repo.html_url }} ↗</a>
-        <div class="row" style="margin-top:10px">
-          <a class="pill" href="{{ s.repo.html_url }}/milestones" target="_blank" rel="noopener">{{ (s.milestones or []) | length }} مراحل ↗</a>
-          <a class="pill" href="{{ s.repo.html_url }}/issues" target="_blank" rel="noopener">{{ (s.issues or []) | length }} مهمة ↗</a>
-          <span class="pill">{{ 'خاص' if s.repo.private else 'عام' }}</span>
-        </div>
-      </div>
-      {% if s.report_path %}<a class="btn primary lg" href="/runs/{{ run.id }}/report.pdf">⬇ تحميل تقرير PDF</a>{% endif %}
-    </div>
+{% set team = (s.team or {}).team or [] %}
+{% set plan = s.task_plan or {} %}
+<div class="wrap narrow" style="padding:0">
+{% if s.repo %}
+  <section class="done-hero">
+    <div class="big">✓</div>
+    <h1 style="font-size:28px">انطلق مشروع «{{ req.project_title }}»</h1>
+    <p class="muted" style="margin-top:6px">كل شيء جاهز ليبدأ الفريق العمل. هذا ما تم باسمك بعد موافقتك.</p>
   </section>
-  {% elif run.status == "rejected" %}
-  <div class="alert danger"><span class="ic">❌</span><div><b>رُفض المقترح — لم يُنفَّذ أي إجراء خارجي.</b>{% if s.approval %}<p class="small">{{ s.approval.by }}: {{ s.approval.note }}</p>{% endif %}</div></div>
-  {% else %}
-  <div class="alert info"><span class="ic">ℹ️</span><div>لم يصل المسار إلى الإجراءات الخارجية بعد (الحالة: {{ STATUS_AR[run.status][0] }}).</div></div>
-  {% endif %}
+
+  <div class="grid g-3" style="margin-top:28px">
+    <div class="card out">
+      <div class="ic">⌂</div>
+      <h3>مساحة العمل</h3>
+      <p class="grow">مستودع على GitHub فيه {{ (s.milestones or []) | length }} مراحل و{{ (s.issues or []) | length }} مهمة، كل مهمة باسم الطالب المسؤول.</p>
+      <a class="btn primary block" href="{{ s.repo.html_url }}" target="_blank" rel="noopener">افتح على GitHub ↗</a>
+    </div>
+    <div class="card out">
+      <div class="ic">✉</div>
+      <h3>الفريق تبلّغ</h3>
+      {% set sent = (s.emails or []) | selectattr('ok') | list %}
+      <p class="grow">وصلت الدعوة إلى {{ sent | length }} من {{ team | length }} طلاب، فيها دور كل واحد ومهامه ورابط المساحة.</p>
+      <a class="btn block" href="#team">من هم؟</a>
+    </div>
+    <div class="card out">
+      <div class="ic">⎙</div>
+      <h3>تقرير الانطلاق</h3>
+      <p class="grow">ملخص الفريق والخطة والقرارات في ملف PDF، {% if s.company_email and s.company_email.ok %}وأُرسل أيضًا لبريدك.{% else %}جاهز للتحميل.{% endif %}</p>
+      {% if s.report_path %}<a class="btn block" href="/runs/{{ run.id }}/report.pdf">تحميل PDF</a>{% endif %}
+    </div>
+  </div>
 
   {% if s.verification %}
-  <section class="card">
-    <div class="card-h"><h2>🔎 تحقق الوكيل من النتيجة على GitHub</h2><span class="pill {{ 'ok' if s.verification.passed == s.verification.total else 'warn' }}">{{ s.verification.passed }}/{{ s.verification.total }} ناجحة</span></div>
-    <p class="muted small" style="margin-bottom:10px">بعد التنفيذ، أعاد الوكيل قراءة المستودع من GitHub API وقارن ما وجده بما خطط له ({{ s.verification.ts | localtime }}).</p>
-    <table><thead><tr><th>الفحص</th><th>المتوقع</th><th>الموجود فعلًا</th><th></th></tr></thead><tbody>
-    {% for c in s.verification.checks %}<tr><td>{{ c.check }}</td><td>{{ c.expected }}</td><td>{{ c.actual }}</td><td>{% if c.ok %}<span class="pill ok">✓</span>{% else %}<span class="pill danger">✗</span>{% endif %}</td></tr>{% endfor %}
-    </tbody></table>
+  <section class="card" style="margin-top:20px">
+    <div class="card-h" style="margin-bottom:8px">
+      <div><h3>تأكدنا من النتيجة</h3><p>بعد التنفيذ رجع الوكيل إلى GitHub بنفسه وقارن الموجود فعلًا بما خطط له.</p></div>
+      <span class="badge {{ 'ok' if s.verification.passed == s.verification.total else 'warn' }}">{{ s.verification.passed }} من {{ s.verification.total }} ✓</span>
+    </div>
+    <ul class="checklist">
+      {% for c in s.verification.checks %}<li><span class="{{ 'y' if c.ok else 'n' }}">{{ '✓' if c.ok else '✕' }}</span><span>{{ c.check }} <span class="muted small">({{ c.actual }})</span></span></li>{% endfor %}
+    </ul>
   </section>
   {% endif %}
 
-  <div class="grid cols-2">
-    <section class="card">
-      <div class="card-h"><h2>حالة البريد</h2><span class="sub">يُوجَّه بريد الطلاب الوهميين إلى صندوق الاختبار</span></div>
-      {% if s.emails %}
-      <table><thead><tr><th>المستلم</th><th>العنوان الفعلي</th><th>الحالة</th></tr></thead><tbody>
-      {% for e in s.emails %}<tr><td>{{ e.to_name }}</td><td class="mono tiny">{{ e.to }}</td><td>{% if e.ok %}<span class="pill ok">أُرسل</span>{% else %}<span class="pill danger" title="{{ e.status }}">فشل</span>{% endif %}</td></tr>{% endfor %}
-      {% if s.company_email %}<tr><td>الشركة (مع التقرير)</td><td class="mono tiny">{{ s.company_email.to }}</td><td>{% if s.company_email.ok %}<span class="pill ok">أُرسل</span>{% else %}<span class="pill danger">فشل</span>{% endif %}</td></tr>{% endif %}
-      </tbody></table>
-      {% else %}<div class="empty small">لم تُرسل رسائل</div>{% endif %}
+  <div class="grid g-2" style="margin-top:20px">
+    <section class="card" id="team">
+      <h3 style="margin-bottom:10px">الفريق</h3>
+      {% for m in team %}{% set e = (s.emails or []) | selectattr('tag', 'equalto', m.id) | first %}
+      <div class="row" style="flex-wrap:nowrap;padding:8px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}">
+        <div class="avatar" style="width:34px;height:34px;font-size:13px">{{ m.name | initials }}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:500">{{ m.name }}</div><div class="tiny muted">{{ m.major }}</div></div>
+        {% if e and e.ok %}<span class="badge ok">وصلته الدعوة</span>{% elif e %}<span class="badge danger">لم تصل</span>{% endif %}
+      </div>
+      {% endfor %}
     </section>
     <section class="card">
-      <div class="card-h"><h2>الموافقة البشرية</h2></div>
-      {% if s.approval %}
-        <div class="kpi"><b style="font-size:20px">{{ {'approve':'✅ موافقة','reject':'❌ رفض'}.get(s.approval.decision) }}</b>
-        <span>بواسطة <b style="font-size:14px;color:var(--text)">{{ s.approval.by }}</b> · {{ s.approval.ts | localtime("%Y-%m-%d %H:%M:%S") }} ({{ settings.timezone }})</span></div>
-        {% if s.approval.note %}<p class="small" style="margin-top:8px">«{{ s.approval.note }}»</p>{% endif %}
-      {% else %}<div class="empty small">لا يوجد قرار بعد</div>{% endif %}
+      <h3 style="margin-bottom:10px">ماذا بعد؟</h3>
+      <ol class="stack-sm small" style="color:var(--ink-2)">
+        <li><b style="font-weight:500">خلال يومين:</b> يؤكد الطلاب انضمامهم بالرد على الدعوة.</li>
+        {% if plan.milestones %}{% set m1 = plan.milestones[0] %}
+        <li><b style="font-weight:500">الأسبوع {{ m1.due_week }}:</b> أول مرحلة «{{ m1.title }}» ({{ m1.issues | length }} مهام).</li>
+        {% set ml = plan.milestones[-1] %}
+        <li><b style="font-weight:500">الأسبوع {{ ml.due_week }}:</b> التسليم النهائي «{{ ml.title }}».</li>
+        {% endif %}
+        <li>تتابع التقدم من صفحة المهام على GitHub، كل مهمة تُغلق عند إنجازها.</li>
+      </ol>
+      {% if s.approval %}<hr class="divider"><p class="tiny muted">وافق {{ s.approval.by }} في {{ s.approval.ts | localtime("%Y-%m-%d الساعة %H:%M") }}{% if s.approval.note %} — «{{ s.approval.note }}»{% endif %}</p>{% endif %}
     </section>
   </div>
-  {% include "_metrics.html" %}
 
-  <section class="card">
-    <div class="card-h"><h2>سجل التدقيق</h2><a class="pill" href="/runs/{{ run.id }}/audit.json">JSON ↗</a></div>
-    <div style="overflow:auto">
-    <table>
-      <thead><tr><th style="width:110px">الوقت</th><th style="width:170px">الفاعل</th><th style="width:230px">الحدث</th><th>التفاصيل</th></tr></thead>
-      <tbody>
-      {% for a in audit_rows %}
-        <tr>
-          <td class="mono tiny">{{ a.ts | localtime }}</td>
-          <td>{% if a.actor.startswith('human') %}<span class="tool human">👤 {{ a.actor[6:] }}</span>{% elif a.actor == 'agent' %}<span class="tool gemini">🤖 الوكيل</span>{% else %}<span class="tool">النظام</span>{% endif %}</td>
-          <td>{{ a.event | event_ar }}</td>
-          <td class="tiny muted" dir="auto" style="unicode-bidi:plaintext">{% if a.detail %}{% for k, v in a.detail.items() if v not in [None, "", []] %}<div><b style="color:var(--text-2);font-weight:500">{{ k }}:</b> {{ (v if v is string else (v | jcompact))[:200] }}</div>{% endfor %}{% endif %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-    </div>
+{% elif run.status == "rejected" %}
+  <section class="done-hero">
+    <div class="big" style="background:var(--muted);box-shadow:0 0 0 8px var(--surface-3)">✕</div>
+    <h1 style="font-size:26px">تم رفض المقترح</h1>
+    <p class="muted" style="margin-top:6px">لم يُنشأ أي مستودع ولم يُرسل أي بريد.{% if s.approval %} القرار من {{ s.approval.by }}{% if s.approval.note %}: «{{ s.approval.note }}»{% endif %}.{% endif %}</p>
+    <a class="btn primary" style="margin-top:18px" href="/">ابدأ طلبًا جديدًا</a>
   </section>
+{% else %}
+  <div class="note info"><span class="ic">i</span><div>المشروع لم ينطلق بعد ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>
+{% endif %}
+
+  {% if story %}
+  <section class="card" style="margin-top:20px">
+    <h3 style="margin-bottom:6px">ما حدث خطوة بخطوة</h3>
+    <ol class="timeline-s">
+      {% for e in story %}<li><time>{{ e.ts | localtime("%H:%M") }}</time><span class="{{ 'h' if e.human }}">{{ e.text }}</span></li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  <div class="link-row" style="margin-top:20px"><span>للمراجعين: خطة الوكيل بكل نسخها، واستدعاءات الأدوات، وسجل التدقيق الكامل</span><a href="/runs/{{ run.id }}/details">السجل التقني ←</a></div>
 </div>
 {% endblock %}

@@ -15,6 +15,8 @@ Hard constraints (a student who fails any of them is not eligible)
 Team selection
 - Greedy: repeatedly add the eligible student with the largest marginal gain in
   weighted coverage (critical skills weigh 3, nice-to-have 1), up to the team size.
+  Once everything is covered, the remaining seats go to the strongest individual
+  students on the same skills (depth and a backup), so the team reaches its size.
 - Then a swap pass: replace a member by an outsider whenever that raises the score.
 - Ties are broken by evidence strength, then by student id, so reruns give the same team.
 """
@@ -84,8 +86,14 @@ def _greedy(cands: list[dict], needs: list[Need], size: int) -> list[dict]:
             key = (round(gain, 4), round(_evidence_strength(c, needs), 3), [-ord(ch) for ch in c["id"]])
             if best_key is None or key > best_key:
                 best, best_key = c, key
-        if best is None or (best_key[0] <= 0 and len(team) >= 2):
+        if best is None:
             break
+        if best_key[0] <= 0:
+            # Every required skill is already covered: fill the requested size with the student who
+            # adds the most depth (a second person on the same skills shares the workload and is a backup).
+            best = max((c for c in cands if c not in team),
+                       key=lambda c: (round(team_value([c], needs), 4), round(_evidence_strength(c, needs), 3),
+                                      [-ord(ch) for ch in c["id"]]))
         team.append(best)
     return team
 
@@ -222,9 +230,14 @@ def _member_view(s: dict, team: list[dict], needs: list[Need], hours: int) -> di
                            "evidence_ar": EVIDENCE_AR[k["evidence"]], "evidence_ref": k.get("evidence_ref"),
                            "score": sc, "best_in_team": best, "importance": n.importance})
     covers.sort(key=lambda c: (-IMPORTANCE_WEIGHT[c["importance"]], -c["score"]))
-    lead = [c for c in covers if c["best_in_team"]][:3] or covers[:3]
-    reason = "الأقوى في الفريق في: " + "، ".join(
-        f"{c['label']} (مستوى {c['level']}/5، {c['evidence_ar']})" for c in lead) if lead else "يدعم الفريق"
+    lead = [c for c in covers if c["best_in_team"]][:3]
+    fmt = lambda cs: "، ".join(f"{c['label']} (مستوى {c['level']}/5، {c['evidence_ar']})" for c in cs)
+    if lead:
+        reason = "الأقوى في الفريق في: " + fmt(lead)
+    elif covers:
+        reason = "يشارك ويدعم الفريق في: " + fmt(covers[:3])
+    else:
+        reason = "يدعم الفريق في التنفيذ"
     return {"id": s["id"], "name": s["name"], "email": s["email"], "major": s["major"], "year": s["year"],
             "roles": s["roles"], "available_hours": s["available_hours"], "hours_needed": hours,
             "covers": covers, "reason": reason}

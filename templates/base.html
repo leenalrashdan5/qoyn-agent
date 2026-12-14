@@ -3,25 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}QOYN{% endblock %} · وكيل تشكيل فرق المشاريع</title>
+<title>{% block title %}QOYN{% endblock %} · QOYN</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/"><span class="logo">Q</span><span>QOYN<small>من حاجة الشركة إلى فريق طلاب مُختار</small></span></a>
-    {% set labels = ["وصف المشروع", "تشغيل الوكيل", "الموافقة", "النتيجة"] %}
-    <nav class="stepper" aria-label="المراحل">
-      {% for l in labels %}
-        <span class="{% if screen == loop.index %}on{% elif screen and screen > loop.index %}past{% endif %}"><b>{{ loop.index }}</b>{{ l }}</span>
+    <a class="brand" href="/"><span class="logo">Q</span><span>QOYN<small>فريق الطلاب المناسب لمشروع شركتك</small></span></a>
+    {% if screen %}
+    <nav class="steps-nav" aria-label="المراحل">
+      {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}
+        <span class="{% if screen == loop.index %}on{% elif screen > loop.index %}past{% endif %}"><b>{% if screen > loop.index %}✓{% else %}{{ loop.index }}{% endif %}</b>{{ l }}</span>
       {% endfor %}
     </nav>
+    {% endif %}
   </div>
 </header>
 <main><div class="wrap">{% block body %}{% endblock %}</div></main>
-<footer class="wrap footer row between">
-  <span>كل بيانات الطلاب والشركات في هذا النموذج وهمية ومولّدة للاختبار.</span>
-  <span class="row">{% for k, t in tools.items() %}<span class="pill {{ 'ok' if t.ok else 'danger' }}"><span class="dot"></span>{{ t.label }}</span>{% endfor %}</span>
+<footer class="footer">
+  <div class="wrap row between">
+    <span>نموذج تجريبي: كل بيانات الطلاب والشركات هنا وهمية ومولّدة للاختبار.</span>
+    {% block footer_extra %}{% endblock %}
+  </div>
 </footer>
 {% block scripts %}{% endblock %}
 </body>

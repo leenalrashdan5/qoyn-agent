@@ -123,15 +123,15 @@ def apply_guardrails(steps: list[dict], done: set[str]) -> tuple[list[dict], lis
         if a not in have:
             clean.append({"action": a, "reason": "أُضيفت تلقائيًا لأن الهدف لا يكتمل بدونها.", "guardrail": True})
             have.add(a)
-            notes.append(f"أُضيفت الخطوة المطلوبة للهدف: {a}")
+            notes.append(f"أُضيفت الخطوة المطلوبة للهدف: {LABELS_AR[a]}")
     # Dependencies.
     for a, deps in DEPENDS.items():
         if a in have:
             for d in deps:
                 if d not in have:
-                    clean.append({"action": d, "reason": f"مطلوبة قبل {a}.", "guardrail": True})
+                    clean.append({"action": d, "reason": f"لازمة قبل خطوة «{LABELS_AR[a]}».", "guardrail": True})
                     have.add(d)
-                    notes.append(f"أُضيفت خطوة تابعة: {d} قبل {a}")
+                    notes.append(f"أُضيفت خطوة تابعة: {LABELS_AR[d]} قبل {LABELS_AR[a]}")
     # Order by dependency phase (stable, so the planner's own order is kept within a phase).
     ordered = sorted(clean, key=lambda s: ACTIONS[s["action"]][1])
     if [s["action"] for s in ordered] != [s["action"] for s in clean]:

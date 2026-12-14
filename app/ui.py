@@ -1,0 +1,119 @@
+"""Plain-language wording for the customer-facing screens.
+
+The agent's internals (action ids, tool names, raw outputs) stay in the technical log page;
+the customer screens use the sentences below.
+"""
+from __future__ import annotations
+
+from . import planner
+
+# What each step means for the company owner, in everyday words.
+STEP_AR = {
+    "analyze_requirements": "فهم فكرة مشروعك",
+    "ask_clarification": "سؤال لك لتوضيح نقطة ناقصة",
+    "map_skills": "تحديد المهارات التي يحتاجها المشروع",
+    "gap_analysis": "فحص توفّر هذه المهارات بين الطلاب",
+    "rescope": "تعديل النطاق ليناسب المهارات المتاحة",
+    "propose_workshop": "اقتراح تدريب قصير لمهارة ناقصة",
+    "build_team": "اختيار أنسب فريق من الطلاب",
+    "plan_tasks": "تقسيم العمل إلى مراحل ومهام",
+    "human_approval": "مراجعتك وموافقتك",
+    "create_github_repo": "إنشاء مساحة عمل المشروع على GitHub",
+    "create_milestones_issues": "إضافة المراحل والمهام إلى مساحة العمل",
+    "verify_delivery": "التأكد أن كل شيء أُنشئ بشكل صحيح",
+    "send_invitations": "إرسال دعوات الانضمام للطلاب",
+    "generate_report": "تجهيز تقرير الانطلاق (PDF)",
+    "notify_company": "إرسال ملخص المشروع إلى بريدك",
+}
+assert set(STEP_AR) == set(planner.ACTIONS)
+
+ROLE_AR = {"frontend": "واجهات أمامية", "backend": "خوادم وقواعد بيانات", "mobile": "تطبيقات موبايل",
+           "data": "تحليل بيانات", "ai": "ذكاء اصطناعي", "design": "تصميم", "devops": "تشغيل ونشر",
+           "qa": "اختبار جودة"}
+
+# Short status badge per run status: (text, tone).
+STATUS = {
+    "planning": ("يخطط الآن", "info"), "running": ("يعمل الآن", "info"),
+    "waiting_clarification": ("بانتظار إجابتك", "warn"), "waiting_approval": ("بانتظار موافقتك", "warn"),
+    "done": ("اكتمل", "ok"), "failed": ("متوقف", "danger"), "rejected": ("مرفوض", "neutral"),
+    "invalid_input": ("لم يبدأ", "neutral"),
+}
+
+
+def initials(name: str) -> str:
+    parts = [p for p in (name or "").split() if p]
+    return "".join(p[0] for p in parts[:2]) or "؟"
+
+
+def current_step(steps: list[dict]) -> dict | None:
+    for s in steps:
+        if s["status"] in ("running", "waiting"):
+            return s
+    return next((s for s in steps if s["status"] == "pending"), None)
+
+
+def plan_changes(versions: list[dict]) -> dict[int, dict]:
+    """For every plan version after the first: why it changed and what was added or dropped, in words."""
+    out = {}
+    for prev, cur in zip(versions, versions[1:]):
+        finished = set(cur.get("done_before", []))
+        added = [a for a in cur["steps"] if a not in prev["steps"]]
+        removed = [a for a in prev["steps"] if a not in cur["steps"] and a not in finished]
+        out[cur["version"]] = {
+            "why": cur.get("rationale") or cur.get("trigger", ""),
+            "trigger": cur.get("trigger", ""),
+            "by_human": cur.get("trigger", "").startswith("تعديل بشري"),
+            "added": [STEP_AR.get(a, a) for a in added],
+            "removed": [STEP_AR.get(a, a) for a in removed],
+        }
+    return out
+
+
+def story(entries: list[dict]) -> list[dict]:
+    """Turn the audit log into short sentences a company owner can read. Internal events are skipped."""
+    out = []
+    for e in entries:
+        ev, d, actor = e["event"], e.get("detail") or {}, e["actor"]
+        who = actor[6:] if actor.startswith("human:") else ""
+        text = None
+        if ev == "brief_submitted":
+            text = "استلمنا وصف مشروعك."
+        elif ev == "plan_created":
+            text = f"بنى الوكيل خطة من {len(d.get('steps', []))} خطوات تناسب وصفك."
+        elif ev == "replanned":
+            text = "اكتشف الوكيل معلومة جديدة فعدّل خطته."
+        elif ev == "clarification_requested":
+            text = "سأل الوكيل سؤالًا لتوضيح نقطة ناقصة."
+        elif ev == "clarification_answered":
+            text = f"أجاب {who} على السؤال، وتابع الوكيل." if who != "company" else "وصلت إجابتك، وتابع الوكيل."
+        elif ev == "paused_for_approval":
+            text = "توقف الوكيل وعرض الفريق والخطة للمراجعة. لم يُنفَّذ شيء خارجي قبل الموافقة."
+        elif ev == "approval_granted":
+            text = f"وافق {who} على الفريق والخطة."
+        elif ev == "approval_rejected":
+            text = f"رفض {who} المقترح، فأوقف الوكيل كل شيء."
+        elif ev == "approval_edit_requested":
+            text = f"طلب {who} تعديل الفريق، فأعاد الوكيل الاختيار."
+        elif ev == "github_repo_created":
+            text = "أُنشئت مساحة عمل المشروع على GitHub."
+        elif ev == "step_done:create_milestones_issues":
+            text = "أُضيفت المراحل والمهام إلى مساحة العمل."
+        elif ev == "step_done:verify_delivery":
+            text = "راجع الوكيل مساحة العمل بنفسه وتأكد أن كل شيء موجود."
+        elif ev == "invitations_sent":
+            text = f"أُرسلت دعوات الانضمام إلى {d.get('sent', '')} طلاب."
+        elif ev == "step_done:generate_report":
+            text = "جُهّز تقرير الانطلاق."
+        elif ev == "step_done:notify_company":
+            text = "أُرسل ملخص المشروع مع التقرير إلى بريد الشركة."
+        elif ev == "run_completed":
+            text = "انطلق المشروع."
+        elif ev in ("step_failed", "planning_failed", "unexpected_error"):
+            text = "واجه الوكيل مشكلة وتوقف بأمان دون أن يكرر أي إجراء."
+        elif ev == "input_rejected":
+            text = "لم يبدأ الوكيل لأن النص لا يبدو وصف مشروع يمكن تنفيذه."
+        elif ev == "retry_requested":
+            text = "طُلبت إعادة المحاولة من الخطوة التي توقفت."
+        if text:
+            out.append({"ts": e["ts"], "text": text, "human": bool(who), "event": ev})
+    return out

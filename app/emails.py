@@ -1,0 +1,147 @@
+"""E-mails the agent sends after approval: one invitation per student and one summary to the company.
+
+Plain table layout with inline styles so they render the same in Gmail, Outlook and phone mail apps.
+Every message answers: what is this, what do I do now, and where do I go.
+"""
+from __future__ import annotations
+
+from html import escape
+
+from .ui import ROLE_AR
+
+BRAND, INK, MUTED, LINE, SOFT = "#0f766e", "#111827", "#6b7280", "#e6e8ec", "#f6f7f9"
+FONT = "Tahoma,'Segoe UI',Arial,sans-serif"
+
+
+def _wrap(preheader: str, body: str) -> str:
+    return f"""<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:0;background:{SOFT}">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0">{escape(preheader)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{SOFT};padding:28px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid {LINE};border-radius:14px;overflow:hidden;font-family:{FONT};color:{INK};direction:rtl;text-align:right">
+<tr><td style="padding:18px 28px;border-bottom:1px solid {LINE}">
+  <span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:{BRAND};color:#fff;font-weight:bold;font-size:14px">Q</span>
+  <b style="font-size:16px;vertical-align:middle;margin-right:8px">QOYN</b>
+</td></tr>
+{body}
+<tr><td style="padding:18px 28px;background:{SOFT};border-top:1px solid {LINE};font-size:12px;color:{MUTED};line-height:1.7">
+  رسالة من وكيل QOYN لتشكيل فرق المشاريع. هذا نموذج تجريبي: أسماء الطلاب والشركات فيه وهمية.
+</td></tr>
+</table></td></tr></table></body></html>"""
+
+
+def _h(text: str, sub: str = "") -> str:
+    s = f'<p style="margin:6px 0 0;font-size:14px;color:{MUTED};line-height:1.8">{escape(sub)}</p>' if sub else ""
+    return f'<tr><td style="padding:26px 28px 8px"><h1 style="margin:0;font-size:21px;line-height:1.5">{escape(text)}</h1>{s}</td></tr>'
+
+
+def _p(text: str) -> str:
+    return f'<tr><td style="padding:8px 28px;font-size:15px;line-height:1.9">{escape(text)}</td></tr>'
+
+
+def _facts(rows: list[tuple[str, str]]) -> str:
+    cells = "".join(
+        f'<td style="padding:12px 14px;border-left:1px solid {LINE};vertical-align:top">'
+        f'<div style="font-size:12px;color:{MUTED}">{escape(k)}</div><div style="font-size:15px;font-weight:bold;margin-top:2px">{escape(v)}</div></td>'
+        for k, v in rows)
+    return (f'<tr><td style="padding:12px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+            f'style="border:1px solid {LINE};border-radius:10px;background:{SOFT}"><tr>{cells}</tr></table></td></tr>')
+
+
+def _section(title: str, inner: str) -> str:
+    return (f'<tr><td style="padding:16px 28px 4px"><div style="font-size:13px;font-weight:bold;color:{BRAND};margin-bottom:8px">'
+            f'{escape(title)}</div>{inner}</td></tr>')
+
+
+def _list(items: list[tuple[str, str]]) -> str:
+    rows = "".join(f'<tr><td style="padding:9px 0;border-bottom:1px solid {LINE};font-size:14.5px">{escape(a)}</td>'
+                   f'<td style="padding:9px 0;border-bottom:1px solid {LINE};font-size:13px;color:{MUTED};text-align:left;white-space:nowrap">{escape(b)}</td></tr>'
+                   for a, b in items)
+    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>'
+
+
+def _steps(items: list[str]) -> str:
+    rows = "".join(f'<tr><td style="width:28px;vertical-align:top;padding:5px 0"><span style="display:inline-block;width:22px;height:22px;'
+                   f'line-height:22px;text-align:center;border-radius:50%;background:#e7f5f3;color:{BRAND};font-size:12px;font-weight:bold">{i}</span></td>'
+                   f'<td style="padding:5px 0;font-size:14.5px;line-height:1.8">{escape(t)}</td></tr>' for i, t in enumerate([t for t in items if t], 1))
+    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>'
+
+
+def _button(label: str, url: str | None) -> str:
+    if not url:
+        return ""
+    return (f'<tr><td style="padding:20px 28px 26px"><a href="{escape(url)}" style="display:inline-block;background:{BRAND};color:#fff;'
+            f'text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px">{escape(label)}</a></td></tr>')
+
+
+def _roles(m: dict) -> str:
+    return "، ".join(ROLE_AR.get(r, r) for r in m.get("roles", [])) or "عضو فريق"
+
+
+def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict) -> dict:
+    """Invitation to one student: why them, what they will do and when, who they work with, what to do now."""
+    first = member["name"].split()[0]
+    mine = [(i["title"], f"الأسبوع {ms['due_week']} · {i['estimate_hours']} س")
+            for ms in plan["milestones"] for i in ms["issues"] if i["assignee_id"] == member["id"]]
+    hours = sum(i["estimate_hours"] for ms in plan["milestones"] for i in ms["issues"] if i["assignee_id"] == member["id"])
+    mates = [(m["name"], _roles(m)) for m in team if m["id"] != member["id"]]
+    strengths = "، ".join(c["label"] for c in member["covers"][:3])
+    url = repo.get("html_url")
+    body = (
+        _h(f"{first}، تم ترشيحك لمشروع جديد", f"«{req['project_title']}»")
+        + _p(req.get("summary", ""))
+        + _facts([("المدة", f"{req['duration_weeks']} أسابيع"), ("الالتزام", f"{req['hours_per_week']} س/أسبوع"),
+                  ("مهامك", f"{len(mine)} مهام · {hours} س")])
+        + _section("لماذا أنت؟", f'<div style="font-size:14.5px;line-height:1.9">رشّحك الوكيل لأن أعمالك السابقة تُثبت مهارتك في: '
+                                 f'<b>{escape(strengths)}</b>.</div>')
+        + _section("مهامك", _list(mine) if mine else f'<div style="font-size:14px;color:{MUTED}">تُوزَّع مهامك في أول اجتماع.</div>')
+        + (_section("زملاؤك في الفريق", _list(mates)) if mates else "")
+        + _section("المطلوب منك الآن", _steps([
+            "ردّ على هذه الرسالة بكلمة «موافق» خلال يومين لتأكيد انضمامك.",
+            "افتح مساحة عمل المشروع على GitHub واطّلع على المهام المسندة لك.",
+            "ابدأ بأول مهمة في المرحلة الأولى؛ تُغلق كل مهمة عند إنجازها."]))
+        + _button("افتح مساحة العمل", url)
+    )
+    text = "\n".join([
+        f"{first}، تم ترشيحك لمشروع «{req['project_title']}».", req.get("summary", ""), "",
+        f"المدة: {req['duration_weeks']} أسابيع · {req['hours_per_week']} س/أسبوع", f"لماذا أنت: {strengths}", "", "مهامك:",
+        *[f"- {a} ({b})" for a, b in mine], "", "زملاؤك: " + "، ".join(n for n, _ in mates), "",
+        "المطلوب الآن: ردّ بكلمة «موافق» خلال يومين، ثم افتح مساحة العمل:", url or ""])
+    return {"subject": f"ترشيح للانضمام إلى مشروع «{req['project_title']}»", "text": text,
+            "html": _wrap(f"تم ترشيحك لمشروع {req['project_title']} لمدة {req['duration_weeks']} أسابيع", body)}
+
+
+def company_summary(req: dict, team_view: dict, plan: dict, repo: dict, approval: dict | None,
+                    verification: dict | None) -> dict:
+    """Summary to the company: what was set up, who is on the team and why, what happens when."""
+    team = team_view["team"]
+    url = repo.get("html_url")
+    members = "".join(
+        f'<tr><td style="padding:10px 0;border-bottom:1px solid {LINE};vertical-align:top">'
+        f'<div style="font-size:14.5px;font-weight:bold">{escape(m["name"])}</div>'
+        f'<div style="font-size:12.5px;color:{MUTED}">{escape(m["major"])} · {escape(_roles(m))}</div>'
+        f'<div style="font-size:13.5px;margin-top:4px;line-height:1.8">{escape(m["reason"])}</div></td></tr>' for m in team)
+    roadmap = [(ms["title"], f"حتى الأسبوع {ms['due_week']} · {len(ms['issues'])} مهام") for ms in plan["milestones"]]
+    checked = (f"تحقّق الوكيل بعد الإنشاء: {verification['passed']} من {verification['total']} فحوصات ناجحة."
+               if verification else "")
+    approved = f"وافق عليه {approval['by']}." if approval else ""
+    body = (
+        _h("انطلق مشروعك", f"«{req['project_title']}» · {approved}")
+        + _p("جهّز الوكيل كل ما يلزم ليبدأ الفريق العمل. التقرير الكامل مرفق بهذه الرسالة (PDF).")
+        + _facts([("الفريق", f"{len(team)} طلاب"), ("تغطية المهارات الأساسية", f"{int(team_view['critical_coverage'])}٪"),
+                  ("المدة", f"{req['duration_weeks']} أسابيع")])
+        + _section("الفريق ولماذا اخترناه", f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{members}</table>')
+        + _section("خطة العمل", _list(roadmap))
+        + _section("ماذا بعد؟", _steps([
+            "يؤكد الطلاب انضمامهم خلال يومين (وصلت لكل واحد دعوة بمهامه).",
+            f"أول مرحلة «{plan['milestones'][0]['title']}» تنتهي في الأسبوع {plan['milestones'][0]['due_week']}." if plan["milestones"] else "",
+            "تتابع التقدم من صفحة المهام على GitHub؛ كل مهمة مُسندة لطالب ومرتبطة بمرحلتها."]))
+        + (_p(checked) if checked else "")
+        + _button("تابع المشروع على GitHub", url)
+    )
+    text = "\n".join([
+        f"انطلق مشروع «{req['project_title']}». {approved}", "", "الفريق:",
+        *[f"- {m['name']} ({m['major']}): {m['reason']}" for m in team], "", "خطة العمل:",
+        *[f"- {a} ({b})" for a, b in roadmap], "", checked, url or "", "التقرير الكامل مرفق (PDF)."])
+    return {"subject": f"انطلق مشروعك: {req['project_title']}", "text": text,
+            "html": _wrap(f"الفريق جاهز: {len(team)} طلاب و{len(plan['milestones'])} مراحل", body)}

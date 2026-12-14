@@ -1,105 +1,137 @@
 {% set st = run.status %}
 {% set state = run.state %}
+{% set req = state.requirements or {} %}
 <div data-status="{{ st }}" class="stack">
-  {# ---------- status banner ---------- #}
+  <div class="page-head row between" style="margin-bottom:0">
+    <div>
+      <div class="eyebrow">طلب بتاريخ {{ run.created_at | localtime("%Y-%m-%d · %H:%M") }}</div>
+      <h1 style="font-size:26px">{{ req.project_title or "مشروعك الجديد" }}</h1>
+    </div>
+    <a class="btn ghost" href="/">+ طلب جديد</a>
+  </div>
+
+  {# ---------- what is happening now, in one sentence ---------- #}
   {% if st == "waiting_approval" %}
-    <div class="gate">
-      <div class="big">⛔</div>
-      <div style="flex:1">
-        <h2>المسار متوقف فعليًا بانتظار موافقتك</h2>
-        <p class="muted" style="margin-top:4px">لم يُنشأ أي مستودع ولم يُرسل أي بريد. راجعي الفريق المقترح ومصفوفة التغطية وخطة المهام ثم قرّري.</p>
-      </div>
-      <a class="btn primary lg" href="/runs/{{ run.id }}/approval">افتح شاشة الموافقة ←</a>
+    <div class="status warn">
+      <div class="ic">✋</div>
+      <div class="grow"><h2>الفريق والخطة جاهزين لمراجعتك</h2>
+        <p>توقف الوكيل هنا عمدًا. لن يُنشئ مساحة العمل ولن يراسل أي طالب قبل موافقتك.</p></div>
+      <a class="btn primary lg" href="/runs/{{ run.id }}/approval">راجع ووافق ←</a>
     </div>
   {% elif st == "waiting_clarification" %}
     {% set c = state.clarifications[-1] %}
-    <form class="card" method="post" action="/runs/{{ run.id }}/clarify" style="border-color:rgba(251,191,36,.45)">
-      <div class="card-h"><h2>❓ الوكيل يحتاج توضيحًا من الشركة قبل المتابعة</h2><span class="pill warn">متوقف</span></div>
-      <ul style="margin:0 0 8px;padding-inline-start:20px;font-size:16px">{% for q in c.questions %}<li>{{ q }}</li>{% endfor %}</ul>
-      {% if c.why %}<p class="muted small" style="margin-bottom:12px">لماذا: {{ c.why }}</p>{% endif %}
-      <div class="grid" style="grid-template-columns:1fr 220px;gap:12px">
-        <div><label class="lbl">إجابة الشركة</label><textarea name="answer" required style="min-height:90px" placeholder="اكتبي الإجابة كما يكتبها صاحب الشركة…"></textarea></div>
-        <div><label class="lbl">اسم من يجيب</label><input type="text" name="by" value="صاحب الشركة" maxlength="80">
-          <button class="btn primary" type="submit" style="width:100%;margin-top:12px">أرسل الإجابة وتابع</button></div>
+    <form class="status warn" method="post" action="/runs/{{ run.id }}/clarify" style="display:block">
+      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
+        <div class="ic">؟</div>
+        <div class="grow">
+          <h2>عندنا سؤال قبل ما نكمل</h2>
+          {% if c.why %}<p>{{ c.why }}</p>{% endif %}
+          <ul class="stack-sm" style="margin-top:12px;font-size:16px;font-weight:500">{% for q in c.questions %}<li>• {{ q }}</li>{% endfor %}</ul>
+          <label class="lbl" for="answer" style="margin-top:16px">إجابتك</label>
+          <textarea id="answer" name="answer" required style="min-height:96px" placeholder="اكتب الإجابة بكلماتك…"></textarea>
+          <input type="hidden" name="by" value="صاحب الشركة">
+          <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="submit">أرسل وتابع</button></div>
+        </div>
       </div>
     </form>
   {% elif st == "failed" %}
-    <div class="alert danger"><span class="ic">⚠️</span><div style="flex:1"><b>توقف الوكيل بأمان</b><p style="margin-top:4px">{{ run.status_detail }}</p></div>
-      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn" type="submit">إعادة المحاولة من الخطوة الفاشلة</button></form></div>
+    <div class="status danger">
+      <div class="ic">!</div>
+      <div class="grow"><h2>توقف الوكيل بأمان</h2><p>{{ run.status_detail }}</p></div>
+      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn" type="submit">حاول مرة أخرى</button></form>
+    </div>
   {% elif st == "invalid_input" %}
-    <div class="alert warn"><span class="ic">✋</span><div style="flex:1"><b>لم يبدأ الوكيل التنفيذ</b><p style="margin-top:4px">{{ run.status_detail }}</p></div><a class="btn" href="/">تعديل الوصف</a></div>
+    <div class="status neutral">
+      <div class="ic">✎</div>
+      <div class="grow"><h2>نحتاج وصفًا أوضح للمشروع</h2><p>{{ run.status_detail }}</p></div>
+      <a class="btn" href="/">عدّل الوصف</a>
+    </div>
   {% elif st == "rejected" %}
-    <div class="alert danger"><span class="ic">❌</span><div style="flex:1"><b>رُفض المقترح</b><p style="margin-top:4px">لم يُنفَّذ أي إجراء خارجي. القرار مسجّل في سجل التدقيق.</p></div><a class="btn" href="/runs/{{ run.id }}/result">سجل التدقيق</a></div>
+    <div class="status neutral">
+      <div class="ic">✕</div>
+      <div class="grow"><h2>تم رفض المقترح</h2><p>أوقف الوكيل كل شيء، ولم يُنشأ أي مستودع ولم يُرسل أي بريد.</p></div>
+      <a class="btn" href="/">طلب جديد</a>
+    </div>
   {% elif st == "done" %}
-    <div class="alert ok"><span class="ic">✅</span><div style="flex:1"><b>اكتمل المسار</b><p style="margin-top:4px">المستودع أُنشئ والدعوات أُرسلت والتقرير جاهز.</p></div><a class="btn primary" href="/runs/{{ run.id }}/result">عرض النتيجة ←</a></div>
+    <div class="status ok">
+      <div class="ic">✓</div>
+      <div class="grow"><h2>انطلق مشروعك</h2><p>مساحة العمل جاهزة، والطلاب وصلتهم الدعوات، والتقرير بانتظارك.</p></div>
+      <a class="btn primary lg" href="/runs/{{ run.id }}/result">اعرض النتيجة ←</a>
+    </div>
   {% else %}
-    <div class="alert info pulse"><span class="ic"><span class="spinner"></span></span><div><b>{{ STATUS_AR[st][0] }}…</b><p class="muted small">تتحدث هذه الصفحة تلقائيًا.</p></div></div>
+    <div class="status info">
+      <div class="ic"><span class="spinner"></span></div>
+      <div class="grow">
+        <h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ وصفك ويبني خطة خاصة بمشروعك…{% endif %}</h2>
+        <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>
+      </div>
+    </div>
   {% endif %}
 
-  <div class="grid cols-main">
-    {# ---------- timeline ---------- #}
+  <div class="grid g-main">
+    {# ---------- the plan the agent made, in plain words ---------- #}
     <section class="card">
-      <div class="card-h"><h2>خطوات الوكيل</h2><span class="sub">الخطة يولّدها Gemini وتتغير حسب الوصف</span></div>
+      <div class="card-h">
+        <div><h2>خطة الوكيل لمشروعك</h2><p>بنى الوكيل هذه الخطة بنفسه من وصفك، ويعدّلها عندما يكتشف شيئًا جديدًا.</p></div>
+        {% if run.plan_versions | length > 1 %}<span class="badge warn">عُدّلت {{ run.plan_versions | length - 1 }} مرة</span>{% endif %}
+      </div>
       {% if not steps %}
-        <div class="empty"><span class="spinner"></span><p style="margin-top:8px">الوكيل يحلل الهدف ويبني خطته…</p></div>
+        <div class="empty"><span class="spinner" style="color:var(--brand)"></span><p style="margin-top:10px">يبني الوكيل الخطة الآن…</p></div>
       {% endif %}
-      <ol class="timeline">
-      {% for s in steps %}
-        {% set tool = ACTIONS[s.action][0] %}
-        <li class="tl {{ s.status }}">
-          <div class="num">{% if s.status == 'done' %}✓{% elif s.status == 'running' %}<span class="spinner"></span>{% elif s.status == 'waiting' %}⏸{% else %}{{ loop.index }}{% endif %}</div>
-          <div class="box">
-            <div class="row">
-              <span class="title">{{ LABELS[s.action] }}</span>
-              {% for t in tool.split('+') %}<span class="tool {{ t if t in ['gemini','github','smtp','sqlite','reportlab','human'] else '' }}">{{ TOOL_AR.get(t, t) }}</span>{% endfor %}
-              <span class="meta">
-                {% if s.plan_version and s.plan_version > 1 %}<span class="vtag">خطة v{{ s.plan_version }}</span>{% endif %}
-                <span class="pill {{ {'done':'ok','running':'info','waiting':'warn','failed':'danger','rejected':'danger','blocked':'danger','edited':'warn'}.get(s.status, '') }}">{{ STEP_STATUS_AR.get(s.status, s.status) }}</span>
-              </span>
+      <ol class="plan">
+      {% set ns = namespace(v=1, n=0) %}
+      {% for s in steps if s.status != 'skipped' or st == 'rejected' %}
+        {% if s.plan_version and s.plan_version > ns.v %}
+          {% for v in range(ns.v + 1, s.plan_version + 1) %}{% set c = changes.get(v) %}{% if c %}
+          <li class="replan">
+            <span class="mark">↻</span>
+            <div class="box">
+              <b>{% if c.by_human %}عُدّل الفريق بطلبك{% else %}عدّل الوكيل خطته{% endif %}</b>
+              {% if c.why %}<div class="d">{{ c.why }}</div>{% endif %}
+              {% if c.added or c.removed %}<div class="chg">{% for a in c.added %}<span class="add">+ {{ a }}</span>{% endfor %}{% for a in c.removed %}<span class="rem">{{ a }}</span>{% endfor %}</div>{% endif %}
             </div>
-            {% if s.reason %}<div class="why"><b>لماذا:</b> {{ s.reason }}</div>{% endif %}
-            {% if s.output and s.output.headline %}<div class="head">{{ s.output.headline }}</div>{% endif %}
+          </li>
+          {% endif %}{% endfor %}
+          {% set ns.v = s.plan_version %}
+        {% endif %}
+        {% set ns.n = ns.n + 1 %}
+        <li class="step {{ s.status }}">
+          <span class="mark">{% if s.status == 'done' %}✓{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
+          <div>
+            <div class="t">{{ STEP_AR[s.action] }}
+              {% if s.status == 'running' %}<span class="now">يعمل الآن</span>{% elif s.status == 'waiting' %}<span class="tag">بانتظارك</span>{% elif s.status == 'edited' %}<span class="tag">طلبت تعديلًا</span>{% endif %}
+            </div>
+            {% if s.reason and s.status != 'done' %}<div class="why">{{ s.reason }}</div>{% endif %}
+            {% if s.status == 'done' and s.output and s.output.headline %}<div class="res">{{ s.output.headline }}</div>{% endif %}
             {% if s.error %}<div class="err">{{ s.error }}</div>{% endif %}
-            {% if s.action == 'create_github_repo' and s.output and s.output.repo %}<div class="head"><a class="mono" href="{{ s.output.repo.html_url }}" target="_blank" rel="noopener">{{ s.output.repo.html_url }} ↗</a></div>{% endif %}
-            {% if s.output %}
-            <details data-k="o{{ s.idx }}"><summary>مخرجات الأداة</summary><pre class="json">{{ s.output | tojson_pretty }}</pre></details>
-            {% endif %}
           </div>
         </li>
       {% endfor %}
       </ol>
     </section>
 
-    {# ---------- side: plan versions + tool calls ---------- #}
-    <aside class="stack">
+    {# ---------- what we know so far ---------- #}
+    <aside class="stack sticky">
       <section class="card">
-        <div class="card-h"><h3>نسخ الخطة</h3><span class="sub">{{ run.plan_versions | length }} نسخة</span></div>
-        {% for v in run.plan_versions | reverse %}
-        <div class="pv">
-          <div class="row between"><b>v{{ v.version }}</b><span class="muted tiny">{{ v.ts | localtime }}</span></div>
-          {% if v.version > 1 %}<div class="trig">السبب: {{ v.trigger }}</div>{% endif %}
-          {% if v.rationale %}<p class="small" style="margin-top:4px;color:var(--text-2)">{{ v.rationale }}</p>{% endif %}
-          {% set d = plan_diffs.get(v.version) %}
-          {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ d.done }} خطوات منفّذة قبل هذه النسخة · الخطوات المتبقية:</div>{% endif %}
-          <ol>{% for a in v.steps %}<li class="{{ 'added' if d and a in d.added }}">{{ LABELS.get(a, a) }}{% if d and a in d.added %} <span class="diff-tag">+ جديدة</span>{% endif %}</li>{% endfor %}</ol>
-          {% if d and d.removed %}<div class="removed">{% for a in d.removed %}<span>− {{ LABELS.get(a, a) }}</span>{% endfor %}</div>{% endif %}
-          {% for n in v.guardrails %}<div class="tiny" style="margin-top:6px"><span class="gtag">حارس أمان</span> {{ n }}</div>{% endfor %}
-        </div>
-        {% else %}<div class="empty small">بانتظار الخطة الأولى</div>{% endfor %}
-      </section>
-      {% include "_metrics.html" %}
-      <section class="card">
-        <div class="card-h"><h3>استدعاءات الأدوات الحقيقية</h3><span class="sub">{{ calls | length }}</span></div>
-        <div class="calls">
-        {% for c in calls | reverse %}
-          <div class="call" title="{{ c.summary }}">
-            <span class="tool {{ c.tool }}">{{ c.tool }}</span>
-            <span class="op">{{ c.operation }}</span>
-            <span class="{{ 'code-ok' if c.status in ['200','201','250','ok'] else 'code-bad' }}">{{ c.status }} · {{ c.latency_ms }}ms</span>
+        <h3 style="margin-bottom:6px">ملخص المشروع</h3>
+        {% if req %}
+          <p class="small muted" style="margin-bottom:8px">{{ req.summary }}</p>
+          <div class="facts">
+            <div><span>المدة</span><b>{{ req.duration_weeks }} أسابيع</b></div>
+            <div><span>حجم الفريق</span><b>{{ req.team_size }} طلاب</b></div>
+            <div><span>ساعات أسبوعيًا لكل طالب</span><b>{{ req.hours_per_week }}</b></div>
+            {% if state.skills %}<div><span>مهارات مطلوبة</span><b>{{ state.skills | length }}</b></div>{% endif %}
+            {% if state.team %}<div><span>تغطية المهارات الأساسية</span><b style="color:var(--brand)">{{ state.team.critical_coverage | int }}٪</b></div>{% endif %}
           </div>
-        {% else %}<div class="empty small">لا استدعاءات بعد</div>{% endfor %}
-        </div>
+        {% else %}
+          <p class="small muted">يظهر الملخص بعد أن يفهم الوكيل وصفك.</p>
+        {% endif %}
       </section>
+      <details class="card" data-k="brief" style="padding:16px 20px">
+        <summary>وصفك الأصلي</summary>
+        <p class="small" style="white-space:pre-wrap;margin-top:10px;color:var(--ink-2)">{{ run.brief }}</p>
+      </details>
+      <div class="link-row"><span>للمراجعين: كل الأدوات والقرارات</span><a href="/runs/{{ run.id }}/details">السجل التقني ←</a></div>
     </aside>
   </div>
 </div>

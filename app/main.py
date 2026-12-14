@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import audit, executor, planner
+from . import audit, executor, planner, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
 from .tools import store
@@ -65,8 +65,11 @@ templates.env.filters["localtime"] = localtime
 templates.env.filters["event_ar"] = event_ar
 templates.env.filters["tojson_pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
 templates.env.filters["jcompact"] = lambda v: json.dumps(v, ensure_ascii=False)
+templates.env.filters["initials"] = ui.initials
+templates.env.filters["roles_ar"] = lambda rs: "، ".join(ui.ROLE_AR.get(r, r) for r in rs or [])
 templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS=planner.ACTIONS, TOOL_AR=planner.TOOL_AR,
-                             STATUS_AR=STATUS_AR, STEP_STATUS_AR=STEP_STATUS_AR, EVIDENCE_AR=EVIDENCE_AR)
+                             STATUS_AR=STATUS_AR, STEP_STATUS_AR=STEP_STATUS_AR, EVIDENCE_AR=EVIDENCE_AR,
+                             STEP_AR=ui.STEP_AR, ROLE_AR=ui.ROLE_AR, STATUS=ui.STATUS)
 
 
 def sample_briefs() -> list[dict]:
@@ -139,9 +142,19 @@ def run_live(request: Request, run_id: str):
 
 
 def _run_view(run_id: str) -> dict:
+    """What the customer-facing run screen needs: the steps and, in words, how the plan changed."""
+    run = store.get_run(run_id)
+    steps = store.get_steps(run_id)
+    versions = run["plan_versions"] if run else []
+    return {"steps": steps, "current": ui.current_step(steps), "changes": ui.plan_changes(versions)}
+
+
+def _details_view(run_id: str) -> dict:
+    """Everything an auditor or judge needs: plan versions, raw outputs, tool calls, metrics, audit log."""
     run = store.get_run(run_id)
     return {"steps": store.get_steps(run_id), "calls": store.get_tool_calls(run_id),
-            "metrics": _metrics(run_id), "plan_diffs": _plan_diffs(run["plan_versions"] if run else [])}
+            "metrics": _metrics(run_id), "plan_diffs": _plan_diffs(run["plan_versions"] if run else []),
+            "audit_rows": audit.entries(run_id)}
 
 
 def _metrics(run_id: str) -> dict:
@@ -158,6 +171,14 @@ def _plan_diffs(versions: list[dict]) -> dict[int, dict]:
                                  "removed": sorted(before - after - finished),
                                  "done": len(cur.get("done_before", []))}
     return diffs
+
+
+@app.get("/runs/{run_id}/details", response_class=HTMLResponse)
+def details_page(request: Request, run_id: str):
+    run, err = _run_or_404(request, run_id)
+    if err:
+        return err
+    return _page(request, "details.html", run=run, **_details_view(run_id), screen=0)
 
 
 @app.get("/api/runs/{run_id}")
@@ -193,7 +214,11 @@ def approval_page(request: Request, run_id: str):
     team = run["state"]["team"]
     members = team["team"]
     cap = {m["id"]: m["available_hours"] * run["state"]["requirements"]["duration_weeks"] for m in members}
-    return _page(request, "approval.html", run=run, s=run["state"], waiting=waiting, cap=cap,
+    tasks = {m["id"]: [] for m in members}
+    for ms in (run["state"].get("task_plan") or {}).get("milestones", []):
+        for i in ms["issues"]:
+            tasks.setdefault(i["assignee_id"], []).append(i)
+    return _page(request, "approval.html", run=run, s=run["state"], waiting=waiting, cap=cap, tasks=tasks,
                  names={m["id"]: m["name"] for m in members}, screen=3)
 
 
@@ -227,8 +252,8 @@ def result_page(request: Request, run_id: str):
     run, err = _run_or_404(request, run_id)
     if err:
         return err
-    return _page(request, "result.html", run=run, s=run["state"], audit_rows=audit.entries(run_id),
-                 metrics=_metrics(run_id), screen=4)
+    return _page(request, "result.html", run=run, s=run["state"], story=ui.story(audit.entries(run_id)),
+                 screen=4)
 
 
 @app.get("/runs/{run_id}/report.pdf")

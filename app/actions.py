@@ -9,9 +9,8 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from html import escape
 
-from . import audit, matching
+from . import audit, emails, matching
 from .config import ROOT
 from .tools import github, mailer, report, store
 from .tools.llm import generate_json
@@ -121,8 +120,8 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
             req["assumptions"] = req.get("assumptions", []) + ["تم استنفاد جولات الاستيضاح؛ المتابعة بافتراضات معقولة."]
     elif req.get("is_complete", True) and "ask_clarification" in pending:
         obs = "تحليل المتطلبات وجد أن البريف مكتمل، بينما الخطة تحتوي خطوة استيضاح قد لا تلزم."
-    head = f"{req['project_title']} · {len(req['features'])} ميزات · " + \
-           ("مكتمل" if req.get("is_complete", True) else f"ناقص ({len(req['missing_info'])} معلومات)")
+    head = f"{req['project_title']}: {len(req['features'])} ميزات أساسية" + \
+           ("" if req.get("is_complete", True) else f"، وتنقصه {len(req['missing_info'])} معلومات")
     return Result({"requirements": req, "defaults_used": defaults, "is_complete": req.get("is_complete", True)},
                   obs, headline=head)
 
@@ -203,7 +202,7 @@ Return JSON: {{"skills": [{{"skill_id": "...", "importance": "critical|nice", "r
     ctx.state["unmapped"] = unmapped
     crit = sum(1 for s in skills if s["importance"] == "critical")
     return Result({"skills": skills, "unmapped": unmapped},
-                  headline=f"{len(skills)} مهارات ({crit} حرجة)" + (f" · {len(unmapped)} غير مطابقة" if unmapped else ""))
+                  headline=f"{len(skills)} مهارات، منها {crit} أساسية")
 
 
 def act_gap_analysis(ctx: Ctx) -> Result:
@@ -219,8 +218,9 @@ def act_gap_analysis(ctx: Ctx) -> Result:
         labels = [s["label"] for s in ctx.state["skills"] if s["skill_id"] in unc]
         obs = (f"تحليل الفجوة: مهارات حرجة لا يغطيها أي طالب مؤهل في المجمع: {', '.join(unc)} ({'، '.join(labels)}). "
                "الخطة الحالية لا تعالج ذلك (لا إعادة نطاق ولا ورشة).")
-    head = f"{gap['eligible_students']} طالبًا مؤهلًا من {gap['pool_size']}" + \
-           (f" · مهارات حرجة غير مغطاة: {len(unc)}" if unc else " · كل المهارات الحرجة متوفرة")
+    missing = "، ".join(s["label"] for s in ctx.state["skills"] if s["skill_id"] in unc)
+    head = f"{gap['eligible_students']} طالبًا متاحًا ومناسبًا من {gap['pool_size']}" + \
+           (f"، لكن لا أحد منهم يتقن: {missing}" if unc else "، والمهارات الأساسية كلها متوفرة")
     return Result({"gap": gap, "uncovered_critical": unc}, obs, headline=head)
 
 
@@ -255,7 +255,7 @@ Return JSON: {{"summary": "Arabic, 2 sentences", "changes": ["Arabic"], "drop_sk
     ctx.state["rescope"] = {"summary": d.get("summary", ""), "changes": d.get("changes", []),
                             "dropped": sorted(drop), "deferred_features": d.get("deferred_features", [])}
     return Result({"rescope": ctx.state["rescope"], "skills_after": [s["skill_id"] for s in skills]},
-                  headline=f"أُزيلت {len(drop)} مهارة غير متوفرة واستُبدلت ببدائل يغطيها الطلاب")
+                  headline=f"استُبدلت {len(drop)} مهارة غير متوفرة ببديل يتقنه الطلاب المتاحون")
 
 
 def act_propose_workshop(ctx: Ctx) -> Result:
@@ -264,7 +264,7 @@ def act_propose_workshop(ctx: Ctx) -> Result:
     current = {s["skill_id"] for s in ctx.state["skills"]}
     unc = [s for s in gap.get("uncovered_critical", []) if s in current]  # a re-scope may have removed them
     if not unc:
-        return Result({"skipped": True}, headline="لا توجد مهارة غير مغطاة تستدعي ورشة")
+        return Result({"skipped": True}, headline="لم يعد التدريب ضروريًا: كل المهارات الأساسية صار لها طالب")
     catalog = {c["skill_id"]: c for c in store.skill_catalog()}
     cats = {catalog[s]["category"] for s in unc if s in catalog}
     near = []
@@ -286,7 +286,7 @@ Return JSON: {{"title": "Arabic", "summary": "Arabic, 2 sentences", "sessions": 
     d["closest_students"] = [{"id": i, "name": n, "level": lv} for lv, i, n in near[:5]]
     ctx.state["workshop"] = d
     hours = sum(int(s.get("hours", 0) or 0) for s in d.get("sessions", []) if isinstance(s, dict))
-    return Result({"workshop": d}, headline=f"ورشة مقترحة: {d.get('title', '')} ({hours} ساعات) — تحتاج موافقة")
+    return Result({"workshop": d}, headline=f"تدريب مقترح: {d.get('title', '')} ({hours} ساعات)، يُعرض عليك للموافقة")
 
 
 def act_build_team(ctx: Ctx) -> Result:
@@ -304,8 +304,8 @@ def act_build_team(ctx: Ctx) -> Result:
     pending = pending_actions(ctx.run_id)
     if crit_gaps and not set(crit_gaps) <= handled and not ({"rescope", "propose_workshop"} & pending):
         obs = (f"الفريق المختار لا يغطي مهارات حرجة: {crit_gaps}. " "قيّم إعادة النطاق أو ورشة قبل الموافقة.")
-    head = f"فريق من {len(res['team'])} · تغطية حرجة {res['critical_coverage']}٪ (عشوائي " \
-           f"{res['baselines']['random_avg_critical_coverage']}٪)"
+    head = f"فريق من {len(res['team'])} طلاب يغطي {res['critical_coverage']:g}٪ من المهارات الأساسية " \
+           f"(الاختيار العشوائي يغطي {res['baselines']['random_avg_critical_coverage']:g}٪)"
     return Result({"team_ids": [m["id"] for m in res["team"]], "critical_coverage": res["critical_coverage"],
                    "gaps": res["gaps"]}, obs, headline=head)
 
@@ -350,7 +350,8 @@ Return JSON: {{"milestones": [{{"title": "Arabic", "description": "Arabic", "due
             a = it.get("assignee_id")
             if a not in ids:
                 cands = sorted(by_skill.get(it.get("skill_id"), []), reverse=True)
-                a = cands[0][1] if cands else min(load, key=load.get)
+                # Gemini gave no valid assignee: pick, among those who hold the skill, whoever has the least work so far.
+                a = min(cands, key=lambda c: (load[c[1]], -c[0]))[1] if cands else min(load, key=load.get)
                 fixes += 1
             est = _clamp(it.get("estimate_hours"), 1, 80, 8)
             load[a] += est
@@ -362,7 +363,7 @@ Return JSON: {{"milestones": [{{"title": "Arabic", "description": "Arabic", "due
     ctx.state["task_plan"] = {"milestones": milestones, "workload_hours": load, "assignee_fixes": fixes}
     n = sum(len(m["issues"]) for m in milestones)
     return Result({"milestones": len(milestones), "issues": n, "workload_hours": load},
-                  headline=f"{len(milestones)} مراحل · {n} مهمة موزعة على {len(team)} أعضاء")
+                  headline=f"{len(milestones)} مراحل و{n} مهمة موزعة على {len(team)} طلاب")
 
 
 def act_human_approval(ctx: Ctx) -> Result:
@@ -404,7 +405,7 @@ def act_create_github_repo(ctx: Ctx) -> Result:
     repo["readme_url"] = readme_url
     ctx.state["repo"] = repo
     audit.log(ctx.run_id, "agent", "github_repo_created", {"url": repo["html_url"]})
-    return Result({"repo": repo}, headline=f"أُنشئ المستودع {repo['full_name']}")
+    return Result({"repo": repo}, headline=f"أُنشئت مساحة العمل: {repo['full_name']}")
 
 
 def act_create_milestones_issues(ctx: Ctx) -> Result:
@@ -436,7 +437,7 @@ def act_create_milestones_issues(ctx: Ctx) -> Result:
             ctx.save()
     return Result({"milestones": len(ctx.state["milestones"]), "issues": len(ctx.state["issues"]),
                    "issues_url": repo["html_url"] + "/issues", "milestones_url": repo["html_url"] + "/milestones"},
-                  headline=f"{len(ctx.state['milestones'])} مراحل و{len(ctx.state['issues'])} مهمة على GitHub")
+                  headline=f"أُضيفت {len(ctx.state['milestones'])} مراحل و{len(ctx.state['issues'])} مهمة")
 
 
 def act_verify_delivery(ctx: Ctx) -> Result:
@@ -466,36 +467,20 @@ def act_verify_delivery(ctx: Ctx) -> Result:
         obs = ("التحقق بعد التنفيذ وجد نقصًا على GitHub: " +
                "؛ ".join(f"{c['check']} (متوقع {c['expected']}، موجود {c['actual']})" for c in checks if not c["ok"]))
     return Result({"checks": checks, "found": found}, obs,
-                  headline=f"تحقق ذاتي: {passed}/{len(checks)} فحوصات ناجحة على GitHub")
-
-
-def _email_html(title: str, paragraphs: list[str], items: list[str], link: str | None) -> str:
-    lis = "".join(f"<li style='margin:4px 0'>{escape(i)}</li>" for i in items)
-    ps = "".join(f"<p style='margin:0 0 12px'>{escape(p)}</p>" for p in paragraphs)
-    btn = (f"<p><a href='{escape(link)}' style='background:#14b8a6;color:#04201c;padding:10px 18px;"
-           f"border-radius:8px;text-decoration:none;font-weight:bold'>فتح المستودع</a></p>") if link else ""
-    return (f"<div dir='rtl' style='font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:auto;color:#1b2230'>"
-            f"<h2 style='color:#0f766e'>{escape(title)}</h2>{ps}<ul>{lis}</ul>{btn}"
-            f"<p style='color:#6b7280;font-size:12px'>رسالة آلية من وكيل QOYN. بيانات الطلاب في هذا الاختبار وهمية.</p></div>")
+                  headline=f"راجع الوكيل GitHub بنفسه: {passed} من {len(checks)} فحوصات سليمة")
 
 
 def act_send_invitations(ctx: Ctx) -> Result:
     """SMTP: one invitation per student (routed to the test inbox); successful sends are not repeated."""
     req, team = ctx.state["requirements"], ctx.state["team"]["team"]
     repo = ctx.state.get("repo", {})
-    already = {e["tag"] for e in ctx.state.get("emails", []) if e.get("ok")}
+    already = {e["tag"].lower() for e in ctx.state.get("emails", []) if e.get("ok")}
     msgs = []
     for m in team:
         if m["id"].lower() in already:
             continue
-        tasks = [f"{i['title']} ({i['estimate_hours']} س)" for ms in ctx.state["task_plan"]["milestones"]
-                 for i in ms["issues"] if i["assignee_id"] == m["id"]]
-        paras = [f"مرحبًا {m['name']}،",
-                 f"تم اختيارك ضمن فريق مشروع «{req['project_title']}» لمدة {req['duration_weeks']} أسابيع، "
-                 f"بمعدل {req['hours_per_week']} ساعات أسبوعيًا.", f"سبب الاختيار: {m['reason']}", "مهامك:"]
-        msgs.append({"tag": m["id"], "to_name": m["name"], "subject": f"دعوة للانضمام إلى مشروع: {req['project_title']}",
-                     "text": "\n".join(paras + tasks + [repo.get("html_url", "")]),
-                     "html": _email_html(f"دعوة لمشروع {req['project_title']}", paras, tasks, repo.get("html_url"))})
+        mail = emails.invitation(req, m, team, ctx.state["task_plan"], repo)
+        msgs.append({"tag": m["id"], "to_name": m["name"], **mail})
     results = mailer.send_batch(ctx.run_id, msgs) if msgs else []
     ctx.state.setdefault("emails", [])
     ctx.state["emails"] = [e for e in ctx.state["emails"] if e.get("ok")] + results
@@ -503,32 +488,28 @@ def act_send_invitations(ctx: Ctx) -> Result:
     if ok == 0:
         raise MailError("لم تُرسل أي دعوة. راجعي إعدادات SMTP.")
     audit.log(ctx.run_id, "agent", "invitations_sent", {"sent": ok, "total": len(team)})
-    return Result({"emails": ctx.state["emails"]}, headline=f"أُرسلت {ok} من {len(team)} دعوات")
+    return Result({"emails": ctx.state["emails"]}, headline=f"وصلت الدعوة إلى {ok} من {len(team)} طلاب")
 
 
 def act_generate_report(ctx: Ctx) -> Result:
     """ReportLab: kickoff PDF with team, coverage, plan, actions and the audit trail."""
     path = report.build(ctx.run_id, ctx.state, audit.entries(ctx.run_id))
     ctx.state["report_path"] = str(path.relative_to(ROOT))
-    return Result({"report": ctx.state["report_path"]}, headline="تقرير PDF جاهز للتحميل")
+    return Result({"report": ctx.state["report_path"]}, headline="التقرير جاهز للتحميل")
 
 
 def act_notify_company(ctx: Ctx) -> Result:
     """SMTP: summary to the company with the PDF report attached."""
     req, repo = ctx.state["requirements"], ctx.state.get("repo", {})
-    team = ctx.state["team"]["team"]
-    items = [f"{m['name']} — {m['reason']}" for m in team]
-    paras = [f"تم إطلاق مشروع «{req['project_title']}».", "الفريق المعتمد:"]
+    mail = emails.company_summary(req, ctx.state["team"], ctx.state["task_plan"], repo, ctx.state.get("approval"),
+                                  ctx.state.get("verification"))
     att = ROOT / ctx.state["report_path"] if ctx.state.get("report_path") else None
-    res = mailer.send_batch(ctx.run_id, [{
-        "tag": "company", "to_name": "الشركة", "subject": f"QOYN: انطلاق مشروع {req['project_title']}",
-        "text": "\n".join(paras + items + [repo.get("html_url", "")]),
-        "html": _email_html(f"انطلاق مشروع {req['project_title']}", paras, items, repo.get("html_url")),
-        "attachment": str(att) if att else None}])
+    res = mailer.send_batch(ctx.run_id, [{"tag": "company", "to_name": "الشركة", **mail,
+                                          "attachment": str(att) if att else None}])
     ctx.state["company_email"] = res[0]
     if not res[0]["ok"]:
         raise MailError(f"تعذّر إرسال بريد الشركة: {res[0]['status']}")
-    return Result({"email": res[0]}, headline="أُبلغت الشركة بالبريد مع التقرير مرفقًا")
+    return Result({"email": res[0]}, headline="أُرسل لك ملخص المشروع مع التقرير")
 
 
 ACTION_FUNCS = {

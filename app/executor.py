@@ -239,7 +239,7 @@ def _replan(ctx: Ctx, observation: str, force_first: str | None = None) -> bool:
     if force_first and (not new_steps or new_steps[0]["action"] != force_first):
         new_steps = [{"action": force_first, "reason": "إعادة التحليل بعد المعلومة الجديدة.", "guardrail": True}] + \
                     [s for s in new_steps if s["action"] != force_first]
-        notes.append(f"أُضيفت {force_first} في البداية لأن المعطيات تغيّرت.")
+        notes.append(f"أُضيفت «{planner.LABELS_AR[force_first]}» في البداية لأن المعطيات تغيّرت.")
     ctx.state["replans"] = ctx.state.get("replans", 0) + 1
     ctx.save()
     version = len(store.get_run(ctx.run_id)["plan_versions"]) + 1
