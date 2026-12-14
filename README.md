@@ -39,7 +39,7 @@ python -m app.main
 
 | المتغير | ما هو |
 |---|---|
-| `GEMINI_API_KEY` | مفتاح من Google AI Studio. `GEMINI_MODEL` افتراضيًا `gemini-3.8-flash` (ويتراجع تلقائيًا إلى `gemini-flash-latest` إن لم يتوفر). |
+| `GEMINI_API_KEY` | مفتاح من Google AI Studio. `GEMINI_MODEL` افتراضيًا `gemini-3.1-flash-lite`، وإذا كان مضغوطًا (503) أو بطيئًا ينتقل تلقائيًا إلى النماذج في `GEMINI_FALLBACK_MODELS`. |
 | `GITHUB_TOKEN` | Fine-grained token: **Repository access = All repositories**، والصلاحيات **Administration، Contents، Issues = Read and write**. (أو classic token بصلاحية `repo`). |
 | `GITHUB_ORG` | اتركه فارغًا لإنشاء المستودعات في حساب صاحب التوكن، أو ضع اسم منظمة. |
 | `GITHUB_REPO_PRIVATE` | `false` = مستودعات عامة يفتحها المحكّم مباشرة. |
