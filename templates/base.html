@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}QOYN{% endblock %} · QOYN</title>
 <link rel="stylesheet" href="/static/style.css">
-<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/design.css">
 </head>
 <body>
-<div class="bg-aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/"><span class="logo">Q</span><span>QOYN<small>يصل الطلاب بالشركات · منصة تأهيل لسوق العمل</small></span></a>
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span>QOYN<small>يصل الطلاب بالشركات · منصة تأهيل لسوق العمل</small></span></a>
     {% if screen %}
     <nav class="steps-nav" aria-label="المراحل">
       {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}

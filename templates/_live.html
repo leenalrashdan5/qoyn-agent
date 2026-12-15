@@ -88,7 +88,7 @@
     </div>
   {% else %}
     <div class="status info thinking-card">
-      <div class="ic orb-ic"><span class="orb sm live"></span></div>
+      <div class="ic"><span class="agent" data-state="think" aria-hidden="true"></span></div>
       <div class="grow">
         <h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ وصفك ويبني خطة خاصة بمشروعك…{% endif %}</h2>
         <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>

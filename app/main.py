@@ -108,7 +108,8 @@ def sample_briefs() -> list[dict]:
 
 
 def _page(request: Request, name: str, **ctx) -> HTMLResponse:
-    return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(), **ctx})
+    return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(),
+                                                         "measured": measured(), **ctx})
 
 
 def _run_or_404(request: Request, run_id: str):
