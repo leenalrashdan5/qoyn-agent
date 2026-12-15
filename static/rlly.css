@@ -6,7 +6,7 @@
 
 :root {
   color-scheme: light;
-  --c: #3a49b8; --c-2: #2d3a9c; --c-soft: #eef0fa; --c-line: #cdd2f0; --on-c: #ffffff; --on-c-2: rgba(255,255,255,.72); --on-c-3: rgba(255,255,255,.18);
+  --c: #1c2b52; --c-2: #121d3b; --c-soft: #eef1f7; --c-line: #c8cfdf; --on-c: #ffffff; --on-c-2: rgba(255,255,255,.72); --on-c-3: rgba(255,255,255,.18);
   --bg: #ffffff; --surface: #ffffff; --surface-2: #f6f6f8; --surface-3: #ededf0; --canvas: #f6f6f8;
   --line: #e7e7ea; --line-2: #d6d6db;
   --ink: #101114; --ink-2: #3e4049; --muted: #646770; --faint: #7f828b;
@@ -296,7 +296,7 @@ main:has(.home) > .wrap { max-width: none; padding: 0; }
   .plan li.replan.fresh .box { animation: replan-in .8s var(--ease) both; }
   .prog-l b.bump { animation: pop .35s var(--ease); }
 }
-@keyframes pulse { from { box-shadow: 0 0 0 0 rgba(58,73,184,.35); } to { box-shadow: 0 0 0 10px rgba(58,73,184,0); } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgba(28,43,82,.35); } to { box-shadow: 0 0 0 10px rgba(28,43,82,0); } }
 @keyframes step-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 @keyframes pop { 50% { transform: scale(1.15); } }
