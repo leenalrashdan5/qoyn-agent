@@ -11,7 +11,7 @@
     <h1 style="font-size:28px">{{ req.project_title }}</h1>
     <p class="lead">{{ req.summary }}</p>
   </div>
-  {% if waiting %}<a class="btn primary" href="#decide">انتقل للقرار ↓</a>{% endif %}
+  {% if waiting %}<a class="btn" href="#decide">انتقل للقرار ↓</a>{% endif %}
 </div>
 
 {% set err = request.query_params.get('err') %}
@@ -19,9 +19,21 @@
 {% if err == 'edit' %}<div class="note danger" style="margin-bottom:16px"><span class="ic">!</span><div>للتعديل: اختر طالبًا لاستبعاده أو غيّر حجم الفريق.</div></div>{% endif %}
 {% if not waiting %}<div class="note info" style="margin-bottom:16px"><span class="ic">i</span><div>تم اتخاذ القرار على هذا المقترح ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>{% endif %}
 
+<div class="three">
+<aside class="rail" aria-label="مراحل المراجعة">
+  <div class="rail-h">مراجعة المقترح</div>
+  <ol>
+    <li class="done"><a href="#a-cov"><b>✓</b><span>فهم المشروع<small>أكّدته أنت</small></span></a></li>
+    <li class="done"><a href="#a-cov"><b>✓</b><span>المهارات والتغطية<small>{{ team.critical_coverage | int }}٪ مغطاة</small></span></a></li>
+    <li class="done"><a href="#a-team"><b>✓</b><span>الفريق المقترح<small>{{ team.team | length }} طلاب</small></span></a></li>
+    <li class="done"><a href="#a-plan"><b>✓</b><span>خطة العمل<small>{{ (plan.milestones or []) | length }} مراحل</small></span></a></li>
+    <li class="{{ 'now' if waiting else 'done' }}"><a href="#decide"><b>{{ '4' if waiting else '✓' }}</b><span>قرارك<small>{{ 'بانتظارك' if waiting else STATUS[run.status][0] }}</small></span></a></li>
+    <li><span class="nolink"><b>5</b><span>الانطلاق<small>بعد موافقتك فقط</small></span></span></li>
+  </ol>
+</aside>
 <div class="stack">
   {# ---------- the answer in three numbers ---------- #}
-  <section class="tile tile-viz">
+  <section class="tile tile-viz" id="a-cov">
     <div class="viz-row">
       {{ ring(team.critical_coverage, "تغطية المهارات الأساسية", "ok" if team.critical_coverage >= 99 else "brand", 150, "مغطاة بأدلة") }}
       <div>
@@ -35,7 +47,7 @@
   {# ---------- things to know ---------- #}
   {% set has_gap = team.gaps %}
   {% if has_gap or s.rescope or (s.workshop and not s.workshop.skipped) or req.assumptions or (team.memory_effect and team.memory_effect.out) %}
-  <section class="card stack-sm">
+  <section class="card stack-sm" id="a-notes">
     <h3 style="margin-bottom:6px">نقاط يجب أن تعرفها</h3>
     {% set wk = s.workshop if (s.workshop and not s.workshop.skipped) else None %}
     {% if has_gap and not wk %}
@@ -63,7 +75,7 @@
   {% endif %}
 
   {# ---------- the team ---------- #}
-  <section>
+  <section id="a-team">
     <div class="card-h"><div><h2>الفريق المقترح</h2><p>اخترنا كل طالب لأنه أثبت المهارة في عمل سابق، وليس فقط لأنه كتبها في ملفه.</p></div></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
       {% for m in team.team %}
@@ -95,7 +107,7 @@
   </section>
 
   {# ---------- the work plan ---------- #}
-  <section class="card">
+  <section class="card" id="a-plan">
     <div class="card-h"><div><h2>خطة العمل</h2><p>بعد موافقتك تُضاف هذه المراحل والمهام إلى مساحة عمل المشروع على GitHub.</p></div>
       <span class="badge">{{ plan.milestones | length }} مراحل</span></div>
     <div class="ms-list">
@@ -109,7 +121,7 @@
   </section>
 
   {# ---------- how we chose (for whoever wants the proof) ---------- #}
-  <details class="panel" data-k="why">
+  <details class="panel" data-k="why" id="a-why">
     <summary><span>كيف اخترنا هذا الفريق؟<small>المقارنة مع طرق أخرى، ومن لم يُختر ولماذا، والبديل الجاهز</small></span></summary>
     <div class="in stack">
       <div>
@@ -194,6 +206,22 @@
     </div>
   </form>
   {% endif %}
+</div>
+<aside class="summary">
+  <div class="sum-card">
+    <div class="rail-h">ملخص الطلب</div>
+    <h3>{{ req.project_title }}</h3>
+    <dl>
+      <div><dt>المدة</dt><dd>{{ req.duration_weeks }} أسابيع</dd></div>
+      <div><dt>حجم الفريق</dt><dd>{{ team.team | length }} طلاب</dd></div>
+      <div><dt>ساعات كل طالب</dt><dd>{{ req.hours_per_week }} أسبوعيًا</dd></div>
+      <div><dt>تغطية المهارات الأساسية</dt><dd>{{ team.critical_coverage | int }}٪</dd></div>
+      <div><dt>الاختيار العشوائي</dt><dd class="muted">{{ team.baselines.random_avg_critical_coverage | int }}٪</dd></div>
+    </dl>
+    <div class="sum-state {{ 'wait' if waiting else 'ok' }}">{% if waiting %}لم يُنشأ شيء ولم يُراسَل أحد بعد. القرار لك.{% else %}{{ STATUS[run.status][0] }}{% endif %}</div>
+    {% if waiting %}<a class="btn block" href="#decide">انتقل للقرار</a>{% endif %}
+  </div>
+</aside>
 </div>
 {% endblock %}
 {% block footer_extra %}<a class="tiny" href="/runs/{{ run.id }}/details">السجل التقني للتدقيق</a>{% endblock %}

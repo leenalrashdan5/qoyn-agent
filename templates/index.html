@@ -3,7 +3,19 @@
 {% from "_viz.html" import ring, bars %}
 {% block body %}
 <section class="hero">
-  <div class="orb-stage"><span class="orb lg" id="heroOrb" data-state="rest" aria-hidden="true"></span></div>
+  <div class="knows" id="knows">
+    <div class="knows-card"><span class="knows-ic"><span class="orb sm" id="heroOrb" data-state="rest" aria-hidden="true"></span></span>
+      <div><small>الوكيل يعرف كيف</small><b id="knowsNow">يفهم وصفك بالعامية أو الفصحى أو الإنجليزي</b></div></div>
+    <ul class="knows-list" id="knowsList">
+      <li>يفهم وصفك بالعامية أو الفصحى أو الإنجليزي</li>
+      <li>يسألك بنفس لهجتك إذا نقصت معلومة</li>
+      <li>يغيّر خطته بنفسه ويشرح ليش</li>
+      <li>يختار الطلاب من أعمالهم الحقيقية</li>
+      <li>يقرأ كود الخريج على GitHub ويثبت مهاراته</li>
+      <li>ينشئ مساحة العمل بعد موافقتك فقط</li>
+      <li>يتابع كل أسبوع وينبّه قبل التأخير</li>
+    </ul>
+  </div>
   <span class="kicker"><span class="pulse-dot" aria-hidden="true"></span>للشركات الصغيرة والمتوسطة</span>
   <h1>احكِ لنا عن مشروعك، ونرشّح لك فريق طلاب جاهز للعمل</h1>
   <p class="lead">يفهم الوكيل احتياجك، يسألك إذا نقصت معلومة، ويختار الطلاب الأنسب بناءً على مشاريعهم السابقة. لا يُنشأ أي شيء قبل موافقتك.</p>
@@ -116,6 +128,21 @@ document.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', 
   ta.value = data[b.dataset.id].text; upd(); ta.focus(); window.scrollTo({top: 0, behavior: 'smooth'});
 }));
 const orb = document.getElementById('heroOrb');
+(() => {
+  const list = document.getElementById('knowsList'), now = document.getElementById('knowsNow');
+  const items = [...list.children].map(li => li.textContent.trim());
+  let i = 0;
+  const draw = () => {
+    now.textContent = items[i];
+    list.replaceChildren(...[1, 2, 3].map(k => { const li = document.createElement('li'); li.textContent = items[(i + k) % items.length]; return li; }));
+  };
+  draw();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    const card = document.querySelector('.knows'); card.classList.add('turn');
+    setTimeout(() => { i = (i + 1) % items.length; draw(); card.classList.remove('turn'); }, 380);
+  }, 2600);
+})();
 ta.addEventListener('focus', () => orb.dataset.state = 'focus');
 ta.addEventListener('blur', () => { if (orb.dataset.state === 'focus') orb.dataset.state = 'rest'; });
 document.getElementById('briefForm').addEventListener('submit', () => {
