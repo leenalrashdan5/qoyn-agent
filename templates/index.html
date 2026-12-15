@@ -167,7 +167,7 @@ document.getElementById('briefForm').addEventListener('submit', () => {
     const items = [...ex.steps, ['G']];
     items.forEach(([head, sub]) => {
       const li = document.createElement('li');
-      if (head === 'R') { li.className = 'replan'; li.innerHTML = `<div><b>↻ ${T.replan}</b><span>«${esc(sub)}»</span></div>`; }
+      if (head === 'R') { li.className = 'replan'; li.innerHTML = `<div><b>↻ ${T.replan}</b><span>${EN ? '“' : '«'}${esc(sub)}${EN ? '”' : '»'}</span></div>`; }
       else if (head === 'G') { li.className = 'gate'; li.innerHTML = `<span class="m">✋</span><div>${T.gate}</div>`; }
       else { li.innerHTML = `<span class="m">${tick}</span><div>${esc(head)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`; }
       li.setAttribute('data-hide', '');

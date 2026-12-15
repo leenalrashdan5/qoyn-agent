@@ -461,3 +461,15 @@ dialog.help::backdrop { background: rgba(16,17,20,.35); }
 }
 
 body:has(.home) .steps-nav { display: none; }
+.gh-row { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: var(--s3); align-items: center; padding: 4px 22px 8px; }
+.gh-row input[type=text] { height: 40px; font-size: 14px; background: var(--surface-2); }
+.gh-row label { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-2); line-height: 1.6; }
+.gh-row input[type=checkbox] { width: auto; margin-top: 3px; accent-color: var(--c); }
+.agent-steps.static { margin-top: var(--s5); gap: 10px; }
+.agent-steps.static li { font-size: 18px; font-weight: 500; }
+.agent-steps.static li small { font-weight: 400; }
+@media (max-width: 640px) { .gh-row { grid-template-columns: 1fr; padding: 4px 16px 8px; } }
+.agent-steps li::before { display: none !important; }
+.wrap.narrow { max-width: 1180px; }
+html[dir=ltr] .agent-brief::before { content: "“"; } html[dir=ltr] .agent-brief::after { content: "”"; }
+@media (max-width: 640px) { .status .ic { display: none; } }
