@@ -489,36 +489,37 @@ html[dir=ltr] .agent-brief::before { content: "“"; } html[dir=ltr] .agent-brie
 .plan li.step.done .t::after { content: " ؟"; color: var(--faint); font-weight: 400; font-size: 13px; opacity: 0; transition: opacity .2s; }
 html[dir=ltr] .plan li.step.done .t::after { content: " ?"; }
 .plan li.step.done:hover .t::after { opacity: 1; }
-/* real-run depth: the step the agent is on now lifts off the page */
-#live .g-main > section.card { perspective: 1600px; }
-.plan li.step { transition: transform .5s var(--ease); transform-style: preserve-3d; }
-.plan li.step.running > div, .plan li.step.waiting > div { background: #fff; border: 1px solid var(--c-line); border-radius: 12px; padding: 10px 14px; margin-top: -8px;
-  transform: translateZ(28px); box-shadow: 0 1px 0 var(--c-line), 0 18px 36px -22px rgba(30,40,120,.45); }
+/* ===== round 3: calm motion only (fade + slide), no depth ===== */
+.agent-stage { flex: 1; display: flex; flex-direction: column; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.agent-stage.swap { opacity: 0; transform: translateY(8px); }
+.agent-steps li[data-hide] { opacity: 0; transform: translateY(8px); }
+.agent-steps li[data-hide].show { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.agent-brief { font-size: 18px; margin-top: var(--s5); min-height: 3.2em; }
+.agent-steps { margin-top: var(--s4); }
+.agent-steps li { font-size: 15px; padding: 4px 0; }
 
-/* ===== round 2: the agent panel in depth ===== */
-.agent { perspective: 1400px; }
-.agent-stage { flex: 1; display: flex; flex-direction: column; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); }
-.agent-stage.swap { transform: rotateX(8deg) translateY(10px); opacity: 0; transition: transform .35s ease-in, opacity .3s; }
-.agent-steps { gap: 8px; transform-style: preserve-3d; }
-.agent-steps li { --z: 0px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; transform: translateZ(var(--z)); transition: transform .5s var(--ease), box-shadow .4s, opacity .4s, border-color .3s; }
-.agent-steps li.run { --z: 34px; border-color: var(--c-line); box-shadow: 0 22px 40px -24px rgba(30,40,120,.5); }
-.agent-steps li.done { --z: 0px; }
-.agent-steps li.replan { --z: 48px; box-shadow: 0 26px 48px -26px rgba(30,40,120,.55); padding: 14px 16px; margin: 4px 0; }
-.agent-steps li.gate { --z: 20px; border: 1.5px dashed var(--c); background: var(--c-soft); margin-top: 4px; padding-top: 10px; }
-.agent-steps li.gate.show { box-shadow: 0 18px 36px -24px rgba(30,40,120,.5); }
-.agent-steps li[data-hide] { --z: -90px; opacity: 0; transform: translateZ(var(--z)) translateY(14px); }
-.agent-steps li[data-hide].show { opacity: 1; transform: translateZ(var(--z)); }
-.agent-steps li.run[data-hide].show { --z: 34px; } .agent-steps li.replan[data-hide].show { --z: 48px; } .agent-steps li.gate[data-hide].show { --z: 20px; }
-.agent-steps li.done[data-hide].show { --z: 0px; }
-.agent-steps li:hover { border-color: var(--c-line); }
-.agent-out .num b { transition: transform .4s var(--ease); }
-.agent-out.show .num b { animation: pop .5s var(--ease); }
-@media (prefers-reduced-motion: reduce) { .agent-stage { transform: none !important; } .agent-steps li { transform: none !important; } }
-@media (max-width: 1100px) { .agent-stage { transform: none !important; } }
-
+/* "the agent knows how to": a still card, and the list gliding up under it */
+.knows2 { position: relative; margin-top: var(--s5); }
+.k-card { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(16,17,20,.05), 0 14px 34px -18px rgba(16,17,20,.28); }
+.k-ic { flex: none; width: 50px; height: 50px; border-radius: 14px; background: var(--ink); display: grid; place-items: center; }
+.k-ic i { width: 14px; height: 14px; background: #fff; border-radius: 3px; transform: rotate(45deg); }
+.k-card small { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.k-now { position: relative; height: 1.6em; overflow: hidden; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.6; }
+.k-now span { position: absolute; inset-inline: 0; top: 0; white-space: nowrap; transition: transform .7s cubic-bezier(.65,0,.35,1), opacity .7s; }
+.k-now span.out { transform: translateY(-100%); opacity: 0; }
+.k-now span.in { transform: translateY(100%); opacity: 0; }
+.k-list { position: relative; z-index: 1; height: 200px; margin-top: -6px; overflow: hidden; padding-inline-start: 80px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 40%, transparent 100%); }
+.k-list ul { padding-top: 14px; }
+.k-list li { height: 40px; display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.k-list ul.glide { transition: transform .8s cubic-bezier(.65,0,.35,1); transform: translateY(-40px); }
+@media (prefers-reduced-motion: reduce) { .k-list ul.glide, .k-now span { transition: none; } }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--muted); margin-bottom: var(--s5); }
 .flow b { color: var(--c); font-weight: 700; }
 .flow i { font-style: normal; color: var(--faint); }
 html[dir=ltr] .flow i { transform: scaleX(-1); display: inline-block; }
 .top-nav > a.side-switch { border: 1px solid var(--c-line); color: var(--c); font-weight: 500; }
 .top-nav > a.side-switch:hover { background: var(--c-soft); color: var(--c); }
+.knows2 { margin-bottom: var(--s4); }
+.k-list { height: 180px; }

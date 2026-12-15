@@ -50,14 +50,21 @@
   </section>
 
   <section class="agent" id="agent" aria-label="مثال على عمل الوكيل">
-    <div class="agent-h"><span class="live" aria-hidden="true"></span><span>شوف الوكيل وهو يشتغل</span>
-      <div class="agent-tabs" role="tablist">
-        <button type="button" role="tab" data-ex="0" aria-selected="true">جملة وحدة</button>
-        <button type="button" role="tab" data-ex="1" aria-selected="false">وصف كامل</button>
-        <button type="button" role="tab" data-ex="2" aria-selected="false">مهارة نادرة</button>
-      </div>
+    <div class="knows2" id="knows2">
+      <div class="k-card"><span class="k-ic" aria-hidden="true"><i></i></span>
+        <div class="grow"><small>الوكيل بيعرف</small><div class="k-now" aria-live="off"><span id="kNow">يفهم وصفك بالعامية أو الفصحى أو الإنجليزي</span></div></div></div>
+      <div class="k-list" aria-hidden="true"><ul id="kList">
+        <li>يسألك بنفس لهجتك إذا نقصته معلومة</li>
+        <li>يغيّر خطته بنفسه ويشرحلك ليش</li>
+        <li>يختار الطلاب من شغلهم الحقيقي</li>
+        <li>يتأكد من مهارات الخريج على GitHub</li>
+        <li>ينشئ مساحة العمل بعد موافقتك بس</li>
+        <li>يتابع كل أسبوع وينبّه قبل التأخير</li>
+        <li>يفهم وصفك بالعامية أو الفصحى أو الإنجليزي</li>
+      </ul></div>
     </div>
     <div class="agent-stage" id="agStage">
+    <div class="agent-h"><span class="live" aria-hidden="true"></span><span>مثال: شوف الوكيل وهو يشتغل</span></div>
     <p class="agent-brief" id="agBrief"></p>
     <ol class="agent-steps" id="agSteps"></ol>
     <div class="agent-out" id="agOut" data-hide>
@@ -66,7 +73,6 @@
       <button type="button" class="btn" id="agTry">جرّب هذا المثال ←</button>
     </div>
     </div>
-    <p class="agent-note">مثال توضيحي مختصر من تشغيلات حقيقية. جرّبه بنفسك لترى الخطة الكاملة.</p>
   </section>
 </div>
 
@@ -147,7 +153,7 @@ document.getElementById('briefForm').addEventListener('submit', () => {
     gate: 'يوقف هون: بانتظار موافقتك', replan: 'غيّر خطته بنفسه'
   };
   const $ = id => document.getElementById(id);
-  const brief = $('agBrief'), list = $('agSteps'), out = $('agOut'), tabs = [...document.querySelectorAll('.agent-tabs button')];
+  const brief = $('agBrief'), list = $('agSteps'), out = $('agOut'), tabs = [];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
   let cur = 0, timers = [];
@@ -182,15 +188,24 @@ document.getElementById('briefForm').addEventListener('submit', () => {
     if (!still) later(() => play((cur + 1) % T.ex.length, true), t + 6500);
   }
   tabs.forEach((b, k) => b.addEventListener('click', () => play(k, true)));
-  if (!still && matchMedia('(pointer: fine)').matches) {
-    panel.addEventListener('pointermove', e => {
-      const r = panel.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      stage.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); stage.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
-    });
-    panel.addEventListener('pointerleave', () => { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
-  }
   $('agTry').addEventListener('click', () => fill(T.ex[cur].id));
   play(0);
+})();
+(() => {
+  const ul = document.getElementById('kList');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    const first = ul.firstElementChild, next = first.textContent;
+    ul.classList.add('glide');
+    const old = document.getElementById('kNow'), neu = document.createElement('span'); old.removeAttribute('id');
+    neu.textContent = next; neu.className = 'in'; old.parentNode.appendChild(neu);
+    requestAnimationFrame(() => requestAnimationFrame(() => { old.classList.add('out'); neu.classList.remove('in'); }));
+    setTimeout(() => { old.remove(); neu.id = 'kNow'; }, 750);
+    ul.addEventListener('transitionend', function f() {
+      ul.removeEventListener('transitionend', f);
+      ul.classList.remove('glide'); const li = document.createElement('li'); li.textContent = old.textContent; ul.appendChild(li); first.remove();
+    });
+  }, 2600);
 })();
 </script>
 {% endblock %}
