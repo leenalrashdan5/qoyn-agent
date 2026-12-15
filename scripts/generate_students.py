@@ -105,7 +105,7 @@ def make_student(rng: random.Random, idx: int) -> dict:
         if s["evidence"] == "repo":
             s["evidence_ref"] = f"{sid_code.lower()}/{s['skill'].replace('_', '-')}-sample (synthetic)"
         elif s["evidence"] == "accepted_project":
-            s["evidence_ref"] = f"QOYN-P{rng.randint(100, 999)} (synthetic accepted project)"
+            s["evidence_ref"] = f"RLLY-P{rng.randint(100, 999)} (synthetic accepted project)"
 
     major_idx = rng.choice(ARCHETYPES[roles[0]][1])
     active = rng.random() < 0.12
@@ -118,7 +118,7 @@ def make_student(rng: random.Random, idx: int) -> dict:
         "year": rng.choice([2, 3, 3, 4, 4, 4, 5]),
         "roles": roles,
         "available_hours": rng.choice([4, 6, 6, 8, 8, 10, 10, 12, 12, 15, 20]),
-        "active_project": f"QOYN-P{rng.randint(100, 999)}" if active else None,
+        "active_project": f"RLLY-P{rng.randint(100, 999)}" if active else None,
         "skills": sorted(skills.values(), key=lambda s: (-s["level"], s["skill"])),
     }
 

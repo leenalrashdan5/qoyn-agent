@@ -107,8 +107,8 @@
         {% if req %}
           <p class="small muted" style="margin-bottom:8px">{{ req.summary }}</p>
           <div class="facts">
-            <div><span>المدة</span><b>{{ req.duration_weeks }} أسابيع</b></div>
-            <div><span>حجم الفريق</span><b>{{ req.team_size }} طلاب</b></div>
+            <div><span>المدة</span><b>{{ (req.duration_weeks) | n("أسبوع") }}</b></div>
+            <div><span>حجم الفريق</span><b>{{ (req.team_size) | n("طالب") }}</b></div>
             <div><span>ساعات أسبوعيًا لكل طالب</span><b>{{ req.hours_per_week }}</b></div>
             {% if state.skills %}<div><span>مهارات مطلوبة</span><b>{{ state.skills | length }}</b></div>{% endif %}
             {% if state.team %}<div><span>تغطية المهارات الأساسية</span><b style="color:var(--brand)">{{ state.team.critical_coverage | int }}٪</b></div>{% endif %}

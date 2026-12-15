@@ -84,7 +84,7 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
     st = _styles()
     out_dir = OUTPUT_DIR / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"qoyn-kickoff-{run_id}.pdf"
+    path = out_dir / f"rlly-kickoff-{run_id}.pdf"
     req = state.get("requirements", {})
     team = state.get("team", {})
     plan = state.get("task_plan", {})
@@ -93,7 +93,7 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
 
     W = A4[0] - 30 * mm
     story = [
-        Paragraph(ar("QOYN — تقرير انطلاق المشروع"), st["title"]),
+        Paragraph(ar("Rlly — تقرير انطلاق المشروع"), st["title"]),
         Paragraph(ar(f"رقم التشغيل {run_id} · صدر في {_local(store.now_iso())} ({settings.timezone})"), st["muted"]),
         Spacer(1, 6),
         Paragraph(ar("المشروع"), st["h"]),
@@ -155,7 +155,7 @@ def build(run_id: str, state: dict, audit_rows: list[dict]) -> Path:
     story.append(Paragraph(ar("جميع بيانات الطلاب في هذا التقرير وهمية ومولّدة لأغراض الاختبار."), st["muted"]))
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
-                            topMargin=15 * mm, bottomMargin=15 * mm, title=f"QOYN kickoff {run_id}")
+                            topMargin=15 * mm, bottomMargin=15 * mm, title=f"Rlly kickoff {run_id}")
     doc.build(story)
     store.log_tool_call(run_id, "reportlab", "build kickoff PDF", "ok", int((time.monotonic() - t0) * 1000),
                         f"{path.name} ({path.stat().st_size // 1024} KB)")
@@ -170,12 +170,12 @@ def build_weekly(run_id: str, state: dict, a: dict) -> Path:
     out_dir = OUTPUT_DIR / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     n = len(state.get("tracking", [])) + 1
-    path = out_dir / f"qoyn-week{a['week']}-{run_id}-{n}.pdf"
+    path = out_dir / f"rlly-week{a['week']}-{run_id}-{n}.pdf"
     req = state.get("requirements", {})
     names = {m["id"]: m["name"] for m in state.get("team", {}).get("team", [])}
     W = A4[0] - 30 * mm
     story = [
-        Paragraph(ar(f"QOYN — تقرير المتابعة الأسبوعي · الأسبوع {a['week']} من {req.get('duration_weeks', '?')}"),
+        Paragraph(ar(f"Rlly — تقرير المتابعة الأسبوعي · الأسبوع {a['week']} من {req.get('duration_weeks', '?')}"),
                   st["title"]),
         Paragraph(ar(f"{req.get('project_title', '')} · صدر في {_local(store.now_iso())} ({settings.timezone})"
                      + (" · أسبوع محاكى للعرض" if a.get("simulated") else "")), st["muted"]),
@@ -204,7 +204,7 @@ def build_weekly(run_id: str, state: dict, a: dict) -> Path:
     story.append(Paragraph(ar("مستودع المشروع: ") + escape(state.get("repo", {}).get("html_url", "")), st["muted"]))
     story.append(Paragraph(ar("جميع بيانات الطلاب في هذا التقرير وهمية ومولّدة لأغراض الاختبار."), st["muted"]))
     doc = SimpleDocTemplate(str(path), pagesize=A4, rightMargin=15 * mm, leftMargin=15 * mm,
-                            topMargin=15 * mm, bottomMargin=15 * mm, title=f"QOYN week {a['week']} {run_id}")
+                            topMargin=15 * mm, bottomMargin=15 * mm, title=f"Rlly week {a['week']} {run_id}")
     doc.build(story)
     store.log_tool_call(run_id, "reportlab", "build weekly PDF", "ok", int((time.monotonic() - t0) * 1000),
                         f"{path.name} ({path.stat().st_size // 1024} KB)")

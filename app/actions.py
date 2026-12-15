@@ -10,6 +10,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
+from .ui import count as _n
 from . import audit, emails, matching
 from .config import ROOT
 from .tools import github, ics, mailer, report, store
@@ -116,7 +117,7 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
         if not isinstance(d, dict) or not d.get("project_title") or not isinstance(d.get("features"), list):
             raise ValueError("project_title and features are required")
         return d
-    req = generate_json(prompt, system="You are QOYN's requirements analyst. Reply with JSON only.",
+    req = generate_json(prompt, system="You are Rlly's requirements analyst. Reply with JSON only.",
                         run_id=ctx.run_id, operation="analyze_requirements", validate=validate)
     asked = {k: req.get(k) for k in ("team_size", "duration_weeks")}
     req["roles_needed"] = [r for r in req.get("roles_needed", []) if r in ROLES]
@@ -128,8 +129,8 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
     req["duration_weeks"] = _clamp(req.get("duration_weeks"), 2, 16, est_weeks)
     req["hours_per_week"] = _clamp(req.get("hours_per_week"), 4, 20, 8)
     if {"team_size", "duration_weeks"} & set(defaults):
-        req["assumptions"] = [f"قدّرنا الفريق ({req['team_size']}) والمدة ({req['duration_weeks']} أسابيع) من حجم المشروع: "
-                              f"{len(req.get('features') or [])} ميزات و{max(1, len(req['roles_needed']))} تخصصات."] \
+        req["assumptions"] = [f"قدّرنا الفريق ({req['team_size']}) والمدة ({_n(req['duration_weeks'], 'أسبوع')}) من حجم المشروع: "
+                              f"{_n(len(req.get('features') or []), 'ميزة')} و{max(1, len(req['roles_needed']))} تخصصات."] \
             + list(req.get("assumptions") or [])
     # Unrealistic numbers are adjusted, not asked about; the company sees why and can change them at checkpoint 1.
     adjusted = []
@@ -139,8 +140,8 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
     if isinstance(aw, (int, float)) and aw < est_weeks / 2:
         # Far too short for this scope (e.g. "a full ride-hailing app in 3 days"): propose a realistic duration.
         req["duration_weeks"] = est_weeks
-        adjusted.append(("طُلبت مدة أقل من أسبوع" if aw < 1 else f"طُلبت مدة {int(aw)} أسابيع") +
-                        f"؛ هذا النطاق ({len(req.get('features') or [])} ميزات) يحتاج قرابة {est_weeks} أسابيع لفريق طلاب، فاقترحناها.")
+        adjusted.append(("طُلبت مدة أقل من أسبوع" if aw < 1 else f"طُلبت مدة {_n(int(aw), 'أسبوع')}") +
+                        f"؛ هذا النطاق ({_n(len(req.get('features') or []), 'ميزة')}) يحتاج قرابة {_n(est_weeks, 'أسبوع')} لفريق طلاب، فاقترحناها.")
     elif isinstance(aw, (int, float)) and aw != req["duration_weeks"]:
         adjusted.append(f"طُلبت مدة {int(aw)} أسبوع؛ المشاريع الطلابية بين 2 و16 أسبوعًا، فاقترحنا {req['duration_weeks']}.")
     if adjusted:
@@ -160,8 +161,8 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
             req["assumptions"] = req.get("assumptions", []) + ["تم استنفاد جولات الاستيضاح؛ المتابعة بافتراضات معقولة."]
     elif req.get("is_complete", True) and "ask_clarification" in pending:
         obs = "تحليل المتطلبات وجد أن البريف مكتمل، بينما الخطة تحتوي خطوة استيضاح قد لا تلزم."
-    head = f"{req['project_title']}: {len(req['features'])} ميزات أساسية" + \
-           ("" if req.get("is_complete", True) else f"، وتنقصه {len(req['missing_info'])} معلومات")
+    head = f"{req['project_title']}: {_n(len(req['features']), 'ميزة')} أساسية" + \
+           ("" if req.get("is_complete", True) else f"، وتنقصه {_n(len(req['missing_info']), 'معلومة')}")
     return Result({"requirements": req, "defaults_used": defaults, "is_complete": req.get("is_complete", True)},
                   obs, headline=head)
 
@@ -185,7 +186,7 @@ Return JSON: {{"questions": ["..."], "why": "Arabic: why these answers matter"}}
             raise ValueError("questions must be a list of strings")
         d["questions"] = qs[:3]
         return d
-    q = generate_json(prompt, system="You are QOYN's requirements analyst. Reply with JSON only.",
+    q = generate_json(prompt, system="You are Rlly's requirements analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="ask_clarification", validate=validate)
     ctx.state.setdefault("clarifications", []).append({"questions": q["questions"], "why": q.get("why", "")})
     audit.log(ctx.run_id, "agent", "clarification_requested", {"questions": q["questions"]})
@@ -219,7 +220,7 @@ Return JSON: {{"skills": [{{"skill_id": "...", "importance": "critical|nice", "r
         if not isinstance(d, dict) or not isinstance(d.get("skills"), list):
             raise ValueError("skills list required")
         return d
-    d = generate_json(prompt, system="You are QOYN's skills analyst. Reply with JSON only.",
+    d = generate_json(prompt, system="You are Rlly's skills analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="map_skills", validate=validate)
     skills, dropped, seen = [], [], set()
     for s in d["skills"]:
@@ -260,7 +261,7 @@ def act_gap_analysis(ctx: Ctx) -> Result:
         obs = (f"تحليل الفجوة: مهارات حرجة لا يغطيها أي طالب مؤهل في المجمع: {', '.join(unc)} ({'، '.join(labels)}). "
                "الخطة الحالية لا تعالج ذلك (لا إعادة نطاق ولا ورشة).")
     missing = "، ".join(s["label"] for s in ctx.state["skills"] if s["skill_id"] in unc)
-    head = f"{gap['eligible_students']} طالبًا متاحًا ومناسبًا من {gap['pool_size']}" + \
+    head = f"المتاحون والمناسبون: {gap['eligible_students']} من أصل {_n(gap['pool_size'], 'طالب')}" + \
            (f"، لكن لا أحد منهم يتقن: {missing}" if unc else "، والمهارات الأساسية كلها متوفرة")
     return Result({"gap": gap, "uncovered_critical": unc}, obs, headline=head)
 
@@ -280,7 +281,7 @@ Propose a realistic re-scope that a student team can deliver: replace the uncove
 the pool knows (e.g. a tamper-evident signed log in a normal database instead of a blockchain), or defer the feature.
 Return JSON: {{"summary": "Arabic, 2 sentences", "changes": ["Arabic"], "drop_skills": ["skill_id"],
 "add_skills": [{{"skill_id": "...", "importance": "critical|nice", "reason": "Arabic"}}], "deferred_features": ["Arabic"]}}"""
-    d = generate_json(prompt, system="You are QOYN's delivery planner. Reply with JSON only.",
+    d = generate_json(prompt, system="You are Rlly's delivery planner. Reply with JSON only.",
                       run_id=ctx.run_id, operation="rescope")
     drop = {s for s in d.get("drop_skills", []) if s in unc}
     skills = [s for s in ctx.state["skills"] if s["skill_id"] not in drop]
@@ -296,7 +297,7 @@ Return JSON: {{"summary": "Arabic, 2 sentences", "changes": ["Arabic"], "drop_sk
     ctx.state["rescope"] = {"summary": d.get("summary", ""), "changes": d.get("changes", []),
                             "dropped": sorted(drop), "deferred_features": d.get("deferred_features", [])}
     return Result({"rescope": ctx.state["rescope"], "skills_after": [s["skill_id"] for s in skills]},
-                  headline=f"استُبدلت {len(drop)} مهارة غير متوفرة ببديل يتقنه الطلاب المتاحون")
+                  headline=f"استُبدلت {_n(len(drop), 'مهارة')} غير متوفرة ببديل يتقنه الطلاب المتاحون")
 
 
 def act_propose_workshop(ctx: Ctx) -> Result:
@@ -325,7 +326,7 @@ Return JSON: {{"title": "Arabic", "summary": "Arabic, 2 sentences, addressed to 
 "risk_if_skipped": "Arabic",
 "customer_note": "Arabic, ONE sentence to the company about the effect on THEIR project only (one extra week
 at the start; delivery quality unchanged). Do not mention training, courses, workshops or teaching."}}"""
-    d = generate_json(prompt, system="You are QOYN's gap analyst. Reply with JSON only.",
+    d = generate_json(prompt, system="You are Rlly's gap analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="propose_workshop")
     d["skills"] = unc
     d["skill_labels"] = [catalog[s]["label"] for s in unc if s in catalog]
@@ -337,14 +338,14 @@ at the start; delivery quality unchanged). Do not mention training, courses, wor
     d["weeks_after"] = req["duration_weeks"]
     ctx.state["workshop"] = d
     return Result({"workshop": d}, headline=f"لا يوجد طالب جاهز في {'، '.join(d['skill_labels'])}: "
-                                            f"أُضيف أسبوع تجهيز للفريق، فالمدة {d['weeks_after']} أسابيع")
+                                            f"أُضيف أسبوع تجهيز للفريق، فالمدة {_n(d['weeks_after'], 'أسبوع')}")
 
 
 def memory_sentence(me: dict) -> str:
     """'X instead of Y, because ...' built from the people the memory swapped, naming only real history."""
-    reasons = [f"{p['name']} {p['history']}" for p in me["in"] + me["out"] if p.get("history")]
-    return ("اخترنا " + "، ".join(p["name"] for p in me["in"]) + " بدل " + "، ".join(p["name"] for p in me["out"])
-            + (" لأن " + "، و".join(reasons) if reasons else ""))
+    reasons = [f"{p['name']}: {p['history']}" for p in me["in"] + me["out"] if p.get("history")]
+    return ("، ".join(p["name"] for p in me["in"]) + " بدلًا من " + "، ".join(p["name"] for p in me["out"])
+            + (" (السجل السابق — " + "؛ ".join(reasons) + ")" if reasons else ""))
 
 
 def act_build_team(ctx: Ctx) -> Result:
@@ -362,7 +363,7 @@ def act_build_team(ctx: Ctx) -> Result:
     pending = pending_actions(ctx.run_id)
     if crit_gaps and not set(crit_gaps) <= handled and not ({"rescope", "propose_workshop"} & pending):
         obs = (f"الفريق المختار لا يغطي مهارات حرجة: {crit_gaps}. " "قيّم إعادة النطاق أو ورشة قبل الموافقة.")
-    head = f"فريق من {len(res['team'])} طلاب يغطي {res['critical_coverage']:g}٪ من المهارات الأساسية " \
+    head = f"فريق من {_n(len(res['team']), 'طالب')} يغطي {res['critical_coverage']:g}٪ من المهارات الأساسية " \
            f"(الاختيار العشوائي يغطي {res['baselines']['random_avg_critical_coverage']:g}٪)"
     me = res.get("memory_effect") or {}
     if me.get("out"):
@@ -398,7 +399,7 @@ Return JSON: {{"milestones": [{{"title": "Arabic", "description": "Arabic", "due
             if not m.get("title") or not isinstance(m.get("issues"), list) or not m["issues"]:
                 raise ValueError("each milestone needs a title and issues")
         return d
-    d = generate_json(prompt, system="You are QOYN's delivery planner. Reply with JSON only.",
+    d = generate_json(prompt, system="You are Rlly's delivery planner. Reply with JSON only.",
                       run_id=ctx.run_id, operation="plan_tasks", validate=validate)
     ids = {m["id"] for m in team}
     by_skill = {}
@@ -427,7 +428,7 @@ Return JSON: {{"milestones": [{{"title": "Arabic", "description": "Arabic", "due
     ctx.state["task_plan"] = {"milestones": milestones, "workload_hours": load, "assignee_fixes": fixes}
     n = sum(len(m["issues"]) for m in milestones)
     return Result({"milestones": len(milestones), "issues": n, "workload_hours": load},
-                  headline=f"{len(milestones)} مراحل و{n} مهمة موزعة على {len(team)} طلاب")
+                  headline=f"{_n(len(milestones), 'مرحلة')} و{_n(n, 'مهمة')} موزعة على {_n(len(team), 'طالب')}")
 
 
 def act_confirm_requirements(ctx: Ctx) -> Result:
@@ -446,7 +447,7 @@ def _readme(ctx: Ctx) -> str:
     req, team, plan = ctx.state["requirements"], ctx.state["team"]["team"], ctx.state["task_plan"]
     ap = ctx.state["approval"]
     lines = [f"# {req['project_title']}", "", req["summary"], "",
-             "> Created by the QOYN agent after human approval "
+             "> Created by the Rlly agent after human approval "
              f"(approved by **{ap['by']}** at `{ap['ts']}` UTC, run `{ctx.run_id}`).",
              "> All student profiles are synthetic test data.", "", "## الميزات", ""]
     lines += [f"- **[{f.get('priority', 'must')}]** {f.get('name', '')}" for f in req.get("features", [])]
@@ -455,7 +456,7 @@ def _readme(ctx: Ctx) -> str:
         lines.append(f"| {m['id']} | {m['name']} | {', '.join(c['label'] for c in m['covers'][:4])} |")
     lines += ["", "## المراحل", ""]
     for ms in plan["milestones"]:
-        lines.append(f"- **{ms['title']}** — الأسبوع {ms['due_week']} ({len(ms['issues'])} مهام)")
+        lines.append(f"- **{ms['title']}** — الأسبوع {ms['due_week']} ({_n(len(ms['issues']), 'مهمة')})")
     if ctx.state.get("rescope"):
         lines += ["", "## تعديل النطاق", "", ctx.state["rescope"]["summary"]]
     if ctx.state.get("workshop"):
@@ -470,11 +471,11 @@ def act_create_github_repo(ctx: Ctx) -> Result:
     if ctx.state.get("repo"):
         return Result({"repo": ctx.state["repo"], "reused": True}, headline=f"المستودع موجود: {ctx.state['repo']['html_url']}")
     req = ctx.state["requirements"]
-    name = f"qoyn-{req['repo_slug']}-{ctx.run_id[:5]}"
-    repo = github.create_repo(ctx.run_id, name, f"QOYN · {req['project_title']} — student team project (synthetic data)")
+    name = f"rlly-{req['repo_slug']}-{ctx.run_id[:5]}"
+    repo = github.create_repo(ctx.run_id, name, f"Rlly · {req['project_title']} — student team project (synthetic data)")
     ctx.state["repo"] = repo
     ctx.save()
-    readme_url = github.put_file(ctx.run_id, repo["full_name"], "README.md", _readme(ctx), "QOYN: project kickoff README")
+    readme_url = github.put_file(ctx.run_id, repo["full_name"], "README.md", _readme(ctx), "Rlly: project kickoff README")
     repo["readme_url"] = readme_url
     ctx.state["repo"] = repo
     audit.log(ctx.run_id, "agent", "github_repo_created", {"url": repo["html_url"]})
@@ -501,16 +502,16 @@ def act_create_milestones_issues(ctx: Ctx) -> Result:
             if key in done_is:
                 continue
             body = (f"{it['body']}\n\n---\n**المسؤول:** {names.get(it['assignee_id'], '')} (`{it['assignee_id']}`)\n"
-                    f"**المهارة:** `{it['skill_id']}` · **التقدير:** {it['estimate_hours']} ساعة\n\n"
-                    f"_Created by the QOYN agent (run `{ctx.run_id}`). Student names are synthetic._")
-            labels = ["qoyn"] + ([it["skill_id"]] if it["skill_id"] else [])
+                    f"**المهارة:** `{it['skill_id']}` · **التقدير:** {_n(it['estimate_hours'], 'ساعة')}\n\n"
+                    f"_Created by the Rlly agent (run `{ctx.run_id}`). Student names are synthetic._")
+            labels = ["rlly"] + ([it["skill_id"]] if it["skill_id"] else [])
             issue = github.create_issue(ctx.run_id, repo["full_name"], it["title"], body, m["number"], labels)
             issue.update({"key": key, "assignee_id": it["assignee_id"], "milestone": ms["title"]})
             ctx.state["issues"].append(issue)
             ctx.save()
     return Result({"milestones": len(ctx.state["milestones"]), "issues": len(ctx.state["issues"]),
                    "issues_url": repo["html_url"] + "/issues", "milestones_url": repo["html_url"] + "/milestones"},
-                  headline=f"أُضيفت {len(ctx.state['milestones'])} مراحل و{len(ctx.state['issues'])} مهمة")
+                  headline=f"أُضيفت {_n(len(ctx.state['milestones']), 'مرحلة')} و{_n(len(ctx.state['issues']), 'مهمة')}")
 
 
 def act_verify_delivery(ctx: Ctx) -> Result:
@@ -573,7 +574,7 @@ def act_send_invitations(ctx: Ctx) -> Result:
     if ok == 0:
         raise MailError("لم تُرسل أي دعوة. راجعي إعدادات SMTP.")
     audit.log(ctx.run_id, "agent", "invitations_sent", {"sent": ok, "total": len(team)})
-    return Result({"emails": ctx.state["emails"]}, headline=f"وصلت الدعوة إلى {ok} من {len(team)} طلاب")
+    return Result({"emails": ctx.state["emails"]}, headline=f"وصلت الدعوة إلى {ok} من {_n(len(team), 'طالب')}")
 
 
 def act_generate_report(ctx: Ctx) -> Result:

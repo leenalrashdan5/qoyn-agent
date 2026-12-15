@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>{% block title %}QOYN{% endblock %} · QOYN</title>
+<title>{% block title %}Rlly{% endblock %} · Rlly</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/design.css">
 </head>
@@ -13,7 +13,7 @@
 {% set here = request.url.path if request else '/' %}
 <div class="shell">
   <aside class="side" aria-label="القائمة">
-    <a class="brand" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span><span>QOYN<small>يصل الطلاب بالشركات</small></span></a>
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span><span>Rlly<small>يصل الطلاب بالشركات</small></span></a>
     <nav class="side-nav">
       <a class="side-new" href="/"><span aria-hidden="true">＋</span> مشروع جديد</a>
       <a href="/join" class="{{ 'on' if here.startswith('/join') }}"><span class="i" aria-hidden="true">◎</span> قدّم نفسك كطالب أو خريج</a>
@@ -35,7 +35,7 @@
 
   <div class="stage">
     <header class="topbar">
-      <a class="brand mini" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span>QOYN</a>
+      <a class="brand mini" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span>Rlly</a>
       {% if screen %}
       <nav class="steps-nav" aria-label="المراحل">
         {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}
@@ -50,7 +50,7 @@
     </header>
     <main><div class="wrap">{% block body %}{% endblock %}</div></main>
     <footer class="footer"><div class="wrap row between">
-      <span>QOYN · منصة تؤهّل الطلاب لسوق العمل</span>
+      <span>Rlly · منصة تؤهّل الطلاب لسوق العمل</span>
       {% block footer_extra %}{% endblock %}
     </div></footer>
   </div>

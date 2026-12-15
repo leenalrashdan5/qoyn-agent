@@ -24,7 +24,7 @@
             <div class="eyebrow">يسدّ في الفريق</div>
             <div class="chips">{% for c in m.closes %}<span class="chip key">{{ c.label }} · {{ "موثّقة بالكود" if c.evidence == "repo" else "مصرّح بها" }}</span>{% else %}<span class="chip">مقعد شاغر</span>{% endfor %}</div>
             {% if m.also %}<div class="tiny muted" style="margin-top:8px">ويساعد أيضًا في: {{ m.also | join('، ') }}</div>{% endif %}
-            <div class="tiny muted" style="margin-top:6px">وقته المتاح {{ m.hours }} ساعة أسبوعيًا (المشروع يحتاج {{ m.hours_needed }})</div>
+            <div class="tiny muted" style="margin-top:6px">وقته المتاح {{ (m.hours) | n("ساعة") }} أسبوعيًا (المشروع يحتاج {{ m.hours_needed }})</div>
           </div>
           <div class="grid g-2" style="gap:12px;margin-top:14px">
             <div><label class="lbl" for="pby">اسمك (صاحب المشروع)</label><input type="text" id="pby" name="by" required maxlength="80" placeholder="مثال: مدير المشروع"></div>

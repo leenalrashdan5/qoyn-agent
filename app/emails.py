@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
+from .ui import count as _n
 from .ui import ROLE_AR
 
 BRAND, INK, MUTED, LINE, SOFT = "#0f766e", "#111827", "#6b7280", "#e6e8ec", "#f6f7f9"
@@ -21,11 +22,11 @@ def _wrap(preheader: str, body: str) -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid {LINE};border-radius:14px;overflow:hidden;font-family:{FONT};color:{INK};direction:rtl;text-align:right">
 <tr><td style="padding:18px 28px;border-bottom:1px solid {LINE}">
   <span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:{BRAND};color:#fff;font-weight:bold;font-size:14px">Q</span>
-  <b style="font-size:16px;vertical-align:middle;margin-right:8px">QOYN</b>
+  <b style="font-size:16px;vertical-align:middle;margin-right:8px">Rlly</b>
 </td></tr>
 {body}
 <tr><td style="padding:18px 28px;background:{SOFT};border-top:1px solid {LINE};font-size:12px;color:{MUTED};line-height:1.7">
-  رسالة من وكيل QOYN لتشكيل فرق المشاريع. هذا نموذج تجريبي: أسماء الطلاب والشركات فيه وهمية.
+  رسالة من وكيل Rlly لتشكيل فرق المشاريع. هذا نموذج تجريبي: أسماء الطلاب والشركات فيه وهمية.
 </td></tr>
 </table></td></tr></table></body></html>"""
 
@@ -102,8 +103,8 @@ def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict
     body = (
         _h(f"{first}، تم ترشيحك لمشروع جديد", f"«{req['project_title']}»")
         + _p(req.get("summary", ""))
-        + _facts([("المدة", f"{req['duration_weeks']} أسابيع"), ("الالتزام", f"{req['hours_per_week']} س/أسبوع"),
-                  ("مهامك", f"{len(mine)} مهام · {hours} س")])
+        + _facts([("المدة", f"{_n(req['duration_weeks'], 'أسبوع')}"), ("الالتزام", f"{req['hours_per_week']} س/أسبوع"),
+                  ("مهامك", f"{_n(len(mine), 'مهمة')} · {hours} س")])
         + _section("لماذا أنت؟", f'<div style="font-size:14.5px;line-height:1.9">رشّحك الوكيل لأن أعمالك السابقة تُثبت مهارتك في: '
                                  f'<b>{escape(strengths)}</b>.</div>')
         + _section("مهامك", _list(mine) if mine else f'<div style="font-size:14px;color:{MUTED}">تُوزَّع مهامك في أول اجتماع.</div>')
@@ -121,11 +122,11 @@ def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict
     )
     text = "\n".join([
         f"{first}، تم ترشيحك لمشروع «{req['project_title']}».", req.get("summary", ""), "",
-        f"المدة: {req['duration_weeks']} أسابيع · {req['hours_per_week']} س/أسبوع", f"لماذا أنت: {strengths}", "", "مهامك:",
+        f"المدة: {_n(req['duration_weeks'], 'أسبوع')} · {req['hours_per_week']} س/أسبوع", f"لماذا أنت: {strengths}", "", "مهامك:",
         *[f"- {a} ({b})" for a, b in mine], "", "زملاؤك: " + "، ".join(n for n, _ in mates), "",
         "المطلوب الآن: ردّ بكلمة «موافق» خلال يومين، ثم افتح مساحة العمل:", url or ""])
     return {"subject": f"ترشيح للانضمام إلى مشروع «{req['project_title']}»", "text": text,
-            "html": _wrap(f"تم ترشيحك لمشروع {req['project_title']} لمدة {req['duration_weeks']} أسابيع", body)}
+            "html": _wrap(f"تم ترشيحك لمشروع {req['project_title']} لمدة {_n(req['duration_weeks'], 'أسبوع')}", body)}
 
 
 def company_summary(req: dict, team_view: dict, plan: dict, repo: dict, approval: dict | None,
@@ -138,15 +139,15 @@ def company_summary(req: dict, team_view: dict, plan: dict, repo: dict, approval
         f'<div style="font-size:14.5px;font-weight:bold">{escape(m["name"])}</div>'
         f'<div style="font-size:12.5px;color:{MUTED}">{escape(m["major"])} · {escape(_roles(m))}</div>'
         f'<div style="font-size:13.5px;margin-top:4px;line-height:1.8">{escape(m["reason"])}</div></td></tr>' for m in team)
-    roadmap = [(ms["title"], f"حتى الأسبوع {ms['due_week']} · {len(ms['issues'])} مهام") for ms in plan["milestones"]]
+    roadmap = [(ms["title"], f"حتى الأسبوع {ms['due_week']} · {_n(len(ms['issues']), 'مهمة')}") for ms in plan["milestones"]]
     checked = (f"تحقّق الوكيل بعد الإنشاء: {verification['passed']} من {verification['total']} فحوصات ناجحة."
                if verification else "")
     approved = f"وافق عليه {approval['by']}." if approval else ""
     body = (
         _h("انطلق مشروعك", f"«{req['project_title']}» · {approved}")
         + _p("جهّز الوكيل كل ما يلزم ليبدأ الفريق العمل. التقرير الكامل مرفق بهذه الرسالة (PDF).")
-        + _facts([("الفريق", f"{len(team)} طلاب"), ("تغطية المهارات الأساسية", f"{int(team_view['critical_coverage'])}٪"),
-                  ("المدة", f"{req['duration_weeks']} أسابيع")])
+        + _facts([("الفريق", f"{_n(len(team), 'طالب')}"), ("تغطية المهارات الأساسية", f"{int(team_view['critical_coverage'])}٪"),
+                  ("المدة", f"{_n(req['duration_weeks'], 'أسبوع')}")])
         + _section("الفريق ولماذا اخترناه", f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{members}</table>')
         + _section("خطة العمل", _list(roadmap))
         + _section("ماذا بعد؟", _steps([
@@ -161,7 +162,7 @@ def company_summary(req: dict, team_view: dict, plan: dict, repo: dict, approval
         *[f"- {m['name']} ({m['major']}): {m['reason']}" for m in team], "", "خطة العمل:",
         *[f"- {a} ({b})" for a, b in roadmap], "", checked, url or "", "التقرير الكامل مرفق (PDF)."])
     return {"subject": f"انطلق مشروعك: {req['project_title']}", "text": text,
-            "html": _wrap(f"الفريق جاهز: {len(team)} طلاب و{len(plan['milestones'])} مراحل", body)}
+            "html": _wrap(f"الفريق جاهز: {_n(len(team), 'طالب')} و{_n(len(plan['milestones']), 'مرحلة')}", body)}
 
 
 def reminder(req: dict, member: dict, tasks: list[dict], week: int, repo: dict) -> dict:
@@ -176,13 +177,13 @@ def reminder(req: dict, member: dict, tasks: list[dict], week: int, repo: dict) 
     text = "\n".join([f"{first}، تذكير بمهامك في «{req['project_title']}» (الأسبوع {week}):",
                       *[f"- {a} ({b})" for a, b in items], (repo.get("html_url") or "") + "/issues"])
     return {"subject": f"تذكير: مهامك في «{req['project_title']}» (الأسبوع {week})", "text": text,
-            "html": _wrap(f"{len(items)} مهام تحتاج انتباهك هذا الأسبوع", body)}
+            "html": _wrap(f"{_n(len(items), 'مهمة')} تحتاج انتباهك هذا الأسبوع", body)}
 
 
 def supervisor_alert(req: dict, a: dict, team: dict, repo: dict) -> dict:
     risky = [(r["title"], f"{r['status_ar']} · {r['closed']}/{r['total']} · الأسبوع {r['due_week']}")
              for r in a["milestones"] if r["status"] in ("at_risk", "late")]
-    who = [(team[sid]["name"] if sid in team else sid, f"{len(t)} مهام مفتوحة") for sid, t in a["reminders_for"].items()]
+    who = [(team[sid]["name"] if sid in team else sid, f"{_n(len(t), 'مهمة')} مفتوحة") for sid, t in a["reminders_for"].items()]
     body = (
         _h("تنبيه: مراحل تحتاج تدخلك", f"«{req['project_title']}» · الأسبوع {a['week']}")
         + _p(a.get("summary", ""))
@@ -249,5 +250,5 @@ def person_outcome(state: dict) -> dict:
     text = "\n".join([f"{first}، هذه نتيجة طلبك.", p.get("summary", ""), "",
                       ("انضممت إلى مشروع «" + m.get("title", "") + "»: " + (m.get("repo_url") or "")) if placed
                       else "أنت في مجمّع المواهب وستُرشَّح تلقائيًا مع أول مشروع مناسب."])
-    subject = f"انضممت إلى مشروع «{m.get('title', '')}»" if placed else "طلبك في QOYN: أنت في مجمّع المواهب"
+    subject = f"انضممت إلى مشروع «{m.get('title', '')}»" if placed else "طلبك في Rlly: أنت في مجمّع المواهب"
     return {"subject": subject, "text": text, "html": _wrap(subject, body)}

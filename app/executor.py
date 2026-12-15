@@ -99,7 +99,7 @@ def confirm_requirements(run_id: str, by: str, team_size: int | None, duration_w
     resume(run_id)
 
 
-APPROVER_ROLES = {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "qoyn": "مدير المشاريع في QOYN"}
+APPROVER_ROLES = {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "rlly": "مدير المشاريع في Rlly"}
 
 
 _decide_lock = threading.Lock()  # two approvals at the same moment must not book the same student twice
@@ -253,7 +253,7 @@ def _plan_then_run(run_id: str) -> None:
         audit.log(run_id, "agent", "planning_failed", {"error": str(e)})
         return
     if not plan.get("is_project_brief", True) or plan.get("language") == "other":
-        not_it = "النص لا يبدو تعريفًا بشخص يبحث عن عمل." if kind == "person" else ("هذا الطلب لا يبدو مشروعًا تقنيًا. QOYN تبني فرق طلاب تنفّذ "
+        not_it = "النص لا يبدو تعريفًا بشخص يبحث عن عمل." if kind == "person" else ("هذا الطلب لا يبدو مشروعًا تقنيًا. Rlly تبني فرق طلاب تنفّذ "
                                                                     "مشاريع تقنية: موقع، تطبيق، نظام، أو لوحة بيانات. أما التوظيف أو "
                                                                     "الخدمات اليومية فخارج نطاقها. إذا عندك فكرة نظام، اكتب شو بدك يعمل.")
         msg = (not_it if not plan.get("is_project_brief", True)
