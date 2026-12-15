@@ -298,7 +298,7 @@ NEW OBSERVATION that may require changing the plan:
 
 Decide the new REMAINING steps (do not repeat completed steps unless they must be redone, e.g.
 analyze_requirements / analyze_profile after a clarification was answered). Return JSON:
-{{"rationale": "Arabic, 1-2 sentences: what changed and why", "steps": [{{"action": "...", "reason": "Arabic"}}]}}"""
+{{"rationale": "Arabic, ONE sentence in the first person, you thinking aloud: what you noticed and why it makes you change course (e.g. «لاحظتُ أن لا أحد من الطلاب يعرف Solidity، لذلك سأقترح إعادة النطاق قبل اختيار الفريق.»). Speak about this case, not about «the plan» or «the system».", "steps": [{{"action": "...", "reason": "Arabic"}}]}}"""
     def validate(d: dict) -> dict:
         if not isinstance(d, dict):
             raise ValueError("expected an object")

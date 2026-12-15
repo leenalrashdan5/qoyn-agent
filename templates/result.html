@@ -12,6 +12,16 @@
     <p class="muted" style="margin-top:6px">كل شيء جاهز ليبدأ الفريق العمل. هذا ما تم باسمك بعد موافقتك.</p>
     <p class="tiny muted" style="margin-top:8px">هذا الوكيل جزء من QOYN، المنصة التي تؤهّل الطلاب لسوق العمل وتصلهم بمشاريع حقيقية لشركات صغيرة ومتوسطة.</p>
   </section>
+  {% set tm = s.team or {} %}
+  {% if tm.critical_coverage is defined %}
+  <section class="card impact" style="margin-top:20px">
+    <div class="row" style="gap:28px;flex-wrap:wrap;align-items:center">
+      <div class="num"><b>{{ tm.critical_coverage | int }}٪</b><span>من المهارات الأساسية لمشروعك يغطيها فريقك</span></div>
+      <div class="num dim"><b>{{ tm.baselines.random_avg_critical_coverage | int }}٪</b><span>لو اخترنا عشوائيًا من نفس الطلاب</span></div>
+      {% if measured %}<p class="small muted grow" style="min-width:240px">وعلى {{ measured.projects }} مشاريع قسناها بنفس الطريقة: متوسط <b>{{ measured.coverage }}٪</b> مقابل {{ measured.random }}٪ للاختيار العشوائي و{{ measured.fcfs }}٪ لـ«أول من سجّل». (النتائج كاملة في <code>docs/RESULTS.md</code>)</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
   {% if s.notify_email %}
   <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>كل رسائل هذه التجربة (دعوات الطلاب، ملخص الشركة، والتقارير الأسبوعية) أُرسلت إلى بريدك <b dir="ltr">{{ s.notify_email | mask }}</b>، وفي أعلى كل رسالة لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
   {% endif %}

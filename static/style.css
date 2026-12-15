@@ -317,3 +317,17 @@ pre.json { margin: 8px 0 0; padding: 12px; background: #0f172a; color: #e2e8f0; 
 
 .mailrow { display: grid; gap: 6px; padding: 4px 8px 10px; max-width: 520px; }
 .mailrow input { font-size: 14px; }
+
+.featured { max-width: 980px; margin: 22px auto 0; }
+.ex-card.story { text-align: right; padding: 16px 18px; }
+.ex-card.story b { font-size: 15px; }
+.ex-card.story span { line-height: 1.7; }
+
+.impact .num { display: grid; gap: 2px; min-width: 150px; }
+.impact .num b { font-size: 38px; line-height: 1.1; color: var(--brand); font-weight: 700; }
+.impact .num.dim b { color: var(--muted); }
+.impact .num span { font-size: 13px; color: var(--ink-2); }
+
+.esco-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.esco-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;border-bottom:1px dashed var(--line,#e5e7eb);padding:3px 0}
+.esco-list a{direction:ltr}

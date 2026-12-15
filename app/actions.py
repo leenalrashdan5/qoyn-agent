@@ -208,7 +208,8 @@ Return JSON: {{"skills": [{{"skill_id": "...", "importance": "critical|nice", "r
         seen.add(sid)
         imp = "critical" if s.get("importance") == "critical" else "nice"
         skills.append({"skill_id": sid, "importance": imp, "label": ids[sid]["label_ar"],
-                       "label_en": ids[sid]["label"], "reason": str(s.get("reason", ""))[:200]})
+                       "label_en": ids[sid]["label"], "reason": str(s.get("reason", ""))[:200],
+                       "esco": store.esco_map().get(sid, [])})
     if not skills:
         raise ActionError("لم يتمكن الوكيل من ربط المتطلبات بأي مهارة من الكتالوج.")
     if not any(s["importance"] == "critical" for s in skills):

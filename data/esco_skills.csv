@@ -1,75 +1,75 @@
-skill_id,label,label_ar,aliases,category,role
-html_css,HTML and CSS,HTML و CSS,html|css|html5|css3|صفحات ويب|تصميم صفحات,web,frontend
-javascript,JavaScript,جافاسكربت,js|javascript|es6|جافا سكريبت,web,frontend
-typescript,TypeScript,تايب سكربت,ts|typescript,web,frontend
-react,React,React,reactjs|react.js|رياكت,web,frontend
-vue,Vue.js,Vue,vue|vuejs|nuxt,web,frontend
-nextjs,Next.js,Next.js,next|nextjs,web,frontend
-responsive_design,responsive web design,تصميم متجاوب,responsive|mobile friendly|يشتغل عالموبايل|متجاوب,web,frontend
-web_accessibility,web accessibility,إتاحة الويب,a11y|wcag|accessibility,web,frontend
-php,PHP,PHP,php|php8,backend,backend
-laravel,Laravel,Laravel,laravel|لارافيل,backend,backend
-python,Python,بايثون,python|python3|بايثون,backend,backend
-django,Django,Django,django,backend,backend
-fastapi,FastAPI,FastAPI,fastapi|flask,backend,backend
-nodejs,Node.js,Node.js,node|nodejs|express|nest,backend,backend
-java,Java,جافا,java|spring|spring boot,backend,backend
-csharp_dotnet,C# and .NET,C# و .NET,c#|.net|asp.net|dotnet,backend,backend
-rest_api,REST API design,تصميم واجهات REST,api|rest|restful|web services|ربط أنظمة,backend,backend
-authentication,user authentication and authorisation,تسجيل الدخول والصلاحيات,login|auth|oauth|jwt|تسجيل دخول|صلاحيات,backend,backend
-sql,SQL,SQL,sql|queries|استعلامات,data_store,backend
-mysql,MySQL,MySQL,mysql|mariadb,data_store,backend
-postgresql,PostgreSQL,PostgreSQL,postgres|postgresql,data_store,backend
-mongodb,MongoDB,MongoDB,mongo|mongodb|nosql,data_store,backend
-firebase,Firebase,Firebase,firebase|firestore,data_store,backend
-payment_gateway,online payment integration,ربط الدفع الإلكتروني,payment|stripe|paypal|checkout|دفع إلكتروني|بوابة دفع|فيزا|كليك|cliq,commerce,backend
-websockets,real-time messaging (WebSockets),التحديث اللحظي,websocket|realtime|socket.io|لحظي,backend,backend
-flutter,Flutter,Flutter,flutter|dart|فلاتر,mobile,mobile
-react_native,React Native,React Native,react native|expo,mobile,mobile
-android_kotlin,Android (Kotlin),أندرويد,android|kotlin|أندرويد,mobile,mobile
-ios_swift,iOS (Swift),iOS,ios|swift|swiftui|آيفون,mobile,mobile
-push_notifications,push notifications,الإشعارات الفورية,push|fcm|notifications|إشعارات,mobile,mobile
-data_analysis,data analysis,تحليل البيانات,analysis|pandas|analytics|تحليل,data,data
-power_bi,Power BI,Power BI,powerbi|power bi|باور بي آي,data,data
-excel_advanced,advanced spreadsheets,إكسل متقدم,excel|spreadsheets|google sheets|إكسل|شيتات,data,data
-etl,data pipelines (ETL),تجميع ونقل البيانات,etl|pipeline|data import|استيراد بيانات,data,data
-data_visualization,data visualisation and dashboards,لوحات المؤشرات والرسوم,dashboard|charts|visualization|داشبورد|لوحة تحكم|تقارير,data,data
-statistics,statistics,الإحصاء,statistics|forecast|تنبؤ|إحصاء,data,data
-machine_learning,machine learning,تعلم الآلة,ml|machine learning|scikit-learn|model,ai,ai
-nlp,natural language processing,معالجة اللغة الطبيعية,nlp|text classification|sentiment,ai,ai
-arabic_nlp,Arabic language processing,معالجة اللغة العربية,arabic nlp|لهجة|عربي|تحليل نصوص عربية,ai,ai
-computer_vision,computer vision,الرؤية الحاسوبية,vision|opencv|image recognition|صور|كاميرا,ai,ai
-llm_integration,LLM API integration,ربط النماذج اللغوية,llm|gpt|gemini|ai assistant|ذكاء اصطناعي,ai,ai
-chatbot_dev,chatbot development,بناء روبوتات المحادثة,chatbot|bot|شات بوت|رد آلي,ai,ai
-recommendation_systems,recommendation systems,أنظمة التوصية,recommendation|recommender|توصيات|اقتراحات,ai,ai
-ui_design,user interface design,تصميم الواجهات,ui|interface|واجهة|تصميم,design,design
-ux_research,user experience research,بحث تجربة المستخدم,ux|usability|تجربة المستخدم,design,design
-figma,Figma,Figma,figma|prototype|نموذج تصميم,design,design
-branding,visual branding,الهوية البصرية,brand|logo|هوية بصرية|شعار,design,design
-git,Git version control,Git,git|github|version control,devops,devops
-docker,Docker,Docker,docker|containers,devops,devops
-ci_cd,CI/CD,التكامل والنشر المستمر,ci|cd|github actions|pipeline,devops,devops
-linux_admin,Linux administration,إدارة لينكس,linux|server|سيرفر|خادم,devops,devops
-cloud_aws,cloud services (AWS),الخدمات السحابية,aws|cloud|azure|gcp|سحابة,devops,devops
-web_hosting,web hosting and deployment,الاستضافة والنشر,hosting|deploy|domain|استضافة|دومين|رفع الموقع,devops,devops
-cybersecurity,web application security,أمن تطبيقات الويب,security|owasp|أمن|حماية,devops,devops
-manual_testing,manual software testing,الاختبار اليدوي,testing|qa|test cases|اختبار,qa,qa
-automated_testing,automated testing,الاختبار المؤتمت,pytest|jest|unit tests|automation testing,qa,qa
-selenium,Selenium / end-to-end testing,اختبار الواجهات المؤتمت,selenium|playwright|cypress|e2e,qa,qa
-project_management,project management,إدارة المشاريع,agile|scrum|management|إدارة مشروع,product,product
-technical_writing,technical writing,الكتابة التقنية,documentation|docs|توثيق,product,product
-wordpress,WordPress,ووردبريس,wordpress|woocommerce|ووردبريس,commerce,frontend
-ecommerce_platforms,e-commerce platforms,منصات التجارة الإلكترونية,shopify|woocommerce|ecommerce|متجر إلكتروني|سلة|زد,commerce,backend
-seo,search engine optimisation,تحسين محركات البحث,seo|google ranking|ظهور بجوجل,marketing,frontend
-digital_marketing,digital marketing,التسويق الرقمي,marketing|social media|instagram|تسويق|سوشال ميديا,marketing,product
-whatsapp_api,WhatsApp Business API,واجهة واتساب للأعمال,whatsapp|واتساب|واتس,commerce,backend
-maps_api,maps and geolocation,الخرائط وتحديد المواقع,maps|google maps|gps|location|خريطة|موقع|توصيل,backend,backend
-arabic_localization,Arabic / RTL localisation,دعم العربية واتجاه RTL,rtl|arabic ui|localization|عربي|تعريب,web,frontend
-inventory_systems,inventory management systems,أنظمة المخزون,inventory|stock|مخزون|مستودع|بضاعة,commerce,backend
-pos_integration,point-of-sale integration,ربط نقاط البيع,pos|cashier|كاشير|نقطة بيع,commerce,backend
-erp_integration,ERP integration,ربط أنظمة ERP,erp|odoo|accounting system|محاسبة|أودو,commerce,backend
-booking_systems,booking and scheduling systems,أنظمة الحجز والمواعيد,booking|appointments|calendar|حجز|مواعيد,commerce,backend
-iot_embedded,IoT and embedded firmware,إنترنت الأشياء والأنظمة المدمجة,iot|arduino|esp32|sensors|حساسات|أجهزة,hardware,iot
-solidity,blockchain smart contracts (Solidity),العقود الذكية على البلوكتشين,blockchain|solidity|smart contract|web3|بلوكتشين|عملات رقمية,blockchain,blockchain
-ar_development,augmented reality (ARKit/ARCore),الواقع المعزز,ar|augmented reality|arkit|arcore|واقع معزز,xr,xr
-sap_abap,SAP ERP integration (ABAP),ربط أنظمة SAP,sap|abap|ساب,commerce,erp
+skill_id,label,label_ar,aliases,category,role,esco_uri
+html_css,HTML and CSS,HTML و CSS,html|css|html5|css3|صفحات ويب|تصميم صفحات,web,frontend,http://data.europa.eu/esco/skill/0af062de-eb43-41e9-9b96-249e2cd22d26|http://data.europa.eu/esco/skill/e5d1f825-60ed-4bdd-872a-e748c387f777
+javascript,JavaScript,جافاسكربت,js|javascript|es6|جافا سكريبت,web,frontend,http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7
+typescript,TypeScript,تايب سكربت,ts|typescript,web,frontend,http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68
+react,React,React,reactjs|react.js|رياكت,web,frontend,
+vue,Vue.js,Vue,vue|vuejs|nuxt,web,frontend,
+nextjs,Next.js,Next.js,next|nextjs,web,frontend,
+responsive_design,responsive web design,تصميم متجاوب,responsive|mobile friendly|يشتغل عالموبايل|متجاوب,web,frontend,http://data.europa.eu/esco/skill/6ad40ca3-dc34-4442-b23f-0b1b28936f56
+web_accessibility,web accessibility,إتاحة الويب,a11y|wcag|accessibility,web,frontend,http://data.europa.eu/esco/skill/3e23db60-0c3d-498a-a6ac-ffbed0ecb033
+php,PHP,PHP,php|php8,backend,backend,http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f
+laravel,Laravel,Laravel,laravel|لارافيل,backend,backend,
+python,Python,بايثون,python|python3|بايثون,backend,backend,http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d
+django,Django,Django,django,backend,backend,
+fastapi,FastAPI,FastAPI,fastapi|flask,backend,backend,
+nodejs,Node.js,Node.js,node|nodejs|express|nest,backend,backend,
+java,Java,جافا,java|spring|spring boot,backend,backend,http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389
+csharp_dotnet,C# and .NET,C# و .NET,c#|.net|asp.net|dotnet,backend,backend,http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a
+rest_api,REST API design,تصميم واجهات REST,api|rest|restful|web services|ربط أنظمة,backend,backend,
+authentication,user authentication and authorisation,تسجيل الدخول والصلاحيات,login|auth|oauth|jwt|تسجيل دخول|صلاحيات,backend,backend,http://data.europa.eu/esco/skill/ab49f767-296b-47d5-af56-0b4a69515b03
+sql,SQL,SQL,sql|queries|استعلامات,data_store,backend,http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742
+mysql,MySQL,MySQL,mysql|mariadb,data_store,backend,http://data.europa.eu/esco/skill/4da171e5-779c-4983-a76f-91c16751e99f
+postgresql,PostgreSQL,PostgreSQL,postgres|postgresql,data_store,backend,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996
+mongodb,MongoDB,MongoDB,mongo|mongodb|nosql,data_store,backend,
+firebase,Firebase,Firebase,firebase|firestore,data_store,backend,
+payment_gateway,online payment integration,ربط الدفع الإلكتروني,payment|stripe|paypal|checkout|دفع إلكتروني|بوابة دفع|فيزا|كليك|cliq,commerce,backend,
+websockets,real-time messaging (WebSockets),التحديث اللحظي,websocket|realtime|socket.io|لحظي,backend,backend,
+flutter,Flutter,Flutter,flutter|dart|فلاتر,mobile,mobile,
+react_native,React Native,React Native,react native|expo,mobile,mobile,
+android_kotlin,Android (Kotlin),أندرويد,android|kotlin|أندرويد,mobile,mobile,http://data.europa.eu/esco/skill/d8829a1d-dbde-435b-b921-29d6462f35c9
+ios_swift,iOS (Swift),iOS,ios|swift|swiftui|آيفون,mobile,mobile,http://data.europa.eu/esco/skill/be80acfc-b6f2-4411-9b8d-b19d9cd2556a|http://data.europa.eu/esco/skill/ce26e71f-2d47-474e-89b6-7920931ac4fc
+push_notifications,push notifications,الإشعارات الفورية,push|fcm|notifications|إشعارات,mobile,mobile,
+data_analysis,data analysis,تحليل البيانات,analysis|pandas|analytics|تحليل,data,data,http://data.europa.eu/esco/skill/2b92a5b2-6758-4ee3-9fb4-b6387a55cc8f
+power_bi,Power BI,Power BI,powerbi|power bi|باور بي آي,data,data,
+excel_advanced,advanced spreadsheets,إكسل متقدم,excel|spreadsheets|google sheets|إكسل|شيتات,data,data,http://data.europa.eu/esco/skill/1973c966-f236-40c9-b2d4-5d71a89019be
+etl,data pipelines (ETL),تجميع ونقل البيانات,etl|pipeline|data import|استيراد بيانات,data,data,http://data.europa.eu/esco/skill/9d0d89be-bffa-4393-b6f6-8d05bea49051
+data_visualization,data visualisation and dashboards,لوحات المؤشرات والرسوم,dashboard|charts|visualization|داشبورد|لوحة تحكم|تقارير,data,data,http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1
+statistics,statistics,الإحصاء,statistics|forecast|تنبؤ|إحصاء,data,data,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833
+machine_learning,machine learning,تعلم الآلة,ml|machine learning|scikit-learn|model,ai,ai,http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43
+nlp,natural language processing,معالجة اللغة الطبيعية,nlp|text classification|sentiment,ai,ai,http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a
+arabic_nlp,Arabic language processing,معالجة اللغة العربية,arabic nlp|لهجة|عربي|تحليل نصوص عربية,ai,ai,
+computer_vision,computer vision,الرؤية الحاسوبية,vision|opencv|image recognition|صور|كاميرا,ai,ai,http://data.europa.eu/esco/skill/7b0d5000-00da-4864-b776-6de49a87a669
+llm_integration,LLM API integration,ربط النماذج اللغوية,llm|gpt|gemini|ai assistant|ذكاء اصطناعي,ai,ai,
+chatbot_dev,chatbot development,بناء روبوتات المحادثة,chatbot|bot|شات بوت|رد آلي,ai,ai,
+recommendation_systems,recommendation systems,أنظمة التوصية,recommendation|recommender|توصيات|اقتراحات,ai,ai,http://data.europa.eu/esco/skill/505e4ef3-7ce4-437d-b7b4-5c608f71c258
+ui_design,user interface design,تصميم الواجهات,ui|interface|واجهة|تصميم,design,design,http://data.europa.eu/esco/skill/fd33c66c-70c4-40e6-b87c-5495bd3bf26e
+ux_research,user experience research,بحث تجربة المستخدم,ux|usability|تجربة المستخدم,design,design,http://data.europa.eu/esco/skill/a4c2aa71-086f-4a46-b481-2619673c9dfe
+figma,Figma,Figma,figma|prototype|نموذج تصميم,design,design,
+branding,visual branding,الهوية البصرية,brand|logo|هوية بصرية|شعار,design,design,
+git,Git version control,Git,git|github|version control,devops,devops,http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f
+docker,Docker,Docker,docker|containers,devops,devops,http://data.europa.eu/esco/skill/ae4f0cc6-e0b9-47f5-bdca-2fc2e6316dce
+ci_cd,CI/CD,التكامل والنشر المستمر,ci|cd|github actions|pipeline,devops,devops,
+linux_admin,Linux administration,إدارة لينكس,linux|server|سيرفر|خادم,devops,devops,
+cloud_aws,cloud services (AWS),الخدمات السحابية,aws|cloud|azure|gcp|سحابة,devops,devops,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0
+web_hosting,web hosting and deployment,الاستضافة والنشر,hosting|deploy|domain|استضافة|دومين|رفع الموقع,devops,devops,
+cybersecurity,web application security,أمن تطبيقات الويب,security|owasp|أمن|حماية,devops,devops,http://data.europa.eu/esco/skill/902fb91c-3113-4004-9b4f-79aa86b638b7
+manual_testing,manual software testing,الاختبار اليدوي,testing|qa|test cases|اختبار,qa,qa,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a
+automated_testing,automated testing,الاختبار المؤتمت,pytest|jest|unit tests|automation testing,qa,qa,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f
+selenium,Selenium / end-to-end testing,اختبار الواجهات المؤتمت,selenium|playwright|cypress|e2e,qa,qa,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f
+project_management,project management,إدارة المشاريع,agile|scrum|management|إدارة مشروع,product,product,http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68
+technical_writing,technical writing,الكتابة التقنية,documentation|docs|توثيق,product,product,http://data.europa.eu/esco/skill/2636b3d3-843e-46a9-8b4c-a9d6ca3f5a2d
+wordpress,WordPress,ووردبريس,wordpress|woocommerce|ووردبريس,commerce,frontend,http://data.europa.eu/esco/skill/6d289e8b-2cc1-4eda-ab1f-ad1090ef98f0
+ecommerce_platforms,e-commerce platforms,منصات التجارة الإلكترونية,shopify|woocommerce|ecommerce|متجر إلكتروني|سلة|زد,commerce,backend,http://data.europa.eu/esco/skill/b1272de4-1f5f-408b-8b26-061f2550fc72
+seo,search engine optimisation,تحسين محركات البحث,seo|google ranking|ظهور بجوجل,marketing,frontend,http://data.europa.eu/esco/skill/eda4d727-4374-49af-ace4-118c7c906835
+digital_marketing,digital marketing,التسويق الرقمي,marketing|social media|instagram|تسويق|سوشال ميديا,marketing,product,http://data.europa.eu/esco/skill/43dfbe7f-9e10-4871-b171-e5076737b4cf
+whatsapp_api,WhatsApp Business API,واجهة واتساب للأعمال,whatsapp|واتساب|واتس,commerce,backend,
+maps_api,maps and geolocation,الخرائط وتحديد المواقع,maps|google maps|gps|location|خريطة|موقع|توصيل,backend,backend,
+arabic_localization,Arabic / RTL localisation,دعم العربية واتجاه RTL,rtl|arabic ui|localization|عربي|تعريب,web,frontend,http://data.europa.eu/esco/skill/bf298db2-b90e-4739-85ca-9c3003103fab
+inventory_systems,inventory management systems,أنظمة المخزون,inventory|stock|مخزون|مستودع|بضاعة,commerce,backend,
+pos_integration,point-of-sale integration,ربط نقاط البيع,pos|cashier|كاشير|نقطة بيع,commerce,backend,
+erp_integration,ERP integration,ربط أنظمة ERP,erp|odoo|accounting system|محاسبة|أودو,commerce,backend,http://data.europa.eu/esco/skill/f0393af3-bcd9-41af-a36e-0cfb83b60081
+booking_systems,booking and scheduling systems,أنظمة الحجز والمواعيد,booking|appointments|calendar|حجز|مواعيد,commerce,backend,
+iot_embedded,IoT and embedded firmware,إنترنت الأشياء والأنظمة المدمجة,iot|arduino|esp32|sensors|حساسات|أجهزة,hardware,iot,http://data.europa.eu/esco/skill/f049d050-12da-4e40-813a-2b5eb6df6b51|http://data.europa.eu/esco/skill/2180bd8c-86de-4889-8165-adac902eee9d
+solidity,blockchain smart contracts (Solidity),العقود الذكية على البلوكتشين,blockchain|solidity|smart contract|web3|بلوكتشين|عملات رقمية,blockchain,blockchain,http://data.europa.eu/esco/skill/605399ce-4736-4b41-b41e-92ecf2139454
+ar_development,augmented reality (ARKit/ARCore),الواقع المعزز,ar|augmented reality|arkit|arcore|واقع معزز,xr,xr,http://data.europa.eu/esco/skill/abdc7ac8-151f-40c6-bc1a-1e9b4b073290
+sap_abap,SAP ERP integration (ABAP),ربط أنظمة SAP,sap|abap|ساب,commerce,erp,http://data.europa.eu/esco/skill/eb0e5615-1575-4a86-a1a2-7d39595033c5|http://data.europa.eu/esco/skill/bb99af26-71ff-4dca-bde7-1eb1f6194426

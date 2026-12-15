@@ -84,6 +84,16 @@ templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS={**planner.ACTION
                              STEP_AR=ui.STEP_AR, ROLE_AR=ui.ROLE_AR, STATUS=ui.STATUS)
 
 
+def measured() -> dict:
+    """Headline numbers from the last evaluation run (docs/RESULTS.md), shown on the result screen."""
+    try:
+        s = json.loads((DATA_DIR / "eval" / "results.json").read_text(encoding="utf-8"))["summary"]
+        return {"projects": s["reached_approval"], "coverage": round(s["avg_coverage"]),
+                "random": round(s["avg_random"]), "fcfs": round(s["avg_fcfs"])}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
 def sample_briefs() -> list[dict]:
     out = []
     for p in sorted((DATA_DIR / "briefs").glob("*.json")):
@@ -363,7 +373,7 @@ def result_page(request: Request, run_id: str):
         return err
     if run["state"].get("kind") == "person":
         return RedirectResponse(f"/runs/{run_id}", status_code=303)
-    return _page(request, "result.html", run=run, s=run["state"], story=ui.story(audit.entries(run_id)),
+    return _page(request, "result.html", run=run, s=run["state"], story=ui.story(audit.entries(run_id)), measured=measured(),
                  week_now=tracking.current_week(run["state"]), screen=4)
 
 

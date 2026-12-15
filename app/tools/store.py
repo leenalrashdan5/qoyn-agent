@@ -5,6 +5,7 @@ SQLite ships with Python, so the app needs no database server.
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import sqlite3
 import threading
@@ -92,6 +93,13 @@ def ensure_history() -> None:
 def is_seeded() -> bool:
     with connect() as c:
         return c.execute("SELECT COUNT(*) FROM students").fetchone()[0] > 0
+
+
+@functools.lru_cache(maxsize=1)
+def esco_map() -> dict[str, list[str]]:
+    """skill_id -> official ESCO concept URIs (empty list where the catalog skill has no clean ESCO equivalent)."""
+    with open(DATA_DIR / "esco_skills.csv", encoding="utf-8", newline="") as f:
+        return {r["skill_id"]: [u for u in (r.get("esco_uri") or "").split("|") if u] for r in csv.DictReader(f)}
 
 
 def seed(force: bool = False) -> dict[str, int]:

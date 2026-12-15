@@ -15,7 +15,7 @@
             <span class="mark">↻</span>
             <div class="box">
               <b>{% if c.by_human %}عُدّل الفريق بطلبك{% else %}عدّل الوكيل خطته{% endif %}</b>
-              {% if c.why %}<div class="d">{{ c.why }}</div>{% endif %}
+              {% if c.why %}<div class="d">{% if not c.by_human %}<span class="muted">يقول الوكيل:</span> «{{ c.why }}»{% else %}{{ c.why }}{% endif %}</div>{% endif %}
               {% if c.added or c.removed %}<div class="chg">{% for a in c.added %}<span class="add">+ {{ a }}</span>{% endfor %}{% for a in c.removed %}<span class="rem">{{ a }}</span>{% endfor %}</div>{% endif %}
             </div>
           </li>
