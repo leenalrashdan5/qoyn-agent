@@ -24,7 +24,7 @@
           {% set ns.v = s.plan_version %}
         {% endif %}
         {% set ns.n = ns.n + 1 %}
-        <li class="step {{ s.status }}">
+        <li class="step {{ s.status }}" data-k="{{ s.id or s.action }}">
           <span class="mark">{% if s.status == 'done' %}✓{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
           <div>
             <div class="t">{{ STEP_AR[s.action] }}

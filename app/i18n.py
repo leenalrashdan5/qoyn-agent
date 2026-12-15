@@ -156,6 +156,8 @@ def to_english(html: str, wait_s: float = 8.0) -> str:
     for i in range(0, len(parts), 2):
         if parts[i].strip() == "؟":  # the question badge
             parts[i] = parts[i].replace("؟", "?")
+        elif "٪" in parts[i] and re.fullmatch(r"[\s\d.,/+٪-]+", parts[i]):  # bare numbers like 96٪
+            parts[i] = parts[i].replace("٪", "%")
     for i in range(1, len(parts), 2):
         if AR.search(parts[i]) and ATTR.search(parts[i]):
             parts[i] = ATTR.sub(lambda m: f'{m.group(1)}="{tr(m.group(2)).replace(chr(34), "&quot;")}"', parts[i])

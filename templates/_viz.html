@@ -1,0 +1,23 @@
+{# Small, dependency-free data visualisations (SVG + CSS). #}
+
+{% macro ring(pct, label, tone="brand", size=132, sub="") -%}
+{% set r = 52 %}{% set c = 326.73 %}{% set p = [[pct or 0, 0] | max, 100] | min %}
+<figure class="ring tone-{{ tone }}" style="--size:{{ size }}px" role="img" aria-label="{{ label }}: {{ p | int }}٪">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="track" cx="60" cy="60" r="{{ r }}"/>
+    <circle class="val" cx="60" cy="60" r="{{ r }}" style="--dash:{{ (c * p / 100) | round(1) }};--gap:{{ c }}"/>
+  </svg>
+  <figcaption><b>{{ p | int }}<small>٪</small></b>{% if sub %}<span>{{ sub }}</span>{% endif %}</figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro bars(rows) -%}
+<div class="bars">
+  {% for label, value, tone in rows %}
+  <div class="bar-row tone-{{ tone }}">
+    <div class="bar-l"><span>{{ label }}</span><b>{{ value | int }}٪</b></div>
+    <div class="bar-t"><i style="--w:{{ value }}%"></i></div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}

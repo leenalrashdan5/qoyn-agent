@@ -3,32 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>{% block title %}QOYN{% endblock %} · QOYN</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/design.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span>QOYN<small>يصل الطلاب بالشركات · منصة تأهيل لسوق العمل</small></span></a>
-    {% if screen %}
-    <nav class="steps-nav" aria-label="المراحل">
-      {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}
-        <span class="{% if screen == loop.index %}on{% elif screen > loop.index %}past{% endif %}"><b>{% if screen > loop.index %}✓{% else %}{{ loop.index }}{% endif %}</b>{{ l }}</span>
+{% set en = request and request.cookies.get('lang') == 'en' %}
+{% set here = request.url.path if request else '/' %}
+<div class="shell">
+  <aside class="side" aria-label="القائمة">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span><span>QOYN<small>يصل الطلاب بالشركات</small></span></a>
+    <nav class="side-nav">
+      <a class="side-new" href="/"><span aria-hidden="true">＋</span> مشروع جديد</a>
+      <a href="/join" class="{{ 'on' if here.startswith('/join') }}"><span class="i" aria-hidden="true">◎</span> قدّم نفسك كطالب أو خريج</a>
+    </nav>
+    {% if nav_runs %}
+    <div class="side-h">طلباتك الأخيرة</div>
+    <nav class="side-runs">
+      {% for r in nav_runs %}
+      <a href="/runs/{{ r.id }}" class="{{ 'on' if r.id in here }}"><span class="dot s-{{ r.status }}" aria-hidden="true"></span><span class="t">{{ r.brief }}</span></a>
       {% endfor %}
     </nav>
     {% endif %}
-    {% set en = request and request.cookies.get('lang') == 'en' %}
-    <a class="lang-toggle" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}" title="{{ 'العربية' if en else 'English' }}">{{ 'العربية' if en else 'English' }}</a>
+    <div class="side-foot">
+      <button type="button" class="side-help" data-help><span class="q" aria-hidden="true">?</span> كيف يعمل الوكيل؟</button>
+      <a class="lang-toggle" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}">{{ 'العربية' if en else 'English' }}</a>
+      <p class="tiny">نموذج تجريبي: كل بيانات الطلاب والشركات هنا وهمية ومولّدة للاختبار.</p>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <header class="topbar">
+      <a class="brand mini" href="/"><span class="logo" aria-hidden="true"><span class="orb xs" data-state="rest"></span></span>QOYN</a>
+      {% if screen %}
+      <nav class="steps-nav" aria-label="المراحل">
+        {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}
+          <span class="{% if screen == loop.index %}on{% elif screen > loop.index %}past{% endif %}"><b>{% if screen > loop.index %}✓{% else %}{{ loop.index }}{% endif %}</b>{{ l }}</span>
+        {% endfor %}
+      </nav>
+      {% endif %}
+      <div class="top-tools">
+        <button type="button" class="help-btn" data-help aria-label="أسئلة شائعة" title="أسئلة شائعة">?</button>
+        <a class="lang-toggle mini" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}">{{ 'العربية' if en else 'English' }}</a>
+      </div>
+    </header>
+    <main><div class="wrap">{% block body %}{% endblock %}</div></main>
+    <footer class="footer"><div class="wrap row between">
+      <span>QOYN · منصة تؤهّل الطلاب لسوق العمل</span>
+      {% block footer_extra %}{% endblock %}
+    </div></footer>
   </div>
-</header>
-<main><div class="wrap">{% block body %}{% endblock %}</div></main>
-<footer class="footer">
-  <div class="wrap row between">
-    <span>نموذج تجريبي: كل بيانات الطلاب والشركات هنا وهمية ومولّدة للاختبار.</span>
-    {% block footer_extra %}{% endblock %}
-  </div>
-</footer>
+</div>
+
+{% include "_help.html" %}
+<script>
+(() => {
+  const d = document.getElementById('help');
+  document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => d.showModal()));
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

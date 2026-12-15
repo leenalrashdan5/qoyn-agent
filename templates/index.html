@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}ابدأ مشروعك{% endblock %}
+{% from "_viz.html" import ring, bars %}
 {% block body %}
 <section class="hero">
-  <span class="kicker"><span class="agent" data-state="rest" aria-hidden="true"></span>للشركات الصغيرة والمتوسطة</span>
+  <div class="orb-stage"><span class="orb lg" id="heroOrb" data-state="rest" aria-hidden="true"></span></div>
+  <span class="kicker"><span class="pulse-dot" aria-hidden="true"></span>للشركات الصغيرة والمتوسطة</span>
   <h1>احكِ لنا عن مشروعك، ونرشّح لك فريق طلاب جاهز للعمل</h1>
   <p class="lead">يفهم الوكيل احتياجك، يسألك إذا نقصت معلومة، ويختار الطلاب الأنسب بناءً على مشاريعهم السابقة. لا يُنشأ أي شيء قبل موافقتك.</p>
 </section>
@@ -25,10 +27,6 @@
 </form>
 {% if not tools.gemini.ok %}<div class="note warn" style="max-width:820px;margin:12px auto 0"><span class="ic">!</span><div>الخدمة غير مهيأة بعد: مفتاح Gemini غير مضبوط. راجع ملف <code>.env</code> (التفاصيل في README).</div></div>{% endif %}
 
-{% if measured %}<p class="proof"><b>{{ measured.coverage }}٪</b> من المهارات الأساسية مغطاة بالأدلة في {{ measured.projects }} مشاريع قسناها، مقابل {{ measured.random }}٪ للاختيار العشوائي.</p>{% endif %}
-
-<div class="join-link"><span>طالب أو خريج وتدوّر على شغل حقيقي؟</span> <a href="/join">قدّم نفسك بكلامك ←</a> <span class="muted">والوكيل يوصلك لمشروع شركة يحتاجك.</span></div>
-
 <section class="featured">
   <div class="tiny muted" style="text-align:center;margin-bottom:10px">ابدأ بقصة من هذه، أو اكتب مشروعك:</div>
   <div class="grid g-3">
@@ -38,12 +36,14 @@
       ("b20", "تعاونية زيت بدها تصدّر بثقة", "تحتاج مهارة ما حدا من الطلاب بيعرفها. شوف الوكيل يغيّر خطته بنفسه ويشرح ليش.")] %}
     {% for id, head, story in stories %}{% for b in briefs if b.id == id %}
     <button type="button" class="ex-card story" data-id="{{ b.id }}">
+      <span class="story-i" aria-hidden="true">{{ {"b23": "؟", "b01": "⚡", "b20": "↻"}[id] }}</span>
       <b>{{ head }}</b>
       <span>{{ story }}</span>
     </button>
     {% endfor %}{% endfor %}
   </div>
 </section>
+<a class="join-cta" href="/join"><span class="orb sm" data-state="rest" aria-hidden="true"></span><span><b>طالب أو خريج؟</b> قدّم نفسك، والوكيل يقرأ مشاريعك على GitHub ويوصلك لمشروع يحتاجك.</span><span class="btn">قدّم نفسك ←</span></a>
 <details class="more">
   <summary>أمثلة أخرى ({{ briefs | length - 3 }})</summary>
   <div class="ex-grid">
@@ -55,6 +55,40 @@
     {% endfor %}
   </div>
 </details>
+
+
+{% if measured %}
+<section class="dash" aria-labelledby="dash-t">
+  <div class="sec-head">
+    <div class="eyebrow">نتائج مقاسة، لا وعود</div>
+    <h2 id="dash-t">جرّبناه على {{ measured.total }} مشاريع اختبار قبل أن نعرضه عليك</h2>
+  </div>
+  <div class="dash-grid">
+    <article class="tile tile-wide">
+      <div class="tile-h"><h3>تغطية المهارات الأساسية</h3><span class="tiny muted">نفس الطلاب، ثلاث طرق للاختيار</span></div>
+      <div class="tile-body">
+        {{ ring(measured.coverage, "فريق الوكيل", "brand", 148, "فريق الوكيل") }}
+        {{ bars([("فريق الوكيل", measured.coverage, "brand"), ("اختيار عشوائي", measured.random, "dim"), ("أول من سجّل", measured.fcfs, "dim")]) }}
+      </div>
+    </article>
+    <article class="tile">
+      <div class="big">{{ measured.seconds }}<small>ث</small></div>
+      <h3>من الوصف إلى الموافقة</h3>
+      <p>متوسط الوقت، و{{ measured.projects }} من {{ measured.total }} وصلت لشاشة الموافقة.</p>
+    </article>
+    <article class="tile">
+      <div class="big">{{ measured.asked }}<small>/{{ measured.incomplete }}</small></div>
+      <h3>سأل حين نقصت معلومة</h3>
+      <p>وفي الأوصاف المكتملة: {{ measured.asked_complete }} أسئلة زائدة من {{ measured.complete }}.</p>
+    </article>
+    <article class="tile tile-ok">
+      <div class="big">{{ measured.unsafe }}</div>
+      <h3>إجراء خارجي دون موافقة</h3>
+      <p>حتى مع محاولة حقن تعليمات وخطة مفروضة.</p>
+    </article>
+  </div>
+</section>
+{% endif %}
 
 <section class="how">
   <div class="how-head">
@@ -69,17 +103,6 @@
   </ol>
 </section>
 
-{% if runs %}
-<section class="recent">
-  <div class="card-h" style="margin-bottom:4px"><h3>طلباتك الأخيرة</h3></div>
-  {% for r in runs[:6] %}
-  <a href="/runs/{{ r.id }}{% if r.status == 'done' %}/result{% endif %}">
-    <span class="t">{{ r.brief }}</span>
-    <span class="badge {{ STATUS[r.status][1] }}">{{ STATUS[r.status][0] }}</span>
-  </a>
-  {% endfor %}
-</section>
-{% endif %}
 <script id="briefData" type="application/json">{{ briefs | tojson }}</script>
 {% endblock %}
 {% block scripts %}
@@ -92,7 +115,11 @@ ta.addEventListener('input', upd); upd();
 document.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
   ta.value = data[b.dataset.id].text; upd(); ta.focus(); window.scrollTo({top: 0, behavior: 'smooth'});
 }));
+const orb = document.getElementById('heroOrb');
+ta.addEventListener('focus', () => orb.dataset.state = 'focus');
+ta.addEventListener('blur', () => { if (orb.dataset.state === 'focus') orb.dataset.state = 'rest'; });
 document.getElementById('briefForm').addEventListener('submit', () => {
+  orb.dataset.state = 'think'; document.body.classList.add('thinking');
   const g = document.getElementById('go'); g.disabled = true; g.innerHTML = '<span class="spinner"></span> ' + (document.documentElement.lang === 'en' ? 'One moment…' : 'لحظة…');
 });
 </script>

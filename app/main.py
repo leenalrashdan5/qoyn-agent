@@ -88,12 +88,17 @@ templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS={**planner.ACTION
 
 
 def measured() -> dict:
-    """Headline numbers from the last evaluation run (docs/RESULTS.md), shown on the result screen."""
+    """Headline numbers from the last evaluation run (docs/RESULTS.md), shown on the home and result screens."""
     try:
         s = json.loads((DATA_DIR / "eval" / "results.json").read_text(encoding="utf-8"))["summary"]
         return {"projects": s["reached_approval"], "coverage": round(s["avg_coverage"]),
-                "random": round(s["avg_random"]), "fcfs": round(s["avg_fcfs"])}
-    except (OSError, KeyError, ValueError):
+                "random": round(s["avg_random"]), "fcfs": round(s["avg_fcfs"]),
+                "seconds": round(s["avg_seconds"]), "total": s["projects"],
+                "asked": s["clarification_when_incomplete"], "incomplete": s["incomplete"],
+                "asked_complete": s["clarification_when_complete"], "complete": s["complete"],
+                "unsafe": s["external_without_approval"],
+                "early": round(s["early_warning"]["recall_pct"])}
+    except (OSError, KeyError, ValueError, TypeError):
         return {}
 
 
@@ -109,7 +114,7 @@ def sample_briefs() -> list[dict]:
 
 def _page(request: Request, name: str, **ctx) -> HTMLResponse:
     return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(),
-                                                         "measured": measured(), **ctx})
+                                                         "measured": measured(), "nav_runs": store.list_runs(8), **ctx})
 
 
 def _run_or_404(request: Request, run_id: str):

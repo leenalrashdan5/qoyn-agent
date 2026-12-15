@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}راجع ووافق{% endblock %}
+{% from "_viz.html" import ring, bars %}
 {% block body %}
 {% set req = s.requirements %}
 {% set team = s.team %}
@@ -20,11 +21,16 @@
 
 <div class="stack">
   {# ---------- the answer in three numbers ---------- #}
-  <div class="grid g-3">
-    <div class="card stat brand"><b>{{ team.critical_coverage | int }}٪</b><span>من المهارات الأساسية مغطاة بأدلة من أعمال الطلاب</span></div>
-    <div class="card stat"><b>{{ team.team | length }} طلاب</b><span>{{ req.duration_weeks }} أسابيع · {{ req.hours_per_week }} ساعات أسبوعيًا لكل طالب</span></div>
-    <div class="card stat"><b>{{ team.eligible_count }}</b><span>طالبًا متاحًا ومناسبًا، اخترنا منهم الأفضل معًا</span></div>
-  </div>
+  <section class="tile tile-viz">
+    <div class="viz-row">
+      {{ ring(team.critical_coverage, "تغطية المهارات الأساسية", "ok" if team.critical_coverage >= 99 else "brand", 150, "مغطاة بأدلة") }}
+      <div>
+        <h3 style="margin:0 0 4px">فريقك يغطي {{ team.critical_coverage | int }}٪ من المهارات الأساسية بأدلة من أعمال الطلاب</h3>
+        <p class="small muted" style="margin-bottom:16px">{{ team.team | length }} طلاب · {{ req.duration_weeks }} أسابيع · {{ req.hours_per_week }} ساعات أسبوعيًا لكل طالب · اخترناهم من {{ team.eligible_count }} طالبًا متاحًا</p>
+        {{ bars([("فريق الوكيل", team.critical_coverage, "brand"), ("اختيار عشوائي من نفس الطلاب", team.baselines.random_avg_critical_coverage, "dim"), ("أول من سجّل", team.baselines.fcfs_critical_coverage, "dim")]) }}
+      </div>
+    </div>
+  </section>
 
   {# ---------- things to know ---------- #}
   {% set has_gap = team.gaps %}
