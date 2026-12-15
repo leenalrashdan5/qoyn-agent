@@ -22,7 +22,7 @@
     </nav>
     {% endif %}
     <nav class="top-nav" aria-label="القائمة">
-      <a href="/join" class="hide-s {{ 'on' if here.startswith('/join') }}">طالب أو خريج؟</a>
+      {% if here.startswith('/join') %}<a href="/" class="side-switch">أنا شركة ←</a>{% else %}<a href="/join" class="side-switch">أنا طالب أو خريج ←</a>{% endif %}
       <details class="runs-menu">
         <summary>طلباتي</summary>
         <div class="menu">

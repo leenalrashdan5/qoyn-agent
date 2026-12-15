@@ -515,3 +515,10 @@ html[dir=ltr] .plan li.step.done .t::after { content: " ?"; }
 .agent-out.show .num b { animation: pop .5s var(--ease); }
 @media (prefers-reduced-motion: reduce) { .agent-stage { transform: none !important; } .agent-steps li { transform: none !important; } }
 @media (max-width: 1100px) { .agent-stage { transform: none !important; } }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--muted); margin-bottom: var(--s5); }
+.flow b { color: var(--c); font-weight: 700; }
+.flow i { font-style: normal; color: var(--faint); }
+html[dir=ltr] .flow i { transform: scaleX(-1); display: inline-block; }
+.top-nav > a.side-switch { border: 1px solid var(--c-line); color: var(--c); font-weight: 500; }
+.top-nav > a.side-switch:hover { background: var(--c-soft); color: var(--c); }
