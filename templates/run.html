@@ -16,11 +16,13 @@
       try {
         const html = await (await fetch(`/runs/${id}/live`, {cache: 'no-store'})).text();
         if (html !== last) {
+          const wasDone = new Set([...live.querySelectorAll('.plan li.step.done')].map(li => li.dataset.k));
           const before = new Set([...live.querySelectorAll('.plan li[data-k], .plan li')].map(li => li.dataset.k || li.textContent.trim().slice(0, 40)));
           const hadReplan = !!live.querySelector('.replan');
           last = html; live.innerHTML = html;
           live.querySelectorAll('.plan li').forEach(li => { const k = li.dataset.k || li.textContent.trim().slice(0, 40); if (!before.has(k) && before.size) li.classList.add('fresh'); });
           if (!hadReplan) live.querySelectorAll('.replan').forEach(r => r.classList.add('fresh'));
+          if (before.size) live.querySelectorAll('.plan li.step.done').forEach(li => { if (!wasDone.has(li.dataset.k)) li.classList.add('just-done'); });
           open.forEach(k => { const d = live.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
         }
       } catch (e) {}
