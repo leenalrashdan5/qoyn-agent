@@ -31,6 +31,7 @@
     if (['planning', 'running'].includes(st)) setTimeout(tick, 1200);
   }
   setTimeout(tick, 600);
+  live.addEventListener('click', e => { const li = e.target.closest('.plan li.step.done'); if (li) li.classList.toggle('open'); });
   live.addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.innerHTML = '<span class="spinner"></span> ' + (document.documentElement.lang === 'en' ? 'One moment…' : 'لحظة…'); } });
 })();
 </script>

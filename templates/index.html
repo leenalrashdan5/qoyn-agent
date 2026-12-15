@@ -57,12 +57,14 @@
         <button type="button" role="tab" data-ex="2" aria-selected="false">مهارة نادرة</button>
       </div>
     </div>
+    <div class="agent-stage" id="agStage">
     <p class="agent-brief" id="agBrief"></p>
     <ol class="agent-steps" id="agSteps"></ol>
     <div class="agent-out" id="agOut" data-hide>
       <div class="num"><b id="agN1"></b><span id="agL1"></span></div>
       <div class="num"><b id="agN2"></b><span id="agL2"></span></div>
       <button type="button" class="btn" id="agTry">جرّب هذا المثال ←</button>
+    </div>
     </div>
     <p class="agent-note">مثال توضيحي مختصر من تشغيلات حقيقية. جرّبه بنفسك لترى الخطة الكاملة.</p>
   </section>
@@ -151,7 +153,9 @@ document.getElementById('briefForm').addEventListener('submit', () => {
   let cur = 0, timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
-  function play(i) {
+  const stage = $('agStage'), panel = $('agent');
+  function play(i, swap) {
+    if (swap && !still) { stage.classList.add('swap'); timers.forEach(clearTimeout); timers = []; setTimeout(() => { stage.classList.remove('swap'); play(i); }, 320); return; }
     timers.forEach(clearTimeout); timers = []; cur = i;
     tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
     const ex = T.ex[i];
@@ -175,9 +179,16 @@ document.getElementById('briefForm').addEventListener('submit', () => {
       if (!li.matches('.replan, .gate') && head !== 'R' && head !== 'G') later(() => { li.classList.remove('run'); li.classList.add('done'); }, t += (still ? 0 : 700));
     });
     later(() => out.classList.add('show'), t += (still ? 0 : 500));
-    if (!still) later(() => play((cur + 1) % T.ex.length), t + 6500);
+    if (!still) later(() => play((cur + 1) % T.ex.length, true), t + 6500);
   }
-  tabs.forEach((b, k) => b.addEventListener('click', () => play(k)));
+  tabs.forEach((b, k) => b.addEventListener('click', () => play(k, true)));
+  if (!still && matchMedia('(pointer: fine)').matches) {
+    panel.addEventListener('pointermove', e => {
+      const r = panel.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      stage.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); stage.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+    });
+    panel.addEventListener('pointerleave', () => { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
+  }
   $('agTry').addEventListener('click', () => fill(T.ex[cur].id));
   play(0);
 })();

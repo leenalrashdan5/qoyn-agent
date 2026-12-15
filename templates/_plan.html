@@ -32,7 +32,7 @@
           {% set ns.v = s.plan_version %}
         {% endif %}
         {% set ns.n = ns.n + 1 %}
-        <li class="step {{ s.status }}" data-k="{{ s.id or s.action }}">
+        <li class="step {{ s.status }}" data-k="{{ s.id or s.action }}"{% if s.status == 'done' %} tabindex="0"{% endif %}>
           <span class="mark">{% if s.status == 'done' %}<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span class="sr">✓</span>{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
           <div>
             <div class="t">{{ STEP_AR[s.action] }}
@@ -40,6 +40,7 @@
             </div>
             {% if s.reason and s.status != 'done' and all_reasons.count(s.reason) == 1 %}<div class="why">{{ s.reason }}</div>{% endif %}
             {% if s.status == 'done' and s.output and s.output.headline %}<div class="res">{{ s.output.headline }}</div>{% endif %}
+            {% if s.status == 'done' and s.reason and all_reasons.count(s.reason) == 1 %}<div class="why-h">ليش هالخطوة؟ {{ s.reason }}</div>{% endif %}
             {% if s.error %}<div class="err">{{ s.error }}</div>{% endif %}
           </div>
         </li>
