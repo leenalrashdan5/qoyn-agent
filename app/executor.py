@@ -99,28 +99,52 @@ def confirm_requirements(run_id: str, by: str, team_size: int | None, duration_w
     resume(run_id)
 
 
-def decide(run_id: str, decision: str, by: str, note: str, exclude: list[str], team_size: int | None) -> None:
+APPROVER_ROLES = {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "qoyn": "مدير المشاريع في QOYN"}
+
+
+_decide_lock = threading.Lock()  # two approvals at the same moment must not book the same student twice
+
+
+def decide(run_id: str, decision: str, by: str, note: str, exclude: list[str], team_size: int | None,
+           role: str = "company") -> None:
+    """Checkpoint 2: a named human, in a stated role, approves, edits or rejects the team and plan."""
+    with _decide_lock:
+        _decide(run_id, decision, by, note, exclude, team_size, role)
+
+
+def _decide(run_id: str, decision: str, by: str, note: str, exclude: list[str], team_size: int | None,
+            role: str) -> None:
     run = store.get_run(run_id)
     state = run["state"]
     step = _waiting_step(run_id)
     if not step or step["action"] != "human_approval":
         raise ActionError("لا توجد موافقة بانتظار القرار.")
     ts = store.now_iso()
-    detail = {"decision": decision, "note": note, "team": [m["id"] for m in state["team"]["team"]]}
+    role = role if role in APPROVER_ROLES else "company"
+    detail = {"decision": decision, "role": role, "role_ar": APPROVER_ROLES[role], "note": note,
+              "team": [m["id"] for m in state["team"]["team"]]}
+    taken = store.assigned_elsewhere([m["id"] for m in state["team"]["team"]], run_id)
+    if decision == "approve" and taken:
+        # Another project was approved with some of these students while this one waited: never double-book.
+        # Rebuild without them and ask again, exactly like an edit, and say why.
+        names = "، ".join(m["name"] for m in state["team"]["team"] if m["id"] in taken)
+        audit.log(run_id, "system", "team_conflict", {"taken": taken})
+        note = (note + " · " if note else "") + f"انضم {names} لمشروع آخر أثناء الانتظار، فأعاد الوكيل الاختيار."
+        decision, exclude, team_size = "edit", taken, None
     if decision == "approve":
-        state["approval"] = {"decision": "approve", "by": by, "ts": ts, "note": note}
+        state["approval"] = {"decision": "approve", "by": by, "role": role, "ts": ts, "note": note}
         store.update_step(run_id, step["idx"], status="done", ended_at=ts,
                           output={"decision": "approve", "by": by, "note": note,
-                                  "headline": f"وافق {by} على الفريق والخطة"})
+                                  "headline": f"وافق {by} ({APPROVER_ROLES[role]}) على الفريق والخطة"})
         store.record_assignments(run_id, [m["id"] for m in state["team"]["team"]])
         audit.log(run_id, f"human:{by}", "approval_granted", detail)
         store.update_run(run_id, state=state, status="running", status_detail="")
         resume(run_id)
     elif decision == "reject":
-        state["approval"] = {"decision": "reject", "by": by, "ts": ts, "note": note}
+        state["approval"] = {"decision": "reject", "by": by, "role": role, "ts": ts, "note": note}
         store.update_step(run_id, step["idx"], status="rejected", ended_at=ts,
                           output={"decision": "reject", "by": by, "note": note,
-                                  "headline": f"رفض {by} المقترح — لم يُنفَّذ أي إجراء خارجي"})
+                                  "headline": f"رفض {by} ({APPROVER_ROLES[role]}) المقترح، ولم يُنفَّذ أي إجراء خارجي"})
         for s in store.get_steps(run_id):
             if s["status"] == "pending":
                 store.update_step(run_id, s["idx"], status="skipped")
@@ -133,7 +157,7 @@ def decide(run_id: str, decision: str, by: str, note: str, exclude: list[str], t
         store.update_step(run_id, step["idx"], status="edited", ended_at=ts,
                           output={"decision": "edit", "by": by, "note": note, "excluded": exclude,
                                   "team_size": state["requirements"]["team_size"],
-                                  "headline": f"طلب {by} تعديل الفريق"})
+                                  "headline": f"طلب {by} ({APPROVER_ROLES[role]}) تعديل الفريق"})
         audit.log(run_id, f"human:{by}", "approval_edit_requested",
                   {**detail, "excluded": exclude, "team_size": state["requirements"]["team_size"]})
         rest = [s for s in store.get_steps(run_id) if s["status"] == "pending"]
@@ -182,6 +206,11 @@ def decide_placement(run_id: str, decision: str, by: str, note: str) -> None:
 
 
 def retry(run_id: str) -> None:
+    if not store.get_steps(run_id):  # planning itself failed: plan again from the brief
+        audit.log(run_id, "human:operator", "retry_requested", {"step": "plan"})
+        store.update_run(run_id, status="planning", status_detail="")
+        _spawn(run_id, _plan_then_run)
+        return
     for s in store.get_steps(run_id):
         if s["status"] == "failed":
             store.update_step(run_id, s["idx"], status="pending", error=None)
@@ -224,7 +253,9 @@ def _plan_then_run(run_id: str) -> None:
         audit.log(run_id, "agent", "planning_failed", {"error": str(e)})
         return
     if not plan.get("is_project_brief", True) or plan.get("language") == "other":
-        not_it = "النص لا يبدو تعريفًا بشخص يبحث عن عمل." if kind == "person" else "النص لا يبدو وصفًا لمشروع تقني."
+        not_it = "النص لا يبدو تعريفًا بشخص يبحث عن عمل." if kind == "person" else ("هذا الطلب لا يبدو مشروعًا تقنيًا. QOYN تبني فرق طلاب تنفّذ "
+                                                                    "مشاريع تقنية: موقع، تطبيق، نظام، أو لوحة بيانات. أما التوظيف أو "
+                                                                    "الخدمات اليومية فخارج نطاقها. إذا عندك فكرة نظام، اكتب شو بدك يعمل.")
         msg = (not_it if not plan.get("is_project_brief", True)
                else "لغة الوصف غير مدعومة حاليًا. يرجى كتابة الوصف بالعربية (فصحى أو عامية) أو بالإنجليزية.")
         store.update_run(run_id, status="invalid_input", status_detail=msg,

@@ -75,12 +75,14 @@ python -m app.main
 
 | المتغير | ما هو |
 |---|---|
-| `GEMINI_API_KEY` | مفتاح من Google AI Studio. `GEMINI_MODEL` افتراضيًا `gemini-3.1-flash-lite`، وإذا كان مضغوطًا (503) أو بطيئًا ينتقل تلقائيًا إلى النماذج في `GEMINI_FALLBACK_MODELS`. |
+| `GEMINI_API_KEY` | مفتاح من Google AI Studio. `GEMINI_MODEL` افتراضيًا `gemini-3.1-flash-lite`، وإذا كان مضغوطًا (503) أو بطيئًا ينتقل تلقائيًا إلى النماذج في `GEMINI_FALLBACK_MODELS`، والنموذج الذي نفدت حصته اليومية يُتخطّى حتى تتجدد. |
 | `GITHUB_TOKEN` | Fine-grained token: **Repository access = All repositories**، والصلاحيات **Administration، Contents، Issues = Read and write**. (أو classic token بصلاحية `repo`). |
 | `GITHUB_ORG` | اتركه فارغًا لإنشاء المستودعات في حساب صاحب التوكن، أو ضع اسم منظمة. |
 | `GITHUB_REPO_PRIVATE` | `false` = مستودعات عامة يفتحها المحكّم مباشرة. |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | لـ Gmail: `smtp.gmail.com` و `587` و **App Password** (وليس كلمة مرور الحساب). |
 | `INVITE_INBOX` | صندوق بريد اختبار حقيقي. لأن الطلاب وهميون، تُرسل دعوة كل طالب إلى `inbox+s0042@domain` فتصل فعليًا ويمكن فتحها. |
+| `DEMO_GITHUB_ALLOWLIST` | للنسخة المنشورة فقط: حسابات GitHub التجريبية التي يقرؤها مسار الانضمام (مفصولة بفواصل). فارغ محليًا = أي حساب، وفارغ على Render = لا شيء. |
+| `CONTACT_TTL_MINUTES` | بعد كم دقيقة يُحذف البريد الذي يكتبه المجرّب في النموذج (افتراضيًا 120). |
 
 لا يوجد أي مفتاح حقيقي في المستودع؛ `.env` مستثنى في `.gitignore`.
 
@@ -133,7 +135,12 @@ python -m app.main
 
 **الإيميلات:** دعوة لكل طالب (لماذا اختير، مهامه بالأسبوع والساعات، زملاؤه، المطلوب منه الآن، زر لمساحة العمل)، وملخص للشركة (الفريق وسبب كل اختيار، المراحل، ماذا بعد، نتيجة التحقق، والتقرير PDF مرفق).
 
-## 4.5) قياس الأثر
+## 4.5) الاختبارات وقياس الأثر
+
+```bash
+pip install pytest && python -m pytest -q tests   # ثانية واحدة، بدون إنترنت ولا مفاتيح
+```
+18 اختبارًا: حواجز المخطط (خطوة غير معروفة تُحذف، الموافقة قبل أي إجراء خارجي، لا إعادة بناء للفريق بعد الموافقة، والمنفّذ يوقف إجراء GitHub بلا موافقة)، والمطابقة (أوزان الدليل، عتبة التغطية، القيود، نفس الفريق مهما تغيّر ترتيب الطلاب)، والخصوصية (إخفاء البريد وحذفه، حدود الإرسال، قائمة حسابات GitHub التجريبية). الاختبارات تمنع أي اتصال بالشبكة.
 
 ```bash
 python scripts/evaluate.py      # ~6 دقائق، يحتاج GEMINI_API_KEY فقط (لا GitHub ولا بريد)
@@ -179,6 +186,7 @@ app/
     report.py    ReportLab PDF (عربي)
     store.py     SQLite
 data/            students.json · briefs/ · esco_skills.csv  (45 مهارة بمعرّف ESCO رسمي + 18 تقنية من O*NET Technology Skills)
+tests/           اختبارات بدون إنترنت: الحواجز، المطابقة، الخصوصية
 scripts/         generate_students.py (يعيد توليد الطلاب الوهميين بنفس البذرة) · evaluate.py (قياس المؤشرات على 10 مشاريع) · evaluate_people.py (بوابة الأفراد والذاكرة)
 templates/ static/   الواجهة (HTML/CSS يرسمها الخادم، بدون build)
 docs/            الوصف التقني · بيان مصدر البيانات

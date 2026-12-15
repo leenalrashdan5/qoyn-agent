@@ -23,7 +23,9 @@
     </div>
   </section>
   {% endif %}
-  {% if s.notify_email %}
+  {% if s.contact_erased %}
+  <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>أُرسلت رسائل هذه التجربة إلى <b dir="ltr">{{ s.notify_email_masked }}</b>، ثم حُذف العنوان من النظام تلقائيًا حفاظًا على الخصوصية.</div></div>
+  {% elif s.notify_email %}
   <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>كل رسائل هذه التجربة (دعوات الطلاب، ملخص الشركة، والتقارير الأسبوعية) أُرسلت إلى بريدك <b dir="ltr">{{ s.notify_email | mask }}</b>، وفي أعلى كل رسالة لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
   {% endif %}
 
@@ -90,7 +92,7 @@
         {% endif %}
         <li>تتابع التقدم من صفحة المهام على GitHub، كل مهمة تُغلق عند إنجازها.</li>
       </ol>
-      {% if s.approval %}<hr class="divider"><p class="tiny muted">وافق {{ s.approval.by }} في {{ s.approval.ts | localtime("%Y-%m-%d الساعة %H:%M") }}{% if s.approval.note %} — «{{ s.approval.note }}»{% endif %}</p>{% endif %}
+      {% if s.approval %}<hr class="divider"><p class="tiny muted">وافق {{ s.approval.by }}{% if s.approval.role %} ({{ {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "qoyn": "مدير المشاريع في QOYN"}[s.approval.role] }}){% endif %} في {{ s.approval.ts | localtime("%Y-%m-%d الساعة %H:%M") }}{% if s.approval.note %} — «{{ s.approval.note }}»{% endif %}</p>{% endif %}
     </section>
   </div>
 
@@ -101,7 +103,7 @@
       <div><h3>المتابعة الأسبوعية</h3><p>يقرأ الوكيل حالة المهام من GitHub. إذا بقي لمرحلة أسبوع وأقل من نصف مهامها منجز، يذكّر الطلاب ويُنبّه المشرف؛ وإذا كانت سرعة الإنجاز لا توصلها لموعدها، يذكّر الطلاب مبكرًا. ويرسل لك تقريرًا. تعمل تلقائيًا مع بداية كل أسبوع، ويمكنك تشغيلها الآن لأي أسبوع لترى ما سيحدث.</p></div>
     </div>
     {% if request.query_params.get('track_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ request.query_params.get('track_err') }}</div></div>{% endif %}
-    <form method="post" action="/runs/{{ run.id }}/weekly" class="row" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> يتابع…'">
+    <form method="post" action="/runs/{{ run.id }}/weekly" class="row" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> '+(document.documentElement.lang==='en'?'Checking…':'يتابع…')">
       <div><label class="lbl" for="wk">الأسبوع</label>
         <select id="wk" name="week" style="width:170px">{% for w in range(1, req.duration_weeks + 1) %}<option value="{{ w }}" {{ 'selected' if w == (reps[-1].week + 1 if reps and reps[-1].week < req.duration_weeks else week_now) }}>الأسبوع {{ w }}{{ ' (الحالي)' if w == week_now }}</option>{% endfor %}</select></div>
       <input type="hidden" name="by" value="المشرف">

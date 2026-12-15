@@ -16,7 +16,8 @@
   <div class="voice-status" id="vs-about" aria-live="polite">أو اضغط الميكروفون واحكِ بصوتك، بالعامية أو الفصحى أو الإنجليزي.</div>
   <div class="grid g-2" style="gap:12px;padding:0 8px 8px">
     <div><label class="lbl" for="gh">حسابك على GitHub (اختياري)</label>
-      <input type="text" id="gh" name="github" value="{{ github }}" maxlength="39" placeholder="username" dir="ltr" autocomplete="off"></div>
+      <input type="text" id="gh" name="github" value="{{ github }}" maxlength="39" placeholder="username" dir="ltr" autocomplete="off">
+      {% if gh_demo is not none %}<div class="tiny muted" style="margin-top:6px">في هذه النسخة العامة يقرأ الوكيل الحسابات التجريبية فقط{% if gh_demo %}: <b dir="ltr">{{ gh_demo | join(", ") }}</b>{% endif %}.</div>{% endif %}</div>
     <label class="small" style="display:flex;gap:8px;align-items:flex-start;padding-top:26px">
       <input type="checkbox" name="consent" value="1" {% if consent %}checked{% endif %} style="width:auto;margin-top:4px">
       <span>أوافق أن يقرأ الوكيل حسابي العام على GitHub (المستودعات واللغات وعدد مساهماتي) ليتحقق من مهاراتي. لا يُطلب أي شيء خاص.</span>
@@ -54,7 +55,7 @@ document.querySelectorAll('.ex[data-text]').forEach(b => b.addEventListener('cli
   const t = document.getElementById('about'); t.value = b.dataset.text; t.focus();
 }));
 document.getElementById('joinForm').addEventListener('submit', e => {
-  const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> لحظة…';
+  const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> ' + (document.documentElement.lang === 'en' ? 'One moment…' : 'لحظة…');
 });
 </script>
 {% endblock %}

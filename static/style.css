@@ -319,7 +319,7 @@ pre.json { margin: 8px 0 0; padding: 12px; background: #0f172a; color: #e2e8f0; 
 .mailrow input { font-size: 14px; }
 
 .featured { max-width: 980px; margin: 22px auto 0; }
-.ex-card.story { text-align: right; padding: 16px 18px; }
+.ex-card.story { text-align: start; padding: 16px 18px; }
 .ex-card.story b { font-size: 15px; }
 .ex-card.story span { line-height: 1.7; }
 

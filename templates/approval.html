@@ -165,9 +165,11 @@
   {# ---------- decision ---------- #}
   {% if waiting %}
   <form class="card decide" id="decide" method="post" action="/runs/{{ run.id }}/decision">
-    <div class="card-h"><div><h2>قرارك</h2><p>يُحفظ القرار مع اسمك ووقته.</p></div></div>
+    <div class="card-h"><div><h2>قرارك</h2><p>يُحفظ القرار مع اسمك وصفتك ووقته.</p></div></div>
     <div class="guard" style="margin-bottom:18px"><i>✋</i><span>حتى الآن لم يُنشأ شيء ولم يُراسَل أحد. بعد موافقتك فقط: تُنشأ مساحة العمل على GitHub، وتُرسل الدعوات للطلاب، ويصلك تقرير.</span></div>
-    <div class="grid" style="grid-template-columns:260px 1fr;gap:14px">
+    <div class="grid" style="grid-template-columns:220px 200px 1fr;gap:14px">
+      <div><label class="lbl" for="role">صفتك *</label><select id="role" name="role" required>
+        <option value="company">صاحب الشركة</option><option value="supervisor">مشرف أكاديمي</option><option value="qoyn">مدير المشاريع في QOYN</option></select></div>
       <div><label class="lbl" for="approver">اسمك *</label><input type="text" id="approver" name="approver" required maxlength="80" placeholder="مثال: مدير المشروع"></div>
       <div><label class="lbl" for="note">ملاحظة (اختياري)</label><input type="text" id="note" name="note" maxlength="1000" placeholder="أي ملاحظة على الفريق أو الخطة"></div>
     </div>

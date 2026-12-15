@@ -64,6 +64,19 @@ def _clamp(v, lo, hi, default):
         return default
 
 
+def estimate_size(req: dict) -> tuple[int, int]:
+    """Team size and weeks from the scope alone (deterministic): one student per role, one more for a large
+    scope; about one week per must-have feature and half a week per other feature, plus set-up and testing."""
+    feats = [f for f in (req.get("features") or []) if isinstance(f, dict)]
+    must = sum(1 for f in feats if f.get("priority") == "must")
+    other = len(feats) - must
+    roles = {r for r in (req.get("roles_needed") or []) if r in ROLES}
+    build = len(roles - {"design", "qa"})  # one developer per building role; design and testing share one seat
+    team = max(2, min(6, build + (1 if roles & {"design", "qa"} else 0) + (1 if len(feats) >= 8 else 0)))
+    weeks = max(4, min(16, round(2 + must + other / 2)))
+    return team, weeks
+
+
 def act_analyze_requirements(ctx: Ctx) -> Result:
     """Gemini: extract features, constraints, team size and duration; flag missing information."""
     prompt = f"""Analyse this company brief for a student-built software project.
@@ -82,6 +95,7 @@ Return JSON:
  "constraints": ["Arabic"],
  "roles_needed": ["frontend|backend|mobile|data|ai|design|devops|qa"],
  "team_size": integer or null, "duration_weeks": integer or null, "hours_per_week": integer or null,
+   (these three ONLY when the brief or an answer states them explicitly; otherwise null: the system estimates them)
  "is_complete": true|false,
  "missing_info": [{{"item": "Arabic", "why": "Arabic: how it changes skills/scope/team"}}],
  "assumptions": ["Arabic"]
@@ -104,23 +118,33 @@ completely unknown; fill remaining small gaps as "assumptions" instead of asking
         return d
     req = generate_json(prompt, system="You are QOYN's requirements analyst. Reply with JSON only.",
                         run_id=ctx.run_id, operation="analyze_requirements", validate=validate)
-    defaults = []
     asked = {k: req.get(k) for k in ("team_size", "duration_weeks")}
-    req["team_size"] = _clamp(req.get("team_size"), 2, 6, 3)
-    req["duration_weeks"] = _clamp(req.get("duration_weeks"), 2, 16, 8)
+    req["roles_needed"] = [r for r in req.get("roles_needed", []) if r in ROLES]
+    # Not stated by the company: estimated in code from the scope, so the same project always gets the same
+    # proposal whatever language it was written in (the company can change it at checkpoint 1).
+    est_team, est_weeks = estimate_size(req)
+    defaults = [k for k in ("team_size", "duration_weeks", "hours_per_week") if not isinstance(req.get(k), (int, float))]
+    req["team_size"] = _clamp(req.get("team_size"), 2, 6, est_team)
+    req["duration_weeks"] = _clamp(req.get("duration_weeks"), 2, 16, est_weeks)
     req["hours_per_week"] = _clamp(req.get("hours_per_week"), 4, 20, 8)
+    if {"team_size", "duration_weeks"} & set(defaults):
+        req["assumptions"] = [f"قدّرنا الفريق ({req['team_size']}) والمدة ({req['duration_weeks']} أسابيع) من حجم المشروع: "
+                              f"{len(req.get('features') or [])} ميزات و{max(1, len(req['roles_needed']))} تخصصات."] \
+            + list(req.get("assumptions") or [])
     # Unrealistic numbers are adjusted, not asked about; the company sees why and can change them at checkpoint 1.
     adjusted = []
     if isinstance(asked["team_size"], (int, float)) and asked["team_size"] != req["team_size"]:
         adjusted.append(f"طُلب فريق من {int(asked['team_size'])}؛ فرق الطلاب في المنصة من 2 إلى 6، فاقترحنا {req['team_size']}.")
-    if isinstance(asked["duration_weeks"], (int, float)) and asked["duration_weeks"] != req["duration_weeks"]:
-        adjusted.append(f"طُلبت مدة {int(asked['duration_weeks'])} أسبوع؛ المشاريع الطلابية بين 2 و16 أسبوعًا، فاقترحنا {req['duration_weeks']}.")
+    aw = asked["duration_weeks"]
+    if isinstance(aw, (int, float)) and aw < est_weeks / 2:
+        # Far too short for this scope (e.g. "a full ride-hailing app in 3 days"): propose a realistic duration.
+        req["duration_weeks"] = est_weeks
+        adjusted.append(("طُلبت مدة أقل من أسبوع" if aw < 1 else f"طُلبت مدة {int(aw)} أسابيع") +
+                        f"؛ هذا النطاق ({len(req.get('features') or [])} ميزات) يحتاج قرابة {est_weeks} أسابيع لفريق طلاب، فاقترحناها.")
+    elif isinstance(aw, (int, float)) and aw != req["duration_weeks"]:
+        adjusted.append(f"طُلبت مدة {int(aw)} أسبوع؛ المشاريع الطلابية بين 2 و16 أسبوعًا، فاقترحنا {req['duration_weeks']}.")
     if adjusted:
         req["assumptions"] = adjusted + list(req.get("assumptions") or [])
-    for k, v in (("team_size", 3), ("duration_weeks", 8), ("hours_per_week", 8)):
-        if req[k] == v:
-            defaults.append(k)
-    req["roles_needed"] = [r for r in req.get("roles_needed", []) if r in ROLES]
     slug = re.sub(r"[^a-z0-9-]+", "-", str(req.get("repo_slug", "")).lower()).strip("-")[:35]
     req["repo_slug"] = slug or "sme-project"
     req["missing_info"] = [m for m in req.get("missing_info", []) if isinstance(m, dict)]

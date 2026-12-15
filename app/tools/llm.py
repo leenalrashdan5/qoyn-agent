@@ -18,14 +18,37 @@ from ..config import settings
 from . import store
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-# Tried in order when the main model is overloaded (503/429), times out or is not available.
-FALLBACK_MODELS = [m.strip() for m in os.getenv(
-    "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3.8-flash").split(",")
-    if m.strip()]
+# Tried in order when the main model is overloaded (503/429), out of daily quota, times out or is not available.
+# Each model has its own daily quota, so a longer chain keeps a free-tier key working through a busy day.
+# Models from GEMINI_FALLBACK_MODELS come first; the built-in ones are appended if missing.
+_BUILTIN_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-3.8-flash"]
+FALLBACK_MODELS = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",") if m.strip()]
+FALLBACK_MODELS += [m for m in _BUILTIN_FALLBACKS if m not in FALLBACK_MODELS]
 # Gemini 3 "thinking" depth. Low keeps a planning call to a few seconds.
 THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "low").strip().lower()
 TIMEOUT = 35
 PASSES = 2  # cycle through all models twice before giving up (Gemini overload is usually brief)
+# A model whose daily quota is used up answers 429 with a long retry delay: skip it until then
+# instead of spending a request (and seconds) on it in every call.
+_cooldown: dict[str, float] = {}
+
+
+def _retry_delay(r: requests.Response) -> float:
+    try:
+        for d in r.json()["error"].get("details", []):
+            if d.get("@type", "").endswith("RetryInfo"):
+                return float(str(d.get("retryDelay", "0")).rstrip("s") or 0)
+    except Exception:
+        pass
+    return 0.0
+
+
+def available_models() -> list[str]:
+    """Main model first, then the fallbacks, leaving out any that are cooling down after a quota error."""
+    models = [settings.gemini_model] + [m for m in FALLBACK_MODELS if m != settings.gemini_model]
+    now = time.time()
+    ready = [m for m in models if _cooldown.get(m, 0) <= now]
+    return ready or models  # all cooling down: try anyway rather than fail without asking
 
 
 class LLMError(Exception):
@@ -61,7 +84,7 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
         "contents": [{"role": "user", "parts": [{"text": prompt}] + (extra_parts or [])}],
         "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
     }
-    models = [settings.gemini_model] + [m for m in FALLBACK_MODELS if m != settings.gemini_model]
+    models = available_models()
     last = "unknown error"
     for model in models * PASSES:
         if model == models[0] and last != "unknown error":
@@ -112,6 +135,10 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
             last = f"Gemini أعادت {r.status_code} ({model})"
             if r.status_code == 503:
                 break  # model overloaded: go straight to the next model
+            if r.status_code == 429 and _retry_delay(r) > 60:
+                _cooldown[model] = time.time() + min(_retry_delay(r), 6 * 3600)
+                last = f"انتهت الحصة اليومية للنموذج {model}"
+                break  # quota for the day: go to the next model and skip this one for a while
             time.sleep(2.0)  # 429 / other 5xx: one short retry, then the next model
     raise LLMError(f"فشل الاتصال بـ Gemini بعد عدة محاولات ({last}). حاولي مرة أخرى بعد قليل.")
 

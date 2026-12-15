@@ -97,9 +97,11 @@ def story(entries: list[dict]) -> list[dict]:
         elif ev == "paused_for_approval":
             text = "توقف الوكيل وعرض الفريق والخطة للمراجعة. لم يُنفَّذ شيء خارجي قبل الموافقة."
         elif ev == "approval_granted":
-            text = f"وافق {who} على الفريق والخطة."
+            text = f"وافق {who}" + (f" ({d['role_ar']})" if d.get("role_ar") else "") + " على الفريق والخطة."
         elif ev == "approval_rejected":
-            text = f"رفض {who} المقترح، فأوقف الوكيل كل شيء."
+            text = f"رفض {who}" + (f" ({d['role_ar']})" if d.get("role_ar") else "") + " المقترح، فأوقف الوكيل كل شيء."
+        elif ev == "team_conflict":
+            text = "انضم أحد الطلاب المقترحين لمشروع آخر أثناء انتظار موافقتك، فأعاد الوكيل الاختيار بدونه وعرضه عليك من جديد."
         elif ev == "approval_edit_requested":
             text = f"طلب {who} تعديل الفريق، فأعاد الوكيل الاختيار."
         elif ev == "github_repo_created":

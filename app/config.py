@@ -50,6 +50,19 @@ class Settings:
     timezone: str = _env("APP_TIMEZONE", "Asia/Amman")
     # Automatic weekly follow-up: how often the scheduler looks for projects that reached a new week (0 = off).
     auto_weekly_minutes: int = int(_env("AUTO_WEEKLY_MINUTES", "60") or 0)
+    # Public-demo privacy: which GitHub accounts the join page may read ("*" = any). Empty on a hosted copy = none;
+    # empty when running locally = any (the person running it owns the machine and the data).
+    demo_github_allowlist: str = _env("DEMO_GITHUB_ALLOWLIST")
+    hosted: bool = bool(os.getenv("RENDER"))
+    # Minutes after which a typed tester email is erased from the run (it is only used to deliver that run's emails).
+    contact_ttl_minutes: int = int(_env("CONTACT_TTL_MINUTES", "120") or 120)
+
+    def github_allowed(self) -> list[str] | None:
+        """None = any account may be read; otherwise the lower-cased accounts allowed on this copy."""
+        names = [n.strip().lstrip("@").lower() for n in self.demo_github_allowlist.split(",") if n.strip()]
+        if "*" in names or (not names and not self.hosted):
+            return None
+        return names
 
     def tool_status(self) -> dict[str, dict]:
         """Which external tools are configured (never exposes the secret values)."""

@@ -19,6 +19,8 @@
       {% endfor %}
     </nav>
     {% endif %}
+    {% set en = request and request.cookies.get('lang') == 'en' %}
+    <a class="lang-toggle" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}" title="{{ 'العربية' if en else 'English' }}">{{ 'العربية' if en else 'English' }}</a>
   </div>
 </header>
 <main><div class="wrap">{% block body %}{% endblock %}</div></main>

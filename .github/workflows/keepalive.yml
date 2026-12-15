@@ -1,0 +1,18 @@
+# Keeps the free hosted demo awake and records whether it answered: GET /health every 10 minutes.
+name: keep-alive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 90 https://qoyn-agent.onrender.com/health; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::health check failed 3 times"; exit 1

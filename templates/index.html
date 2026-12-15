@@ -90,7 +90,7 @@ document.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', 
   ta.value = data[b.dataset.id].text; upd(); ta.focus(); window.scrollTo({top: 0, behavior: 'smooth'});
 }));
 document.getElementById('briefForm').addEventListener('submit', () => {
-  const g = document.getElementById('go'); g.disabled = true; g.innerHTML = '<span class="spinner"></span> لحظة…';
+  const g = document.getElementById('go'); g.disabled = true; g.innerHTML = '<span class="spinner"></span> ' + (document.documentElement.lang === 'en' ? 'One moment…' : 'لحظة…');
 });
 </script>
 {% endblock %}

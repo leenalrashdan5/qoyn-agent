@@ -2,6 +2,8 @@
 // dialect kept), and put the text in the box so the person can read and edit it before sending.
 (() => {
   const MAX_SECONDS = 110;
+  const EN = document.documentElement.lang === 'en';
+  const T = (ar, en) => EN ? en : ar;
 
   function wav(buffer) {
     const data = buffer.getChannelData(0), rate = buffer.sampleRate;
@@ -38,10 +40,10 @@
 
     async function start() {
       if (!navigator.mediaDevices || !window.MediaRecorder) {
-        say('المتصفح لا يدعم التسجيل الصوتي. اكتب النص بدل ذلك.', 'err'); return;
+        say(T('المتصفح لا يدعم التسجيل الصوتي. اكتب النص بدل ذلك.', 'This browser cannot record audio. Please type instead.'), 'err'); return;
       }
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-      catch (e) { say('لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات المتصفح، أو اكتب النص.', 'err'); return; }
+      catch (e) { say(T('لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات المتصفح، أو اكتب النص.', 'Microphone access was blocked. Allow it in the browser settings, or type instead.'), 'err'); return; }
       const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
       rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
       chunks = [];
@@ -53,7 +55,7 @@
       btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
       const tick = () => {
         const s = Math.floor((Date.now() - t0) / 1000);
-        say(`<span class="dot"></span> أسمعك… ${mmss(s)} · اضغط الميكروفون عندما تنتهي`, 'live');
+        say(`<span class="dot"></span> ${T('أسمعك…', 'Listening…')} ${mmss(s)} · ${T('اضغط الميكروفون عندما تنتهي', 'tap the mic when you are done')}`, 'live');
         if (s >= MAX_SECONDS) stop();
       };
       tick(); timer = setInterval(tick, 500);
@@ -71,18 +73,18 @@
       const raw = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/webm' });
       btn.disabled = true;
       document.body.classList.add('thinking');
-      say('<span class="spinner"></span> يحوّل Gemini صوتك إلى نص…', 'busy');
+      say('<span class="spinner"></span> ' + T('يحوّل Gemini صوتك إلى نص…', 'Gemini is turning your voice into text…'), 'busy');
       let body = new FormData(), file;
       try { file = await toWav(raw); } catch (e) { file = raw; }
       body.append('audio', file, file.type === 'audio/wav' ? 'voice.wav' : 'voice');
       try {
         const r = await fetch('/voice', { method: 'POST', body });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.text) throw new Error(j.error || 'تعذّر تحويل الصوت. حاول مرة أخرى.');
+        if (!r.ok || !j.text) throw new Error(j.error || T('تعذّر تحويل الصوت. حاول مرة أخرى.', 'Could not transcribe. Please try again.'));
         ta.value = ta.value.trim() ? ta.value.trim() + '\n' + j.text : j.text;
         ta.dispatchEvent(new Event('input'));
         ta.focus();
-        say('✓ هذا ما سمعناه. راجعه وعدّله إن لزم، ثم أرسل.', 'ok');
+        say(T('✓ هذا ما سمعناه. راجعه وعدّله إن لزم، ثم أرسل.', '✓ Here is what we heard. Review it, edit if needed, then send.'), 'ok');
       } catch (e) {
         say(e.message, 'err');
       } finally {

@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS tool_calls (
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, actor TEXT, event TEXT, detail TEXT
 );
+CREATE TABLE IF NOT EXISTS i18n (src TEXT PRIMARY KEY, en TEXT);
 CREATE TABLE IF NOT EXISTS history (
     student_id TEXT, run_id TEXT, ts TEXT, outcome TEXT, detail TEXT
 );
@@ -202,6 +203,15 @@ def record_assignments(run_id: str, student_ids: list[str]) -> None:
             c.execute("INSERT OR IGNORE INTO assignments VALUES (?,?,?)", (sid, run_id, now_iso()))
 
 
+def assigned_elsewhere(student_ids: list[str], run_id: str) -> list[str]:
+    """Students in this list who are already committed to a different approved project."""
+    with connect() as c:
+        rows = c.execute("SELECT student_id FROM assignments WHERE run_id != ?", (run_id,)).fetchall()
+        busy = {r[0] for r in rows} | {r[0] for r in c.execute(
+            "SELECT id FROM students WHERE active_project IS NOT NULL")}
+    return [s for s in student_ids if s in busy]
+
+
 def add_evidence(student_id: str, skill_ids: list[str], evidence_ref: str) -> int:
     """Record an accepted project as evidence for these skills (the strongest evidence type). Returns how many
     skills were upgraded from a weaker evidence type."""
@@ -257,6 +267,26 @@ def create_run(run_id: str, brief: str) -> None:
                   (run_id, ts, ts, brief, "planning", "", "[]", "{}"))
 
 
+def purge_contacts(older_than_min: int) -> int:
+    """Erase typed tester emails from runs older than the limit; keep only a masked copy for the result page."""
+    since = (datetime.now(timezone.utc) - timedelta(minutes=older_than_min)).isoformat(timespec="seconds")
+    n = 0
+    with connect() as c:
+        rows = c.execute("SELECT id, state FROM runs WHERE created_at < ? AND state LIKE '%notify_email\"%'",
+                         (since,)).fetchall()
+        for r in rows:
+            st = json.loads(r["state"] or "{}")
+            addr = st.pop("notify_email", None)
+            if not addr:
+                continue
+            local, _, domain = addr.partition("@")
+            st["notify_email_masked"] = (local[:2] + "***@" + domain) if domain else ""
+            st["contact_erased"] = True
+            c.execute("UPDATE runs SET state=? WHERE id=?", (json.dumps(st, ensure_ascii=False), r["id"]))
+            n += 1
+    return n
+
+
 def runs_last_hour() -> int:
     since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="seconds")
     with connect() as c:
@@ -272,6 +302,24 @@ def get_run(run_id: str) -> dict | None:
     d["plan_versions"] = json.loads(d["plan_versions"] or "[]")
     d["state"] = json.loads(d["state"] or "{}")
     return d
+
+
+def i18n_get(keys: list[str]) -> dict[str, str]:
+    if not keys:
+        return {}
+    out = {}
+    with connect() as c:
+        for i in range(0, len(keys), 400):
+            chunk = keys[i:i + 400]
+            q = f"SELECT src, en FROM i18n WHERE src IN ({','.join('?' * len(chunk))})"
+            out.update({r["src"]: r["en"] for r in c.execute(q, chunk)})
+    return out
+
+
+def i18n_put(pairs: dict[str, str]) -> None:
+    if pairs:
+        with connect() as c:
+            c.executemany("INSERT OR REPLACE INTO i18n VALUES (?, ?)", list(pairs.items()))
 
 
 def list_runs(limit: int = 12) -> list[dict]:

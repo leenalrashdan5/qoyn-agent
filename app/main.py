@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import actions, audit, executor, planner, tracking, ui
+from . import actions, audit, executor, i18n, planner, tracking, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
 from .tools import github as github_tool
@@ -41,7 +41,7 @@ STATUS_AR = {
 STEP_STATUS_AR = {"pending": "بالانتظار", "running": "يعمل الآن", "done": "تم", "failed": "فشل", "waiting": "متوقف",
                   "edited": "عُدِّل", "rejected": "رُفض", "skipped": "أُلغي", "blocked": "حُجب"}
 EVENT_AR = {
-    "brief_submitted": "استلام وصف المشروع", "plan_created": "الوكيل أنشأ الخطة", "replanned": "الوكيل أعاد التخطيط",
+    "team_conflict": "طالب انضم لمشروع آخر أثناء الانتظار: أُعيد الاختيار", "brief_submitted": "استلام وصف المشروع", "plan_created": "الوكيل أنشأ الخطة", "replanned": "الوكيل أعاد التخطيط",
     "clarification_requested": "سؤال توضيحي للشركة", "clarification_answered": "إجابة الشركة",
     "paused_for_clarification": "توقف بانتظار الإجابة", "paused_for_confirmation": "توقف بانتظار تأكيد المتطلبات",
     "requirements_confirmed": "✅ تأكيد المتطلبات (موافقة 1)",
@@ -135,6 +135,26 @@ async def http_error(request: Request, exc: StarletteHTTPException):
     return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
 
 
+@app.middleware("http")
+async def english(request: Request, call_next):
+    """Arabic by default; with the 'lang=en' cookie the HTML is translated on the way out (app/i18n.py)."""
+    response = await call_next(request)
+    if request.cookies.get("lang") != "en" or "text/html" not in response.headers.get("content-type", ""):
+        return response
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    html = await run_in_threadpool(i18n.to_english, body.decode("utf-8"))
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-type")}
+    return HTMLResponse(html, status_code=response.status_code, headers=headers)
+
+
+@app.get("/lang/{code}")
+def set_lang(code: str, next: str = "/"):
+    nxt = next if next.startswith("/") and not next.startswith("//") else "/"
+    r = RedirectResponse(nxt, status_code=303)
+    r.set_cookie("lang", "en" if code == "en" else "ar", max_age=60 * 60 * 24 * 180, samesite="lax")
+    return r
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, error: str = "", brief: str = ""):
     return _page(request, "index.html", briefs=sample_briefs(), runs=store.list_runs(), stats=store.pool_stats(),
@@ -213,7 +233,7 @@ JOIN_EXAMPLES = [  # synthetic people written for testing
 @app.get("/join", response_class=HTMLResponse)
 def join_page(request: Request):
     return _page(request, "join.html", examples=JOIN_EXAMPLES, about="", github="", consent=False, error="",
-                 notify_email="", screen=0)
+                 notify_email="", screen=0, gh_demo=settings.github_allowed())
 
 
 @app.post("/join")
@@ -231,6 +251,11 @@ def join(request: Request, about: str = Form(""), github: str = Form(""), consen
         error = "اسم مستخدم GitHub غير صالح."
     elif mail and not mailer.valid_email(mail):
         error = "البريد الإلكتروني غير صحيح. اكتبه كاملًا مثل name@example.com أو اترك الحقل فارغًا."
+    elif user and settings.github_allowed() is not None and user.lower() not in settings.github_allowed():
+        demo = "، ".join(settings.github_allowed())
+        error = ("النسخة التجريبية تقبل الحسابات التجريبية فقط" + (f" ({demo})" if demo else "") +
+                 "، حتى لا يقرأ العرض العام حساب شخص حقيقي. اترك الحقل فارغًا أو استخدم الحساب التجريبي، "
+                 "ولقراءة أي حساب شغّل النسخة المحلية.")
     elif user and not consent:
         error = "لقراءة حسابك على GitHub نحتاج موافقتك (المربع تحت الحقل). أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
@@ -239,7 +264,7 @@ def join(request: Request, about: str = Form(""), github: str = Form(""), consen
         error = "مفتاح Gemini غير مضبوط؛ لا يمكن للوكيل التخطيط بدونه."
     if error:
         return _page(request, "join.html", examples=JOIN_EXAMPLES, about=text, github=user, consent=bool(consent),
-                     error=error, notify_email=mail, screen=0)
+                     error=error, notify_email=mail, screen=0, gh_demo=settings.github_allowed())
     run_id = executor.new_run(text, kind="person", extra={"github_user": user or None, "consent": bool(consent and user),
                                                           **({"notify_email": mail} if mail else {})})
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
@@ -358,8 +383,8 @@ def approval_page(request: Request, run_id: str):
     run, err = _run_or_404(request, run_id)
     if err:
         return err
-    if not run["state"].get("team"):
-        return RedirectResponse(f"/runs/{run_id}", status_code=303)
+    if not run["state"].get("team") or not run["state"].get("task_plan"):
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)  # not at the approval step yet
     waiting = run["status"] == "waiting_approval"
     team = run["state"]["team"]
     members = team["team"]
@@ -379,6 +404,7 @@ async def decision(request: Request, run_id: str):
     form = await request.form()
     d = form.get("decision", "")
     by = (form.get("approver") or "").strip()[:80]
+    role = str(form.get("role") or "company")
     note = (form.get("note") or "").strip()[:1000]
     exclude = [x for x in form.getlist("exclude") if isinstance(x, str)]
     size = form.get("team_size") or None
@@ -387,7 +413,7 @@ async def decision(request: Request, run_id: str):
     if d == "edit" and not exclude and not size:
         return RedirectResponse(f"/runs/{run_id}/approval?err=edit", status_code=303)
     try:
-        executor.decide(run_id, d, by, note, exclude, int(size) if size else None)
+        executor.decide(run_id, d, by, note, exclude, int(size) if size else None, role)
     except (executor.ActionError, ValueError):
         return RedirectResponse(f"/runs/{run_id}/approval?err=state", status_code=303)
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
@@ -489,6 +515,30 @@ def start_scheduler() -> None:
         _scheduler_started = True
         threading.Thread(target=tracking.scheduler_loop, args=(settings.auto_weekly_minutes * 60,),
                          daemon=True, name="weekly-scheduler").start()
+    if not _purger_started:
+        _start_purger()
+
+
+_purger_started = False
+
+
+def _start_purger() -> None:
+    """Privacy: a typed tester email is kept only CONTACT_TTL_MINUTES, then erased (masked copy stays)."""
+    global _purger_started
+    import threading
+    import time as _t
+    _purger_started = True
+
+    def loop() -> None:
+        while True:
+            try:
+                n = store.purge_contacts(settings.contact_ttl_minutes)
+                if n:
+                    print(f"[qoyn] erased {n} tester email(s) older than {settings.contact_ttl_minutes} min")
+            except Exception as e:  # never let the privacy sweep crash the app
+                print(f"[qoyn] contact purge failed: {e}")
+            _t.sleep(300)
+    threading.Thread(target=loop, daemon=True, name="contact-purger").start()
 
 
 def main() -> None:

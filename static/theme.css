@@ -141,3 +141,14 @@ main .wrap > * , .stack > * { animation: rise .6s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- language toggle ---------- */
+.topbar .brand { margin-inline-end: auto; }
+.steps-nav { margin-inline-start: 0; }
+.lang-toggle { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center;
+  font-size: 13px; font-weight: 500; color: var(--brand-2); background: rgba(255,255,255,.75); border: 1px solid var(--brand-line);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.lang-toggle:hover { text-decoration: none; transform: translateY(-1px); box-shadow: var(--sh-1); }
+html[dir=ltr] body { font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+html[dir=ltr] .meter i { transform-origin: left; }
+html[dir=ltr] .steps-nav span { white-space: nowrap; }
