@@ -13,7 +13,7 @@
   {# ---------- what is happening now, in one sentence ---------- #}
   {% if st == "waiting_approval" %}
     <div class="status warn">
-      <div class="ic"><span class="orb md" data-state="wait" aria-hidden="true"></span></div>
+      <div class="ic">✋</div>
       <div class="grow"><h2>الفريق والخطة جاهزين لمراجعتك</h2>
         <p>توقف الوكيل هنا عمدًا. لن يُنشئ مساحة العمل ولن يراسل أي طالب قبل موافقتك.</p></div>
       <a class="btn primary lg" href="/runs/{{ run.id }}/approval">راجع ووافق ←</a>
@@ -82,13 +82,13 @@
     </div>
   {% elif st == "done" %}
     <div class="status ok">
-      <div class="ic"><span class="orb md" data-state="done" aria-hidden="true"></span></div>
+      <div class="ic">✓</div>
       <div class="grow"><h2>انطلق مشروعك</h2><p>مساحة العمل جاهزة، والطلاب وصلتهم الدعوات، والتقرير بانتظارك.</p></div>
       <a class="btn primary lg" href="/runs/{{ run.id }}/result">اعرض النتيجة ←</a>
     </div>
   {% else %}
     <div class="status info thinking-card">
-      <div class="ic"><span class="orb md" data-state="think" aria-hidden="true"></span></div>
+      <div class="ic"></div>
       <div class="grow">
         <h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ وصفك ويبني خطة خاصة بمشروعك…{% endif %}</h2>
         <p>{% if current and current.reason and (steps | map(attribute='reason') | list).count(current.reason) == 1 %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>
@@ -114,7 +114,7 @@
             {% if state.team %}<div><span>تغطية المهارات الأساسية</span><b style="color:var(--brand)">{{ state.team.critical_coverage | int }}٪</b></div>{% endif %}
           </div>
         {% else %}
-          <div class="reading"><span class="orb xs" data-state="think" aria-hidden="true"></span><span>يظهر الملخص بعد أن يفهم الوكيل وصفك.</span></div>
+          <div class="reading"><span class="spinner" aria-hidden="true"></span><span>يظهر الملخص بعد أن يفهم الوكيل وصفك.</span></div>
           <blockquote class="brief-quote">{{ run.brief }}</blockquote>
         {% endif %}
       </section>
