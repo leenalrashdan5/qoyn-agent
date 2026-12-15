@@ -69,3 +69,16 @@
 - **التجربة مع شركة حقيقية:** كما في المقترح، بعد المسابقة وبموافقة مكتوبة، بنفس المؤشرات مضافًا إليها وقت الشركة الموفَّر وأدلة العمل المقبولة في ملفات الطلاب.
 
 خارج النطاق كما حددناه من البداية: الدفع، والدرجات الأكاديمية.
+
+## أدوار المرحلة الأولى في الكود
+(المنسّق يقرر متى يعمل كل دور؛ كل دور فعل في الكتالوج):
+
+| الدور في المرحلة الأولى | الملف · الدالة |
+|---|---|
+| المنسّق (Coordinator) | `planner.make_plan` / `replan` + حلقة `executor._loop` |
+| محلل المتطلبات | `actions.act_analyze_requirements` · `act_ask_clarification` · `act_confirm_requirements` |
+| محلل الفجوات | `actions.act_map_skills` · `act_gap_analysis` (`matching.gap_analysis`) · `act_rescope` · `act_propose_workshop` |
+| باني الفريق | `actions.act_build_team` ← `matching.build_team` |
+| مخطط التسليم | `actions.act_plan_tasks` · `act_create_github_repo` · `act_create_milestones_issues` · `act_verify_delivery` |
+| متتبّع التسليم | `tracking.run_weekly` · `scheduler_loop` · `accept_delivery` |
+
