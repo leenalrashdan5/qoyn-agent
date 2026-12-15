@@ -168,6 +168,12 @@ body.thinking .hero .agent::after { display: none; }
 }
 @keyframes ring { from { box-shadow: 0 0 0 0 rgba(63,217,162,.45); } to { box-shadow: 0 0 0 10px rgba(63,217,162,0); } }
 
+/* side column while the agent is still reading */
+.reading { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); color: var(--muted); margin-top: 4px; }
+.reading .agent { --s: 16px; border-color: var(--brand-soft); border-top-color: var(--brand); }
+.brief-quote { margin: 14px 0 0; padding: 2px 14px 2px 0; border-inline-start: 2px solid var(--line-2); padding-inline-start: 14px; padding-inline-end: 0;
+  color: var(--ink-2); font-size: var(--t-sm); line-height: 1.85; white-space: pre-wrap; max-height: 16em; overflow: hidden; }
+
 /* status line above the plan */
 .status { border-radius: var(--r); box-shadow: none; background: var(--surface); padding: 20px 22px; }
 .status .ic { width: 40px; height: 40px; border-radius: 10px; font-size: 17px; }
