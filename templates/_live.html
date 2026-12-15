@@ -2,12 +2,12 @@
 {% set state = run.state %}
 {% set req = state.requirements or {} %}
 <div data-status="{{ st }}" class="stack">
-  <div class="page-head row between" style="margin-bottom:0">
+  <div class="page-head hrow between" style="margin-bottom:0">
     <div>
       <div class="eyebrow">طلب بتاريخ {{ run.created_at | localtime("%Y-%m-%d · %H:%M") }}</div>
       <h1 style="font-size:26px">{{ req.project_title or "مشروعك الجديد" }}</h1>
     </div>
-    <a class="btn ghost" href="/">+ طلب جديد</a>
+    <a class="btn btn-light" href="/">+ طلب جديد</a>
   </div>
 
   {# ---------- what is happening now, in one sentence ---------- #}
@@ -16,32 +16,32 @@
       <div class="ic"><span class="orb md" data-state="wait" aria-hidden="true"></span></div>
       <div class="grow"><h2>الفريق والخطة جاهزين لمراجعتك</h2>
         <p>توقف الوكيل هنا عمدًا. لن يُنشئ مساحة العمل ولن يراسل أي طالب قبل موافقتك.</p></div>
-      <a class="btn primary lg" href="/runs/{{ run.id }}/approval">راجع ووافق ←</a>
+      <a class="btn btn-dark btn-lg" href="/runs/{{ run.id }}/approval">راجع ووافق ←</a>
     </div>
   {% elif st == "waiting_clarification" %}
     {% set c = state.clarifications[-1] %}
     <form class="status warn" method="post" action="/runs/{{ run.id }}/clarify" style="display:block">
-      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
+      <div class="hrow" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
         <div class="ic">؟</div>
         <div class="grow">
           <h2>عندنا سؤال قبل ما نكمل</h2>
           {% if c.why %}<p>{{ c.why }}</p>{% endif %}
           <ul class="stack-sm" style="margin-top:12px;font-size:16px;font-weight:500">{% for q in c.questions %}<li>• {{ q }}</li>{% endfor %}</ul>
-          <label class="lbl" for="answer" style="margin-top:16px">إجابتك</label>
-          <textarea id="answer" name="answer" required style="min-height:96px" placeholder="اكتب الإجابة بكلماتك…"></textarea>
+          <label class="lbl form-label" for="answer" style="margin-top:16px">إجابتك</label>
+          <textarea class="form-control" id="answer" name="answer" required style="min-height:96px" placeholder="اكتب الإجابة بكلماتك…"></textarea>
           <input type="hidden" name="by" value="صاحب الشركة">
-          <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="submit">أرسل وتابع</button></div>
+          <div class="hrow" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-dark" type="submit">أرسل وتابع</button></div>
         </div>
       </div>
     </form>
   {% elif st == "waiting_confirmation" %}
     <form class="status warn" method="post" action="/runs/{{ run.id }}/confirm" style="display:block">
-      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
+      <div class="hrow" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
         <div class="ic">✓</div>
         <div class="grow">
           <h2>هل فهمنا مشروعك صح؟</h2>
           <p>قبل ما نختار الفريق، راجع ملخص فهمنا. صحّح الأرقام إذا لزم، أو أضف ملاحظة.</p>
-          <div class="card" style="margin-top:14px;padding:18px 20px">
+          <div class="card card-body" style="margin-top:14px;padding:18px 20px">
             <b style="font-size:16px">{{ req.project_title }}</b>
             <p class="small" style="color:var(--ink-2);margin-top:4px">{{ req.summary }}</p>
             {% if req.features %}
@@ -51,14 +51,14 @@
             {% if req.assumptions %}<div class="tiny muted" style="margin-top:10px">افترضنا: {{ req.assumptions | join('، ') }}</div>{% endif %}
           </div>
           <div class="grid g-3" style="gap:12px;margin-top:14px">
-            <div><label class="lbl" for="ts">حجم الفريق (طلاب)</label><input type="text" inputmode="numeric" id="ts" name="team_size" value="{{ req.team_size }}"></div>
-            <div><label class="lbl" for="dw">المدة (أسابيع)</label><input type="text" inputmode="numeric" id="dw" name="duration_weeks" value="{{ req.duration_weeks }}"></div>
-            <div><label class="lbl" for="hw">ساعات أسبوعيًا لكل طالب</label><input type="text" inputmode="numeric" id="hw" name="hours_per_week" value="{{ req.hours_per_week }}"></div>
+            <div><label class="lbl form-label" for="ts">حجم الفريق (طلاب)</label><input type="text" class="form-control" inputmode="numeric" id="ts" name="team_size" value="{{ req.team_size }}"></div>
+            <div><label class="lbl form-label" for="dw">المدة (أسابيع)</label><input type="text" class="form-control" inputmode="numeric" id="dw" name="duration_weeks" value="{{ req.duration_weeks }}"></div>
+            <div><label class="lbl form-label" for="hw">ساعات أسبوعيًا لكل طالب</label><input type="text" class="form-control" inputmode="numeric" id="hw" name="hours_per_week" value="{{ req.hours_per_week }}"></div>
           </div>
-          <label class="lbl" for="cnote" style="margin-top:12px">ملاحظة (اختياري)</label>
-          <input type="text" id="cnote" name="note" maxlength="500" placeholder="مثال: التطبيق لازم يدعم العربي والإنجليزي">
+          <label class="lbl form-label" for="cnote" style="margin-top:12px">ملاحظة (اختياري)</label>
+          <input type="text" class="form-control" id="cnote" name="note" maxlength="500" placeholder="مثال: التطبيق لازم يدعم العربي والإنجليزي">
           <input type="hidden" name="by" value="صاحب الشركة">
-          <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" type="submit">صحيح، اختر الفريق ←</button></div>
+          <div class="hrow" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-dark" type="submit">صحيح، اختر الفريق ←</button></div>
         </div>
       </div>
     </form>
@@ -66,25 +66,25 @@
     <div class="status danger">
       <div class="ic">!</div>
       <div class="grow"><h2>توقف الوكيل بأمان</h2><p>{{ run.status_detail }}</p></div>
-      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn" type="submit">حاول مرة أخرى</button></form>
+      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn btn-outline-secondary" type="submit">حاول مرة أخرى</button></form>
     </div>
   {% elif st == "invalid_input" %}
     <div class="status neutral">
       <div class="ic">✎</div>
       <div class="grow"><h2>نحتاج وصفًا أوضح للمشروع</h2><p>{{ run.status_detail }}</p></div>
-      <a class="btn" href="/">عدّل الوصف</a>
+      <a class="btn btn-outline-secondary" href="/">عدّل الوصف</a>
     </div>
   {% elif st == "rejected" %}
     <div class="status neutral">
       <div class="ic">✕</div>
       <div class="grow"><h2>تم رفض المقترح</h2><p>أوقف الوكيل كل شيء، ولم يُنشأ أي مستودع ولم يُرسل أي بريد.</p></div>
-      <a class="btn" href="/">طلب جديد</a>
+      <a class="btn btn-outline-secondary" href="/">طلب جديد</a>
     </div>
   {% elif st == "done" %}
     <div class="status ok">
       <div class="ic"><span class="orb md" data-state="done" aria-hidden="true"></span></div>
       <div class="grow"><h2>انطلق مشروعك</h2><p>مساحة العمل جاهزة، والطلاب وصلتهم الدعوات، والتقرير بانتظارك.</p></div>
-      <a class="btn primary lg" href="/runs/{{ run.id }}/result">اعرض النتيجة ←</a>
+      <a class="btn btn-dark btn-lg" href="/runs/{{ run.id }}/result">اعرض النتيجة ←</a>
     </div>
   {% else %}
     <div class="status info thinking-card">
@@ -102,7 +102,7 @@
 
     {# ---------- what we know so far ---------- #}
     <aside class="stack sticky">
-      <section class="card">
+      <section class="card card-body">
         <h3 style="margin-bottom:6px">ملخص المشروع</h3>
         {% if req %}
           <p class="small muted" style="margin-bottom:8px">{{ req.summary }}</p>
@@ -119,7 +119,7 @@
         {% endif %}
       </section>
       {% if req %}
-      <details class="card" data-k="brief" style="padding:16px 20px">
+      <details class="card card-body" data-k="brief" style="padding:16px 20px">
         <summary>وصفك الأصلي</summary>
         <p class="small" style="white-space:pre-wrap;margin-top:10px;color:var(--ink-2)">{{ run.brief }}</p>
       </details>

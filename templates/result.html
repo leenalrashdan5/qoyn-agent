@@ -15,7 +15,7 @@
   </section>
   {% set tm = s.team or {} %}
   {% if tm.critical_coverage is defined %}
-  <section class="card impact" style="margin-top:20px">
+  <section class="card card-body impact" style="margin-top:20px">
     <div class="viz-row">
       {{ ring(s.coverage_after_join if s.coverage_after_join is defined else tm.critical_coverage, "تغطية المهارات الأساسية", "ok", 140, "مغطاة") }}
       <div class="stack-sm">
@@ -28,35 +28,35 @@
   </section>
   {% endif %}
   {% if s.contact_erased %}
-  <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>أُرسلت رسائل هذه التجربة إلى <b dir="ltr">{{ s.notify_email_masked }}</b>، ثم حُذف العنوان من النظام تلقائيًا حفاظًا على الخصوصية.</div></div>
+  <div class="note alert info alert-light" style="margin-top:18px"><span class="ic">✉</span><div>أُرسلت رسائل هذه التجربة إلى <b dir="ltr">{{ s.notify_email_masked }}</b>، ثم حُذف العنوان من النظام تلقائيًا حفاظًا على الخصوصية.</div></div>
   {% elif s.notify_email %}
-  <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>كل رسائل هذه التجربة (دعوات الطلاب، ملخص الشركة، والتقارير الأسبوعية) أُرسلت إلى بريدك <b dir="ltr">{{ s.notify_email | mask }}</b>، وفي أعلى كل رسالة لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
+  <div class="note alert info alert-light" style="margin-top:18px"><span class="ic">✉</span><div>كل رسائل هذه التجربة (دعوات الطلاب، ملخص الشركة، والتقارير الأسبوعية) أُرسلت إلى بريدك <b dir="ltr">{{ s.notify_email | mask }}</b>، وفي أعلى كل رسالة لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
   {% endif %}
 
   <div class="grid g-3" style="margin-top:28px">
-    <div class="card out">
+    <div class="card card-body out">
       <div class="ic">⌂</div>
       <h3>مساحة العمل</h3>
       <p class="grow">مستودع على GitHub فيه {{ ((s.milestones or []) | length) | n("مرحلة") }} و{{ (s.issues or []) | length }} مهمة، كل مهمة باسم الطالب المسؤول.</p>
-      <a class="btn primary block" href="{{ s.repo.html_url }}" target="_blank" rel="noopener">افتح على GitHub ↗</a>
+      <a class="btn btn-dark w-100" href="{{ s.repo.html_url }}" target="_blank" rel="noopener">افتح على GitHub ↗</a>
     </div>
-    <div class="card out">
+    <div class="card card-body out">
       <div class="ic">✉</div>
       <h3>الفريق تبلّغ</h3>
       {% set sent = (s.emails or []) | selectattr('ok') | list %}
       <p class="grow">وصلت الدعوة إلى {{ sent | length }} من {{ team | length }} طلاب، فيها دور كل واحد ومهامه ورابط المساحة.</p>
-      <a class="btn block" href="#team">من هم؟</a>
+      <a class="btn btn-outline-secondary w-100" href="#team">من هم؟</a>
     </div>
-    <div class="card out">
+    <div class="card card-body out">
       <div class="ic">⎙</div>
       <h3>تقرير الانطلاق</h3>
       <p class="grow">ملخص الفريق والخطة والقرارات في ملف PDF، {% if s.company_email and s.company_email.ok %}وأُرسل أيضًا لبريدك.{% else %}جاهز للتحميل.{% endif %}</p>
-      {% if s.report_path %}<a class="btn block" href="/runs/{{ run.id }}/report.pdf">تحميل PDF</a>{% endif %}
+      {% if s.report_path %}<a class="btn btn-outline-secondary w-100" href="/runs/{{ run.id }}/report.pdf">تحميل PDF</a>{% endif %}
     </div>
   </div>
 
   {% if s.verification %}
-  <section class="card" style="margin-top:20px">
+  <section class="card card-body" style="margin-top:20px">
     <div class="card-h" style="margin-bottom:8px">
       <div><h3>تأكدنا من النتيجة</h3><p>بعد التنفيذ رجع الوكيل إلى GitHub بنفسه وقارن الموجود فعلًا بما خطط له.</p></div>
       <span class="badge {{ 'ok' if s.verification.passed == s.verification.total else 'warn' }}">{{ s.verification.passed }} من {{ s.verification.total }} ✓</span>
@@ -68,24 +68,24 @@
   {% endif %}
 
   <div class="grid g-2" style="margin-top:20px">
-    <section class="card" id="team">
+    <section class="card card-body" id="team">
       <h3 style="margin-bottom:10px">الفريق</h3>
       {% for m in team %}{% set e = (s.emails or []) | selectattr('tag', 'equalto', m.id) | first %}
-      <div class="row" style="flex-wrap:nowrap;padding:8px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}">
+      <div class="hrow" style="flex-wrap:nowrap;padding:8px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}">
         <div class="avatar" style="width:34px;height:34px;font-size:13px">{{ m.name | initials }}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:500">{{ m.name }}</div><div class="tiny muted">{{ m.major }}</div></div>
         {% if e and e.ok %}<span class="badge ok">وصلته الدعوة</span>{% elif e %}<span class="badge danger">لم تصل</span>{% endif %}
       </div>
       {% endfor %}
       {% for j in s.joined_members or [] %}
-      <div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)">
+      <div class="hrow" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)">
         <div class="avatar" style="width:34px;height:34px;font-size:13px">{{ j.name | initials }}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:500">{{ j.name }}</div><div class="tiny muted">انضم لاحقًا من بوابة الأفراد · يسدّ {{ j.closes | join('، ') }}</div></div>
         {% if j.issue %}<a class="badge ok" href="{{ j.issue }}" target="_blank" rel="noopener">مهمة التعريف</a>{% endif %}
       </div>
       {% endfor %}
     </section>
-    <section class="card">
+    <section class="card card-body">
       <h3 style="margin-bottom:10px">ماذا بعد؟</h3>
       <ol class="stack-sm small" style="color:var(--ink-2)">
         <li><b style="font-weight:500">خلال يومين:</b> يؤكد الطلاب انضمامهم بالرد على الدعوة.</li>
@@ -102,21 +102,21 @@
 
   {# ---------- weekly follow-up ---------- #}
   {% set reps = s.tracking or [] %}
-  <section class="card" id="tracking" style="margin-top:20px">
+  <section class="card card-body" id="tracking" style="margin-top:20px">
     <div class="card-h">
       <div><h3>المتابعة الأسبوعية</h3><p>يقرأ الوكيل حالة المهام من GitHub. إذا بقي لمرحلة أسبوع وأقل من نصف مهامها منجز، يذكّر الطلاب ويُنبّه المشرف؛ وإذا كانت سرعة الإنجاز لا توصلها لموعدها، يذكّر الطلاب مبكرًا. ويرسل لك تقريرًا. تعمل تلقائيًا مع بداية كل أسبوع، ويمكنك تشغيلها الآن لأي أسبوع لترى ما سيحدث.</p></div>
     </div>
-    {% if request.query_params.get('track_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ request.query_params.get('track_err') }}</div></div>{% endif %}
-    <form method="post" action="/runs/{{ run.id }}/weekly" class="row" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> '+(document.documentElement.lang==='en'?'Checking…':'يتابع…')">
-      <div><label class="lbl" for="wk">الأسبوع</label>
-        <select id="wk" name="week" style="width:170px">{% for w in range(1, req.duration_weeks + 1) %}<option value="{{ w }}" {{ 'selected' if w == (reps[-1].week + 1 if reps and reps[-1].week < req.duration_weeks else week_now) }}>الأسبوع {{ w }}{{ ' (الحالي)' if w == week_now }}</option>{% endfor %}</select></div>
+    {% if request.query_params.get('track_err') %}<div class="note alert danger alert-danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ request.query_params.get('track_err') }}</div></div>{% endif %}
+    <form method="post" action="/runs/{{ run.id }}/weekly" class="hrow" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> '+(document.documentElement.lang==='en'?'Checking…':'يتابع…')">
+      <div><label class="lbl form-label" for="wk">الأسبوع</label>
+        <select class="form-select" id="wk" name="week" style="width:170px">{% for w in range(1, req.duration_weeks + 1) %}<option value="{{ w }}" {{ 'selected' if w == (reps[-1].week + 1 if reps and reps[-1].week < req.duration_weeks else week_now) }}>الأسبوع {{ w }}{{ ' (الحالي)' if w == week_now }}</option>{% endfor %}</select></div>
       <input type="hidden" name="by" value="المشرف">
-      <button class="btn primary" type="submit">شغّل متابعة هذا الأسبوع</button>
+      <button class="btn btn-dark" type="submit">شغّل متابعة هذا الأسبوع</button>
       <span class="tiny muted" style="flex:1;min-width:220px">المشروع بدأ للتو، لذلك يمكنك اختيار أسبوع لاحق لمحاكاة مرور الوقت. أغلق بعض المهام على GitHub لترى الفرق.</span>
     </form>
     {% if reps %}{% set r = reps[-1] %}
     <hr class="divider">
-    <div class="row between" style="margin-bottom:10px">
+    <div class="hrow between" style="margin-bottom:10px">
       <b>الأسبوع {{ r.week }}{% if r.simulated %} <span class="badge" style="height:22px">محاكاة</span>{% endif %}</b>
       <span class="small muted">أُنجز {{ r.overall_pct }}٪ ({{ r.closed }} من {{ (r.total) | n("مهمة") }})</span>
     </div>
@@ -124,7 +124,7 @@
     <div class="stack-sm">
       {% for m in r.milestones %}
       <div>
-        <div class="row between small"><span>{{ m.title }} <span class="muted tiny">· حتى الأسبوع {{ m.due_week }}</span></span>
+        <div class="hrow between small"><span>{{ m.title }} <span class="muted tiny">· حتى الأسبوع {{ m.due_week }}</span></span>
           <span class="badge {{ {'done':'ok','on_track':'brand','watch':'info','at_risk':'warn','late':'danger'}.get(m.status, 'brand') }}" style="height:22px">{{ m.status_ar }} · {{ m.closed }}/{{ m.total }}</span></div>
         <div class="meter {{ 'over' if m.status in ['late'] }}"><i style="width:{{ m.pct }}%"></i></div>
       </div>
@@ -140,19 +140,19 @@
   </section>
 
   {# ---------- checkpoint 3: delivery acceptance ---------- #}
-  <section class="card" id="accept" style="margin-top:20px">
+  <section class="card card-body" id="accept" style="margin-top:20px">
     {% if s.acceptance %}
       <div class="card-h" style="margin-bottom:8px"><div><h3>تم قبول التسليم ✓</h3>
         <p>قبله {{ s.acceptance.by }} في {{ s.acceptance.ts | localtime("%Y-%m-%d %H:%M") }} ({{ s.acceptance.closed }} من {{ (s.acceptance.total) | n("مهمة") }} مغلقة){% if s.acceptance.note %} — «{{ s.acceptance.note }}»{% endif %}.</p></div></div>
-      <div class="note ok"><span class="ic">✓</span><div>أُضيف المشروع كدليل عمل في ملف كل طالب، فيُوزن أعلى في الترشيحات القادمة، وصار الطلاب متاحين لمشاريع جديدة:
+      <div class="note alert ok alert-success"><span class="ic">✓</span><div>أُضيف المشروع كدليل عمل في ملف كل طالب، فيُوزن أعلى في الترشيحات القادمة، وصار الطلاب متاحين لمشاريع جديدة:
         <div class="chips" style="margin-top:8px">{% for e in s.work_evidence or [] %}<span class="chip">{{ e.name }}: {{ e.skills[:3] | join('، ') }}</span>{% endfor %}</div></div></div>
     {% else %}
       <div class="card-h"><div><h3>قبول التسليم</h3><p>عندما ينتهي الفريق، تقبل التسليم هنا. بعد قبولك فقط يُضاف المشروع كدليل عمل موثّق في ملف كل طالب.</p></div></div>
-      {% if request.query_params.get('acc_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ 'اكتب اسمك قبل القبول.' if request.query_params.get('acc_err') == 'name' else request.query_params.get('acc_err') }}</div></div>{% endif %}
+      {% if request.query_params.get('acc_err') %}<div class="note alert danger alert-danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ 'اكتب اسمك قبل القبول.' if request.query_params.get('acc_err') == 'name' else request.query_params.get('acc_err') }}</div></div>{% endif %}
       <form method="post" action="/runs/{{ run.id }}/accept" class="grid" style="grid-template-columns:220px 1fr auto;gap:12px;align-items:end">
-        <div><label class="lbl" for="accby">اسمك *</label><input type="text" id="accby" name="by" required maxlength="80" placeholder="صاحب الشركة"></div>
-        <div><label class="lbl" for="accnote">ملاحظة (اختياري)</label><input type="text" id="accnote" name="note" maxlength="500" placeholder="رأيك في التسليم"></div>
-        <button class="btn" type="submit">قبول التسليم</button>
+        <div><label class="lbl form-label" for="accby">اسمك *</label><input type="text" class="form-control" id="accby" name="by" required maxlength="80" placeholder="صاحب الشركة"></div>
+        <div><label class="lbl form-label" for="accnote">ملاحظة (اختياري)</label><input type="text" class="form-control" id="accnote" name="note" maxlength="500" placeholder="رأيك في التسليم"></div>
+        <button class="btn btn-outline-secondary" type="submit">قبول التسليم</button>
       </form>
     {% endif %}
   </section>
@@ -162,14 +162,14 @@
     <div class="big" style="background:var(--muted);box-shadow:0 0 0 8px var(--surface-3)">✕</div>
     <h1 style="font-size:26px">تم رفض المقترح</h1>
     <p class="muted" style="margin-top:6px">لم يُنشأ أي مستودع ولم يُرسل أي بريد.{% if s.approval %} القرار من {{ s.approval.by }}{% if s.approval.note %}: «{{ s.approval.note }}»{% endif %}.{% endif %}</p>
-    <a class="btn primary" style="margin-top:18px" href="/">ابدأ طلبًا جديدًا</a>
+    <a class="btn btn-dark" style="margin-top:18px" href="/">ابدأ طلبًا جديدًا</a>
   </section>
 {% else %}
-  <div class="note info"><span class="ic">i</span><div>المشروع لم ينطلق بعد ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>
+  <div class="note alert info alert-light"><span class="ic">i</span><div>المشروع لم ينطلق بعد ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>
 {% endif %}
 
   {% if story %}
-  <section class="card" style="margin-top:20px">
+  <section class="card card-body" style="margin-top:20px">
     <h3 style="margin-bottom:6px">ما حدث خطوة بخطوة</h3>
     <ol class="timeline-s">
       {% for e in story %}<li><time>{{ e.ts | localtime("%H:%M") }}</time><span class="{{ 'h' if e.human }}">{{ e.text }}</span></li>{% endfor %}

@@ -1,38 +1,38 @@
 {% extends "base.html" %}
 {% block title %}السجل التقني{% endblock %}
 {% block body %}
-<div class="page-head row between" style="align-items:flex-end">
+<div class="page-head hrow between" style="align-items:flex-end">
   <div>
     <div class="eyebrow">للتدقيق والشفافية · طلب <span class="mono">{{ run.id }}</span></div>
     <h1 style="font-size:26px">السجل التقني لعمل الوكيل</h1>
     <p class="lead">كل ما قرره الوكيل ولماذا، وكل استدعاء حقيقي لأداة خارجية بنتيجته وزمنه، وسجل التدقيق كما هو. هذه الصفحة للمراجعين والمطورين؛ صاحب الشركة لا يحتاجها.</p>
   </div>
-  <div class="row">
-    <a class="btn" href="/runs/{{ run.id }}">صفحة المشروع</a>
-    <a class="btn" href="/api/runs/{{ run.id }}" target="_blank">JSON</a>
+  <div class="hrow">
+    <a class="btn btn-outline-secondary" href="/runs/{{ run.id }}">صفحة المشروع</a>
+    <a class="btn btn-outline-secondary" href="/api/runs/{{ run.id }}" target="_blank">JSON</a>
   </div>
 </div>
 
 <div class="stack">
   {# ---------- metrics ---------- #}
   <div class="grid g-4">
-    <div class="card stat"><b>{{ metrics.calls }}</b><span>استدعاء أداة حقيقي</span></div>
-    <div class="card stat"><b>{{ run.plan_versions | length }}</b><span>نسخة من الخطة</span></div>
-    <div class="card stat"><b>{{ "{:,}".format(metrics.tokens_in + metrics.tokens_out) }}</b><span>توكن Gemini · {{ metrics.tool_seconds }} ث زمن الأدوات</span></div>
-    <div class="card stat"><b class="ltr">${{ "%.4f" | format(metrics.llm_cost_usd) }}</b><span>كلفة Gemini التقديرية لهذا الطلب</span></div>
+    <div class="card card-body stat"><b>{{ metrics.calls }}</b><span>استدعاء أداة حقيقي</span></div>
+    <div class="card card-body stat"><b>{{ run.plan_versions | length }}</b><span>نسخة من الخطة</span></div>
+    <div class="card card-body stat"><b>{{ "{:,}".format(metrics.tokens_in + metrics.tokens_out) }}</b><span>توكن Gemini · {{ metrics.tool_seconds }} ث زمن الأدوات</span></div>
+    <div class="card card-body stat"><b class="ltr">${{ "%.4f" | format(metrics.llm_cost_usd) }}</b><span>كلفة Gemini التقديرية لهذا الطلب</span></div>
   </div>
-  <div class="row">{% for t, n in metrics.by_tool.items() %}<span class="tool {{ t }}">{{ t }} × {{ n }}</span>{% endfor %}
+  <div class="hrow">{% for t, n in metrics.by_tool.items() %}<span class="tool {{ t }}">{{ t }} × {{ n }}</span>{% endfor %}
     <span class="tiny muted" style="margin-inline-start:auto">الأدوات المضبوطة:
       {% for k, t in tools.items() %}<span class="badge {{ 'ok' if t.ok else 'danger' }}" style="height:22px">{{ t.label }}</span> {% endfor %}</span></div>
 
   <div class="grid g-2">
     {# ---------- plan versions ---------- #}
-    <section class="card">
+    <section class="card card-body">
       <div class="card-h"><div><h2>نسخ الخطة</h2><p>الخطة يولّدها Gemini لكل وصف، ويعيد التخطيط عند أي ملاحظة جديدة. الحواجز (guardrails) تفرض الكتالوج والترتيب وبوابة الموافقة.</p></div></div>
       {% for v in run.plan_versions %}
       {% set d = plan_diffs.get(v.version) %}
       <div class="pv">
-        <div class="row between"><b>النسخة {{ v.version }}</b><span class="tiny muted">{{ v.ts | localtime }}</span></div>
+        <div class="hrow between"><b>النسخة {{ v.version }}</b><span class="tiny muted">{{ v.ts | localtime }}</span></div>
         {% if v.version > 1 %}<div class="small" style="margin-top:4px"><span class="muted">السبب:</span> {{ v.trigger }}</div>{% endif %}
         {% if v.rationale %}<div class="small" style="margin-top:4px;color:var(--ink-2)"><span class="muted">منطق الوكيل:</span> {{ v.rationale }}</div>{% endif %}
         {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ (d.done) | n("خطوة") }} منفّذة قبلها · المتبقي:</div>{% endif %}
@@ -45,11 +45,11 @@
     </section>
 
     {# ---------- steps with raw outputs ---------- #}
-    <section class="card">
+    <section class="card card-body">
       <div class="card-h"><div><h2>الخطوات ومخرجاتها الخام</h2><p>الأداة المستخدمة في كل خطوة، وما أعادته كما هو.</p></div></div>
       {% for s in steps %}
       <div class="pv">
-        <div class="row between">
+        <div class="hrow between">
           <span><b style="font-weight:500">{{ loop.index }}. {{ LABELS[s.action] }}</b> {% for t in ACTIONS[s.action][0].split('+') %}<span class="tool {{ t }}">{{ t }}</span> {% endfor %}</span>
           <span class="badge {{ {'done':'ok','running':'info','waiting':'warn','failed':'danger','rejected':'danger','blocked':'danger','edited':'warn'}.get(s.status, '') }}" style="height:22px">{{ STEP_STATUS_AR.get(s.status, s.status) }}{% if s.plan_version %} · v{{ s.plan_version }}{% endif %}</span>
         </div>
@@ -62,7 +62,7 @@
   </div>
 
   {# ---------- tool calls ---------- #}
-  <section class="card">
+  <section class="card card-body">
     <div class="card-h"><div><h2>استدعاءات الأدوات الخارجية</h2><p>كل طلب أُرسل فعلًا إلى Gemini وGitHub وخادم البريد، برمز الاستجابة وزمنه.</p></div><span class="badge">{{ calls | length }}</span></div>
     <div class="scroll">
     <table>
@@ -83,8 +83,8 @@
   </section>
 
   {# ---------- audit ---------- #}
-  <section class="card">
-    <div class="card-h"><div><h2>سجل التدقيق</h2><p>سجل إلحاقي لا يُعدّل: كل خطة وحاجز وإجراء وقرار بشري، بالفاعل والوقت ({{ settings.timezone }}).</p></div><a class="btn" href="/runs/{{ run.id }}/audit.json">تنزيل JSON</a></div>
+  <section class="card card-body">
+    <div class="card-h"><div><h2>سجل التدقيق</h2><p>سجل إلحاقي لا يُعدّل: كل خطة وحاجز وإجراء وقرار بشري، بالفاعل والوقت ({{ settings.timezone }}).</p></div><a class="btn btn-outline-secondary" href="/runs/{{ run.id }}/audit.json">تنزيل JSON</a></div>
     <div class="scroll">
     <table>
       <thead><tr><th style="width:80px">الوقت</th><th style="width:140px">الفاعل</th><th style="width:210px">الحدث</th><th>التفاصيل</th></tr></thead>

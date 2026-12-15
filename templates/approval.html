@@ -5,19 +5,19 @@
 {% set req = s.requirements %}
 {% set team = s.team %}
 {% set plan = s.task_plan %}
-<div class="page-head row between" style="align-items:flex-end">
+<div class="page-head hrow between" style="align-items:flex-end">
   <div>
     <div class="eyebrow">الخطوة الأخيرة قبل الانطلاق</div>
     <h1 style="font-size:28px">{{ req.project_title }}</h1>
     <p class="lead">{{ req.summary }}</p>
   </div>
-  {% if waiting %}<a class="btn" href="#decide">انتقل للقرار ↓</a>{% endif %}
+  {% if waiting %}<a class="btn btn-outline-secondary" href="#decide">انتقل للقرار ↓</a>{% endif %}
 </div>
 
 {% set err = request.query_params.get('err') %}
-{% if err == 'name' %}<div class="note danger" style="margin-bottom:16px"><span class="ic">!</span><div>اكتب اسمك قبل القرار؛ يُحفظ مع وقت القرار.</div></div>{% endif %}
-{% if err == 'edit' %}<div class="note danger" style="margin-bottom:16px"><span class="ic">!</span><div>للتعديل: اختر طالبًا لاستبعاده أو غيّر حجم الفريق.</div></div>{% endif %}
-{% if not waiting %}<div class="note info" style="margin-bottom:16px"><span class="ic">i</span><div>تم اتخاذ القرار على هذا المقترح ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>{% endif %}
+{% if err == 'name' %}<div class="note alert danger alert-danger" style="margin-bottom:16px"><span class="ic">!</span><div>اكتب اسمك قبل القرار؛ يُحفظ مع وقت القرار.</div></div>{% endif %}
+{% if err == 'edit' %}<div class="note alert danger alert-danger" style="margin-bottom:16px"><span class="ic">!</span><div>للتعديل: اختر طالبًا لاستبعاده أو غيّر حجم الفريق.</div></div>{% endif %}
+{% if not waiting %}<div class="note alert info alert-light" style="margin-bottom:16px"><span class="ic">i</span><div>تم اتخاذ القرار على هذا المقترح ({{ STATUS[run.status][0] }}). <a href="/runs/{{ run.id }}">ارجع لصفحة المشروع</a></div></div>{% endif %}
 
 <div class="three">
 <aside class="rail" aria-label="مراحل المراجعة">
@@ -47,28 +47,28 @@
   {# ---------- things to know ---------- #}
   {% set has_gap = team.gaps %}
   {% if has_gap or s.rescope or (s.workshop and not s.workshop.skipped) or req.assumptions or (team.memory_effect and team.memory_effect.out) %}
-  <section class="card stack-sm" id="a-notes">
+  <section class="card card-body stack-sm" id="a-notes">
     <h3 style="margin-bottom:6px">نقاط يجب أن تعرفها</h3>
     {% set wk = s.workshop if (s.workshop and not s.workshop.skipped) else None %}
     {% if has_gap and not wk %}
-      <div class="note warn"><span class="ic">!</span><div><b>مهارات لم نجد لها طالبًا مناسبًا:</b>
+      <div class="note alert warn alert-warning"><span class="ic">!</span><div><b>مهارات لم نجد لها طالبًا مناسبًا:</b>
         {% for g in team.gaps %}{% for k in s.skills if k.skill_id == g %}{{ k.label }}{{ '، ' if not loop.last }}{% endfor %}{% endfor %}</div></div>
     {% endif %}
     {% if s.rescope %}
-      <div class="note info"><span class="ic">i</span><div><b>عدّلنا النطاق قليلًا:</b> {{ s.rescope.summary }}
+      <div class="note alert info alert-light"><span class="ic">i</span><div><b>عدّلنا النطاق قليلًا:</b> {{ s.rescope.summary }}
         {% if s.rescope.changes %}<ul class="small" style="margin-top:6px">{% for c in s.rescope.changes %}<li>– {{ c }}</li>{% endfor %}</ul>{% endif %}</div></div>
     {% endif %}
     {% if s.workshop and not s.workshop.skipped %}
-      <div class="note info"><span class="ic">i</span><div><b>المدة صارت {{ (wk.weeks_after or req.duration_weeks) | n("أسبوع") }}{% if wk.weeks_before %} بدل {{ wk.weeks_before }}{% endif %}</b>
+      <div class="note alert info alert-light"><span class="ic">i</span><div><b>المدة صارت {{ (wk.weeks_after or req.duration_weeks) | n("أسبوع") }}{% if wk.weeks_before %} بدل {{ wk.weeks_before }}{% endif %}</b>
         <div class="small" style="margin-top:4px">{{ wk.customer_note or ('جزء من مشروعك يحتاج خبرة في ' ~ (wk.skill_labels or [])|join('، ') ~ '، فأضفنا أسبوعًا في البداية يجهّز فيه الفريق هذا الجزء.') }}</div></div></div>
     {% endif %}
     {% set me = team.memory_effect %}
     {% if me and me.out %}
-      <div class="note info"><span class="ic">i</span><div><b>تعلّم الوكيل من المشاريع السابقة</b>
+      <div class="note alert info alert-light"><span class="ic">i</span><div><b>تعلّم الوكيل من المشاريع السابقة</b>
         <div class="small" style="margin-top:4px">{{ me | memory_sentence }}.</div></div></div>
     {% endif %}
     {% if req.assumptions %}
-      <div class="note"><span class="ic" style="background:var(--surface-3);color:var(--muted)">i</span><div><b>افترضنا التالي</b> (يمكنك التعديل لاحقًا):
+      <div class="note alert alert-light"><span class="ic" style="background:var(--surface-3);color:var(--muted)">i</span><div><b>افترضنا التالي</b> (يمكنك التعديل لاحقًا):
         <ul class="small" style="margin-top:4px;color:var(--ink-2)">{% for a in req.assumptions %}<li>– {{ a }}</li>{% endfor %}</ul></div></div>
     {% endif %}
   </section>
@@ -81,7 +81,7 @@
       {% for m in team.team %}
       {% set h = plan.workload_hours.get(m.id, 0) %}{% set pct = (100 * h / (cap[m.id] or 1)) | round(0) %}
       <article class="member">
-        <div class="row" style="flex-wrap:nowrap">
+        <div class="hrow" style="flex-wrap:nowrap">
           <div class="avatar">{{ m.name | initials }}</div>
           <div class="who"><b>{{ m.name }}</b><span>{{ m.major }} · سنة {{ m.year }}{% if m.roles %} · {{ m.roles | roles_ar }}{% endif %}</span></div>
         </div>
@@ -97,7 +97,7 @@
           {% endfor %}
         </div>
         <div>
-          <div class="row between load"><span>{{ (tasks[m.id] | length) | n("مهمة") }} · {{ (h) | n("ساعة") }}</span><span>من {{ (cap[m.id]) | n("ساعة") }} متاحة</span></div>
+          <div class="hrow between load"><span>{{ (tasks[m.id] | length) | n("مهمة") }} · {{ (h) | n("ساعة") }}</span><span>من {{ (cap[m.id]) | n("ساعة") }} متاحة</span></div>
           <div class="meter {{ 'over' if pct > 100 }}"><i style="width:{{ [pct, 100] | min }}%"></i></div>
         </div>
       </article>
@@ -107,7 +107,7 @@
   </section>
 
   {# ---------- the work plan ---------- #}
-  <section class="card" id="a-plan">
+  <section class="card card-body" id="a-plan">
     <div class="card-h"><div><h2>خطة العمل</h2><p>بعد موافقتك تُضاف هذه المراحل والمهام إلى مساحة عمل المشروع على GitHub.</p></div>
       <span class="badge">{{ (plan.milestones | length) | n("مرحلة") }}</span></div>
     <div class="ms-list">
@@ -129,7 +129,7 @@
         {% set rows = [("الفريق المقترح", team.critical_coverage, ""), ("البديل الجاهز", team.fallback.critical_coverage, "alt"), ("اختيار عشوائي (متوسط 30 محاولة)", team.baselines.random_avg_critical_coverage, "dim"), ("أول من سجّل", team.baselines.fcfs_critical_coverage, "dim")] %}
         <div class="stack-sm">
         {% for label, v, cls in rows %}
-          <div><div class="row between small"><span>{{ label }}</span><b>{{ v | int }}٪</b></div><div class="meter {{ cls }}"><i style="width:{{ v }}%"></i></div></div>
+          <div><div class="hrow between small"><span>{{ label }}</span><b>{{ v | int }}٪</b></div><div class="meter {{ cls }}"><i style="width:{{ v }}%"></i></div></div>
         {% endfor %}
         </div>
       </div>
@@ -182,27 +182,27 @@
 
   {# ---------- decision ---------- #}
   {% if waiting %}
-  <form class="card decide" id="decide" method="post" action="/runs/{{ run.id }}/decision">
+  <form class="card card-body decide" id="decide" method="post" action="/runs/{{ run.id }}/decision">
     <div class="card-h"><div><h2>قرارك</h2><p>يُحفظ القرار مع اسمك وصفتك ووقته.</p></div></div>
     <div class="guard" style="margin-bottom:18px"><i>✋</i><span>حتى الآن لم يُنشأ شيء ولم يُراسَل أحد. بعد موافقتك فقط: تُنشأ مساحة العمل على GitHub، وتُرسل الدعوات للطلاب، ويصلك تقرير.</span></div>
     <div class="grid" style="grid-template-columns:220px 200px 1fr;gap:14px">
-      <div><label class="lbl" for="role">صفتك *</label><select id="role" name="role" required>
+      <div><label class="lbl form-label" for="role">صفتك *</label><select class="form-select" id="role" name="role" required>
         <option value="company">صاحب الشركة</option><option value="supervisor">مشرف أكاديمي</option><option value="rlly">مدير المشاريع في Rlly</option></select></div>
-      <div><label class="lbl" for="approver">اسمك *</label><input type="text" id="approver" name="approver" required maxlength="80" placeholder="مثال: مدير المشروع"></div>
-      <div><label class="lbl" for="note">ملاحظة (اختياري)</label><input type="text" id="note" name="note" maxlength="1000" placeholder="أي ملاحظة على الفريق أو الخطة"></div>
+      <div><label class="lbl form-label" for="approver">اسمك *</label><input type="text" class="form-control" id="approver" name="approver" required maxlength="80" placeholder="مثال: مدير المشروع"></div>
+      <div><label class="lbl form-label" for="note">ملاحظة (اختياري)</label><input type="text" class="form-control" id="note" name="note" maxlength="1000" placeholder="أي ملاحظة على الفريق أو الخطة"></div>
     </div>
     <details style="margin-top:16px">
       <summary>أريد تعديل الفريق</summary>
-      <div class="row" style="margin-top:12px;gap:18px">
+      <div class="hrow" style="margin-top:12px;gap:18px">
         {% for m in team.team %}<label class="check"><input type="checkbox" name="exclude" value="{{ m.id }}"> استبعاد {{ m.name }}</label>{% endfor %}
-        <label class="check">حجم الفريق <select name="team_size" style="width:84px;padding:6px 10px"><option value="">—</option>{% for n in range(2,7) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+        <label class="check">حجم الفريق <select class="form-select" name="team_size" style="width:84px;padding:6px 10px"><option value="">—</option>{% for n in range(2,7) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
       </div>
       <p class="tiny muted" style="margin-top:8px">ثم اضغط «عدّل الفريق» وسيعيد الوكيل الاختيار ويعرضه عليك من جديد.</p>
     </details>
     <div class="acts">
-      <button class="btn danger" name="decision" value="reject" type="submit">رفض</button>
-      <button class="btn" name="decision" value="edit" type="submit">عدّل الفريق</button>
-      <button class="btn primary lg" name="decision" value="approve" type="submit">✓ موافق، ابدأ المشروع</button>
+      <button class="btn btn-outline-danger" name="decision" value="reject" type="submit">رفض</button>
+      <button class="btn btn-outline-secondary" name="decision" value="edit" type="submit">عدّل الفريق</button>
+      <button class="btn btn-dark btn-lg" name="decision" value="approve" type="submit">✓ موافق، ابدأ المشروع</button>
     </div>
   </form>
   {% endif %}
@@ -219,7 +219,7 @@
       <div><dt>الاختيار العشوائي</dt><dd class="muted">{{ team.baselines.random_avg_critical_coverage | int }}٪</dd></div>
     </dl>
     <div class="sum-state {{ 'wait' if waiting else 'ok' }}">{% if waiting %}لم يُنشأ شيء ولم يُراسَل أحد بعد. القرار لك.{% else %}{{ STATUS[run.status][0] }}{% endif %}</div>
-    {% if waiting %}<a class="btn block" href="#decide">انتقل للقرار</a>{% endif %}
+    {% if waiting %}<a class="btn btn-outline-secondary w-100" href="#decide">انتقل للقرار</a>{% endif %}
   </div>
 </aside>
 </div>

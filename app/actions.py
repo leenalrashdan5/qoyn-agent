@@ -294,7 +294,7 @@ Return JSON: {{"summary": "Arabic, 2 sentences", "changes": ["Arabic"], "drop_sk
                            "reason": "(إعادة نطاق) " + str(a.get("reason", ""))[:180]})
             have.add(sid)
     ctx.state["skills"] = skills
-    ctx.state["rescope"] = {"summary": d.get("summary", ""), "changes": d.get("changes", []),
+    ctx.state["rescope"] = {"summary": d.get("summary", ""), "changes": (lambda c: [c] if isinstance(c, str) else list(c or []))(d.get("changes")),
                             "dropped": sorted(drop), "deferred_features": d.get("deferred_features", [])}
     return Result({"rescope": ctx.state["rescope"], "skills_after": [s["skill_id"] for s in skills]},
                   headline=f"استُبدلت {_n(len(drop), 'مهارة')} غير متوفرة ببديل يتقنه الطلاب المتاحون")

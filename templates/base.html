@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <title>{% block title %}Rlly{% endblock %} · Rlly</title>
-<link rel="stylesheet" href="/static/style.css">
-<link rel="stylesheet" href="/static/design.css">
+{% set en = request and request.cookies.get('lang') == 'en' %}
+<link rel="stylesheet" href="/static/vendor/{{ 'bootstrap.min.css' if en else 'bootstrap.rtl.min.css' }}">
+<link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 {% set en = request and request.cookies.get('lang') == 'en' %}
@@ -49,7 +50,7 @@
       </div>
     </header>
     <main><div class="wrap">{% block body %}{% endblock %}</div></main>
-    <footer class="footer"><div class="wrap row between">
+    <footer class="footer"><div class="wrap hrow between">
       <span>Rlly · منصة تؤهّل الطلاب لسوق العمل</span>
       {% block footer_extra %}{% endblock %}
     </div></footer>

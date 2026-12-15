@@ -302,7 +302,7 @@ def run_live(request: Request, run_id: str):
     """Server-rendered fragment that the run screen polls (no front-end build needed)."""
     run, err = _run_or_404(request, run_id)
     if err:
-        return HTMLResponse('<div data-status="gone" class="note warn"><span class="ic">!</span><div>هذا الطلب لم يعد متاحًا. '
+        return HTMLResponse('<div data-status="gone" class="note alert warn alert-warning"><span class="ic">!</span><div>هذا الطلب لم يعد متاحًا. '
                             '<a href="/">ابدأ طلبًا جديدًا</a></div></div>', status_code=404)
     return _page(request, "_live_person.html" if run["state"].get("kind") == "person" else "_live.html",
                  run=run, **_run_view(run_id))

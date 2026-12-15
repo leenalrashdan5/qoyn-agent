@@ -1,4 +1,4 @@
-    <section class="card">
+    <section class="card card-body">
       <div class="card-h">
         <div><h2>{{ plan_title or "خطة الوكيل لمشروعك" }}</h2><p>{{ plan_sub or "بنى الوكيل هذه الخطة بنفسه من وصفك، ويعدّلها عندما يكتشف شيئًا جديدًا." }}</p></div>
         {% if run.plan_versions | length > 1 %}<span class="badge warn">عُدّلت {{ (run.plan_versions | length - 1) | n("مرة") }}</span>{% endif %}
