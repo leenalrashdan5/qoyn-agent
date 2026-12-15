@@ -78,6 +78,18 @@ def _roles(m: dict) -> str:
     return "، ".join(ROLE_AR.get(r, r) for r in m.get("roles", [])) or "عضو فريق"
 
 
+DAYS_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+
+
+def _when(x: dict) -> str:
+    """'الأحد 21/12 · 17:00 · 2 س' for a scheduled session, '2 س' otherwise."""
+    if not x.get("start"):
+        return f"{x.get('hours', '')} س"
+    from datetime import datetime
+    d = datetime.fromisoformat(x["start"])
+    return f"{DAYS_AR[d.weekday()]} {d.day}/{d.month} · {d:%H:%M} · {x.get('hours', '')} س"
+
+
 def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict, prep: dict | None = None) -> dict:
     """Invitation to one student: why them, what they will do and when, who they work with, what to do now."""
     first = member["name"].split()[0]
@@ -97,7 +109,9 @@ def invitation(req: dict, member: dict, team: list[dict], plan: dict, repo: dict
         + _section("مهامك", _list(mine) if mine else f'<div style="font-size:14px;color:{MUTED}">تُوزَّع مهامك في أول اجتماع.</div>')
         + (_section("زملاؤك في الفريق", _list(mates)) if mates else "")
         + (_section("الأسبوع الأول: تجهيز", _p(prep.get("summary", "")) + _list(
-            [(x.get("topic", ""), f"{x.get('hours', '')} س") for x in prep.get("sessions", []) if isinstance(x, dict)]))
+            [(x.get("topic", ""), _when(x)) for x in (prep.get("schedule") or prep.get("sessions", []))
+             if isinstance(x, dict)])
+            + (_p("المواعيد مرفقة بملف تقويم (prep-week.ics)؛ افتحه لتُضاف الجلسات إلى تقويمك.") if prep.get("schedule") else ""))
            if prep else "")
         + _section("المطلوب منك الآن", _steps([
             "ردّ على هذه الرسالة بكلمة «موافق» خلال يومين لتأكيد انضمامك.",
@@ -155,7 +169,7 @@ def reminder(req: dict, member: dict, tasks: list[dict], week: int, repo: dict) 
     items = [(t["title"], f"مرحلة «{t['milestone']}» · الأسبوع {t['due_week']}") for t in tasks]
     body = (
         _h(f"{first}، تذكير بمهامك هذا الأسبوع", f"«{req['project_title']}» · الأسبوع {week}")
-        + _p("مهامك التالية ضمن مرحلة اقترب موعدها وأقل من نصف مهامها منجز. إذا كان هناك ما يعيقك، ردّ على هذه "
+        + _p("مهامك التالية ضمن مرحلة اقترب موعدها، وبالسرعة الحالية قد لا تكتمل في وقتها. إذا كان هناك ما يعيقك، ردّ على هذه "
              "الرسالة أو اكتب تعليقًا على المهمة في GitHub ليتدخل المشرف مبكرًا.")
         + _section("مهامك المفتوحة", _list(items))
         + _button("افتح مهامك", (repo.get("html_url") or "") + "/issues" if repo.get("html_url") else None))

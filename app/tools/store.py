@@ -102,6 +102,18 @@ def esco_map() -> dict[str, list[str]]:
         return {r["skill_id"]: [u for u in (r.get("esco_uri") or "").split("|") if u] for r in csv.DictReader(f)}
 
 
+@functools.lru_cache(maxsize=1)
+def onet_map() -> dict[str, dict]:
+    """skill_id -> O*NET 30.0 Technology Skills entry {name, code (UNSPSC commodity), hot, occupations}."""
+    out = {}
+    with open(DATA_DIR / "esco_skills.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("onet_tech"):
+                name, code, hot, n = (r["onet_tech"].split("|") + ["", "", "", "0"])[:4]
+                out[r["skill_id"]] = {"name": name, "code": code, "hot": hot == "hot", "occupations": int(n or 0)}
+    return out
+
+
 def seed(force: bool = False) -> dict[str, int]:
     """Load data/students.json and data/esco_skills.csv into SQLite."""
     init_db()

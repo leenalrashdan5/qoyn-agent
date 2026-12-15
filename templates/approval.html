@@ -118,12 +118,13 @@
       {% set sk = run.state.skills or [] %}
       {% if sk %}
       <div>
-        <div class="eyebrow">المهارات المطلوبة ومرجعها في تصنيف ESCO الأوروبي للمهارات</div>
+        <div class="eyebrow">المهارات المطلوبة ومرجعها في المعايير المفتوحة: ESCO للمهارات المهنية، وO*NET للأدوات والتقنيات</div>
         <ul class="esco-list small">
         {% for k in sk %}
           <li><span>{{ k.label }}{% if k.importance == 'critical' %} <span class="muted">(أساسية)</span>{% endif %}</span>
             {% if k.esco %}{% for u in k.esco %}<a class="tiny" href="{{ u }}" target="_blank" rel="noopener" title="{{ u }}">ESCO {{ u.rsplit('/', 1)[1][:8] }} ↗</a>{% endfor %}
-            {% else %}<span class="tiny muted">لا مقابل دقيق في ESCO</span>{% endif %}</li>
+            {% elif k.onet %}<span class="tiny" title="O*NET 30.0 Technology Skills · UNSPSC {{ k.onet.code }} · مذكورة في {{ k.onet.occupations }} مهنة">O*NET · {{ k.onet.name }} · {{ k.onet.code }}{% if k.onet.hot %} · <b>Hot Technology</b>{% endif %}</span>
+            {% else %}<span class="tiny muted">تقنية أحدث من التصنيفين</span>{% endif %}</li>
         {% endfor %}
         </ul>
       </div>

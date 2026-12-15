@@ -23,12 +23,18 @@ from .tools.mailer import MailError
 
 RISK_WEEKS_LEFT = 1      # "one week left ..."
 RISK_DONE_RATIO = 0.5    # "... and fewer than half of its tasks closed"
-STATUS_AR = {"done": "مكتملة", "on_track": "على المسار", "at_risk": "في خطر", "late": "متأخرة", "upcoming": "لم تبدأ"}
+STATUS_AR = {"done": "مكتملة", "on_track": "على المسار", "watch": "تحتاج متابعة", "at_risk": "في خطر", "late": "متأخرة",
+             "upcoming": "لم تبدأ"}
 
 
 # ---------------------------------------------------------------- the rule (pure, also used by the evaluation)
 
-def milestone_status(total: int, closed: int, due_week: int, week: int, ratio: float = RISK_DONE_RATIO) -> str:
+def milestone_status(total: int, closed: int, due_week: int, week: int, ratio: float = RISK_DONE_RATIO,
+                     start_week: int | None = None) -> str:
+    """Two signals, two responses.
+    at_risk: the proposal's rule (one week left and fewer than half closed) -> reminders + supervisor alert.
+    watch:   the pace so far (closed per week since the milestone started) does not reach the total by the due
+             week -> a gentle reminder to the students only, so the supervisor is not alerted on weak signals."""
     if total and closed >= total:
         return "done"
     left = due_week - week
@@ -36,20 +42,25 @@ def milestone_status(total: int, closed: int, due_week: int, week: int, ratio: f
         return "late"
     if left <= RISK_WEEKS_LEFT and closed / max(total, 1) < ratio:
         return "at_risk"
+    if start_week is not None and left <= RISK_WEEKS_LEFT:
+        pace = closed / max(week - start_week, 1)
+        if closed + pace * left < total:
+            return "watch"
     return "on_track"
 
 
 def assess(plan_milestones: list[dict], issues: list[dict], states: dict[int, dict], week: int) -> dict:
     """plan_milestones: the approved plan; issues: the created issues (number, key, assignee_id, milestone)."""
-    rows, open_risky = [], {}
-    for ms in plan_milestones:
+    rows, open_risky, start = [], {}, 0
+    for ms in sorted(plan_milestones, key=lambda m: m["due_week"]):
         mine = [i for i in issues if i.get("milestone") == ms["title"]]
         closed = [i for i in mine if states.get(i["number"], {}).get("state") == "closed"]
-        status = milestone_status(len(mine), len(closed), ms["due_week"], week)
+        status = milestone_status(len(mine), len(closed), ms["due_week"], week, start_week=start)
+        start = ms["due_week"]
         rows.append({"title": ms["title"], "due_week": ms["due_week"], "total": len(mine), "closed": len(closed),
                      "pct": round(100 * len(closed) / max(len(mine), 1)), "status": status,
                      "status_ar": STATUS_AR[status]})
-        if status in ("at_risk", "late"):
+        if status in ("watch", "at_risk", "late"):
             for i in mine:
                 if states.get(i["number"], {}).get("state") != "closed":
                     open_risky.setdefault(i["assignee_id"], []).append(
@@ -59,7 +70,8 @@ def assess(plan_milestones: list[dict], issues: list[dict], states: dict[int, di
     closed = sum(r["closed"] for r in rows)
     return {"week": week, "milestones": rows, "overall_pct": round(100 * closed / max(total, 1)),
             "closed": closed, "total": total, "at_risk": [r["title"] for r in rows if r["status"] == "at_risk"],
-            "late": [r["title"] for r in rows if r["status"] == "late"], "reminders_for": open_risky}
+            "late": [r["title"] for r in rows if r["status"] == "late"],
+            "watch": [r["title"] for r in rows if r["status"] == "watch"], "reminders_for": open_risky}
 
 
 def current_week(state: dict) -> int:
@@ -128,7 +140,7 @@ def run_weekly(run_id: str, week: int, by: str) -> dict:
             try:
                 github.comment_issue(run_id, repo["full_name"], t["number"],
                                      f"⏰ تذكير من وكيل QOYN (الأسبوع {week}): هذه المهمة ضمن مرحلة «{t['milestone']}» "
-                                     f"المستحقة في الأسبوع {t['due_week']}، وهي مصنفة «في خطر». المسؤول: {m['name']}.")
+                                     f"المستحقة في الأسبوع {t['due_week']}. المسؤول: {m['name']}.")
                 comments += 1
             except GitHubError:
                 pass
@@ -203,3 +215,35 @@ def add_work_evidence(run_id: str, state: dict) -> list[dict]:
     audit.log(run_id, "agent", "work_evidence_added",
               {"students": [a["id"] for a in added], "evidence_ref": url})
     return added
+
+
+# ---------------------------------------------------------------- automatic weekly follow-up
+
+def due_runs() -> list[tuple[str, int]]:
+    """Running projects whose current week (from the approval date) has not been checked yet.
+    Week 1 is skipped: nothing can be at risk on the first day."""
+    out = []
+    for row in store.list_runs(limit=500):
+        if row.get("status") != "done":
+            continue
+        r = store.get_run(row["id"]) or {}
+        st = r.get("state") or {}
+        if r.get("status") != "done" or not st.get("repo") or st.get("acceptance") or st.get("kind") == "person":
+            continue
+        week = current_week(st)
+        done = {t.get("week") for t in st.get("tracking", []) if not t.get("simulated")}
+        if week >= 2 and week not in done:
+            out.append((r["id"], week))
+    return out
+
+
+def scheduler_loop(interval_s: int) -> None:
+    """Background loop: every interval, run the weekly check for projects that reached a new week."""
+    import time as _t
+    while True:
+        _t.sleep(interval_s)
+        for run_id, week in due_runs():
+            try:
+                run_weekly(run_id, week, "الجدولة التلقائية")
+            except Exception as e:  # one failing project must not stop the others
+                audit.log(run_id, "agent", "weekly_check_failed", {"week": week, "error": str(e)[:300]})

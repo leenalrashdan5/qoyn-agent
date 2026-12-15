@@ -52,12 +52,13 @@ def _post(model: str, body: dict) -> requests.Response:
                          headers={"x-goog-api-key": settings.gemini_api_key})
 
 
-def _call(prompt: str, system: str, temperature: float, run_id: str | None, operation: str) -> str:
+def _call(prompt: str, system: str, temperature: float, run_id: str | None, operation: str,
+          extra_parts: list[dict] | None = None) -> str:
     if not settings.tool_status()["gemini"]["ok"]:
         raise LLMError("مفتاح Gemini غير مضبوط. أضيفي GEMINI_API_KEY في ملف .env ثم أعيدي تشغيل الخادم.")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "contents": [{"role": "user", "parts": [{"text": prompt}] + (extra_parts or [])}],
         "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
     }
     models = [settings.gemini_model] + [m for m in FALLBACK_MODELS if m != settings.gemini_model]
@@ -138,3 +139,23 @@ def generate_json(prompt: str, *, system: str, run_id: str | None, operation: st
                       f"Previous reply:\n{text[:3000]}\n\nReturn ONLY corrected JSON that follows the schema exactly.")
             text = _call(repair, system, 0.0, run_id, f"{operation} · repair")
     raise LLMError("unreachable")
+
+
+TRANSCRIBE_SYSTEM = """You transcribe a short voice note for a form. The speaker is describing either a software project
+their business needs, or themselves as a student/graduate looking for work. Write exactly what was said, in the
+language and dialect it was spoken (Jordanian or other Arabic dialect stays dialect, Modern Standard Arabic stays MSA,
+English stays English, mixed speech stays mixed; technical terms like React or Flutter in Latin letters). Do not
+translate, summarise, answer or add anything. Light punctuation only. If there is no intelligible speech, return an
+empty text.
+Return JSON: {"text": "..."}"""
+
+
+def transcribe(audio: bytes, mime: str) -> str:
+    """Gemini audio understanding: a recorded voice note to text, keeping the speaker's dialect."""
+    import base64
+    part = {"inline_data": {"mime_type": mime, "data": base64.b64encode(audio).decode("ascii")}}
+    text = _call("Transcribe this voice note.", TRANSCRIBE_SYSTEM, 0.0, None, "transcribe_voice", [part])
+    try:
+        return str(_extract_json(text).get("text", "")).strip()
+    except (json.JSONDecodeError, ValueError, AttributeError):
+        return text.strip().strip('"')

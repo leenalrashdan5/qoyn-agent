@@ -416,11 +416,19 @@ def act_notify_project(ctx: Ctx) -> Result:
         lines += ["**الدليل (قرأه الوكيل من GitHub العام بموافقته):**"]
         lines += [f"- {c['label']}: {c['why']} — {c['url']}" for c in confirmed[:5]]
     lines += ["", "_أُنشئت هذه المهمة تلقائيًا من وكيل QOYN بعد موافقة صاحب المشروع._"]
+    user = ctx.state.get("github_user") if confirmed else None
+    invited = False
+    if user:
+        try:
+            invited = github.invite_collaborator(ctx.run_id, m["repo"], user)
+        except GitHubError:
+            invited = False
     try:
         issue = github.create_issue(ctx.run_id, m["repo"], f"عضو جديد: {name} يسدّ {', '.join(c['label'] for c in m['closes'])[:60]}",
-                                    "\n".join(lines), None, [])
+                                    "\n".join(lines), None, [], assignees=[user] if user else None)
     except GitHubError as e:
         raise ActionError(str(e)) from e
+    ctx.state["placement_github"] = {"user": user, "invited": invited, "assigned": bool(issue.get("assignees"))}
     ctx.state["placement_issue"] = {"number": issue.get("number"), "html_url": issue.get("html_url")}
     # The project run remembers who joined it (shown on its result page; used to avoid double placement).
     target = store.get_run(m["run_id"])
@@ -428,11 +436,23 @@ def act_notify_project(ctx: Ctx) -> Result:
         tst = target["state"]
         tst.setdefault("joined_members", []).append({"id": ctx.state["person_id"], "name": name,
                                                      "closes": [c["label"] for c in m["closes"]],
+                                                     "closes_ids": [c["skill_id"] for c in m["closes"]],
                                                      "issue": issue.get("html_url"), "via_run": ctx.run_id,
                                                      "ts": store.now_iso()})
+        crit = [k["skill_id"] for k in tst.get("skills", []) if k["importance"] == "critical"]
+        prep = set((tst.get("workshop") or {}).get("skills", []))
+        have = {c["skill_id"] for mb in tst.get("team", {}).get("team", []) for c in mb["covers"]} - prep
+        have |= {x for j in tst["joined_members"] for x in j.get("closes_ids", [])}
+        if crit:
+            tst["coverage_after_join"] = round(100 * sum(1 for k in crit if k in have) / len(crit), 1)
         store.update_run(m["run_id"], state=tst)
         audit.log(m["run_id"], "agent", "member_joined", {"id": ctx.state["person_id"], "via_run": ctx.run_id})
-    return Result({"issue": issue.get("html_url")}, headline=f"فُتحت مهمة تعريفية في مستودع المشروع: #{issue.get('number')}")
+    extra = ""
+    if user:
+        extra = (" ودُعي حسابه على GitHub للمستودع" if invited else "") + \
+                ("، والمهمة مُسندة لحسابه" if issue.get("assignees") else "")
+    return Result({"issue": issue.get("html_url"), "github": ctx.state["placement_github"]},
+                  headline=f"فُتحت مهمة تعريفية في مستودع المشروع: #{issue.get('number')}{extra}")
 
 
 def act_send_person_email(ctx: Ctx) -> Result:

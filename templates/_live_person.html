@@ -81,7 +81,7 @@
     <div class="status neutral"><div class="ic">✎</div><div class="grow"><h2>نحتاج تعريفًا أوضح</h2><p>{{ run.status_detail }}</p></div>
       <a class="btn" href="/join">عدّل</a></div>
   {% else %}
-    <div class="status info"><div class="ic"><span class="spinner"></span></div>
+    <div class="status info thinking-card"><div class="ic orb-ic"><span class="orb sm live"></span></div>
       <div class="grow"><h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ كلامك ويبني خطة خاصة فيك…{% endif %}</h2>
         <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا.{% endif %}</p></div></div>
   {% endif %}

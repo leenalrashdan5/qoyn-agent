@@ -2,6 +2,7 @@
 {% block title %}قدّم نفسك{% endblock %}
 {% block body %}
 <section class="hero">
+  <div class="orb-stage" aria-hidden="true"><span class="orb lg"></span></div>
   <span class="badge brand">للطلاب والخريجين</span>
   <h1 style="margin-top:16px">احكِ عن حالك بكلامك، والوكيل يوصلك لمشروع حقيقي عند شركة صغيرة</h1>
   <p>ما في استمارات ولا تقديم ورا تقديم. الوكيل يفهم شو بتعرف، يتأكد من شغلك على GitHub إذا بدك، وبيدوّر لك على مشروع جارٍ محتاجك. وإذا ما في، بيحكيلك بالزبط شو ناقصك، وبيرشّحك لحاله أول ما توصل شركة محتاجتك.</p>
@@ -12,6 +13,7 @@
   {% if error %}<div class="note danger" style="margin:8px 8px 0"><span class="ic">!</span><div>{{ error }}</div></div>{% endif %}
   <label class="sr" for="about">عرّف عن نفسك</label>
   <textarea name="about" id="about" required placeholder="مثال: أنا خريج هندسة برمجيات، بشتغل React وNode.js من سنتين، عملت متجر صغير لمحل أهلي، وفاضي حوالي 15 ساعة بالأسبوع.">{{ about }}</textarea>
+  <div class="voice-status" id="vs-about" aria-live="polite">أو اضغط الميكروفون واحكِ بصوتك، بالعامية أو الفصحى أو الإنجليزي.</div>
   <div class="grid g-2" style="gap:12px;padding:0 8px 8px">
     <div><label class="lbl" for="gh">حسابك على GitHub (اختياري)</label>
       <input type="text" id="gh" name="github" value="{{ github }}" maxlength="39" placeholder="username" dir="ltr" autocomplete="off"></div>
@@ -25,7 +27,8 @@
     <input type="email" id="nm" name="notify_email" value="{{ notify_email }}" maxlength="120" dir="ltr" placeholder="you@example.com" autocomplete="email">
   </div>
   <div class="bar">
-    <span class="tiny muted">بالعربي أو العامية أو الإنجليزي · لا تكتب رقم هاتف أو عنوان</span>
+    <button type="button" class="mic" data-voice data-target="about" data-status="vs-about" aria-pressed="false" title="سجّل بصوتك" aria-label="سجّل بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+    <span class="tiny muted grow">بالعربي أو العامية أو الإنجليزي · لا تكتب رقم هاتف أو عنوان</span>
     <button class="btn primary lg" type="submit" {% if not tools.gemini.ok %}disabled{% endif %}>أرسل ←</button>
   </div>
 </form>
@@ -45,6 +48,7 @@
 </section>
 {% endblock %}
 {% block scripts %}
+<script src="/static/voice.js" defer></script>
 <script>
 document.querySelectorAll('.ex[data-text]').forEach(b => b.addEventListener('click', () => {
   const t = document.getElementById('about'); t.value = b.dataset.text; t.focus();

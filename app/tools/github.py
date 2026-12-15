@@ -119,8 +119,10 @@ def create_milestone(run_id: str, full_name: str, title: str, description: str, 
 
 
 def create_issue(run_id: str, full_name: str, title: str, body: str, milestone: int | None,
-                 labels: list[str]) -> dict:
+                 labels: list[str], assignees: list[str] | None = None) -> dict:
     payload = {"title": title[:250], "body": body[:60000], "labels": labels[:5]}
+    if assignees:
+        payload["assignees"] = assignees[:10]
     if milestone:
         payload["milestone"] = milestone
     r = _req("POST", f"/repos/{full_name}/issues", run_id, "create issue", json=payload)
@@ -128,7 +130,15 @@ def create_issue(run_id: str, full_name: str, title: str, body: str, milestone: 
         raise _fail(r, "إنشاء المهمة (issue)")
     d = r.json()
     time.sleep(0.4)  # stay well below GitHub's secondary rate limit for content creation
-    return {"number": d["number"], "html_url": d["html_url"], "title": d["title"]}
+    return {"number": d["number"], "html_url": d["html_url"], "title": d["title"],
+            "assignees": [a["login"] for a in d.get("assignees") or []]}
+
+
+def invite_collaborator(run_id: str, full_name: str, username: str) -> bool:
+    """Invite a member to the project repository (push access). GitHub sends them the invitation itself."""
+    r = _req("PUT", f"/repos/{full_name}/collaborators/{username}", run_id, "invite collaborator",
+             json={"permission": "push"})
+    return r.status_code in (201, 204)
 
 
 def verify_repo(run_id: str, full_name: str) -> dict:

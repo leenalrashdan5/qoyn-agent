@@ -7,13 +7,15 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from urllib.parse import quote
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import uvicorn
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -23,7 +25,7 @@ from . import actions, audit, executor, planner, tracking, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
 from .tools import github as github_tool
-from .tools import mailer, store
+from .tools import llm, mailer, store
 
 app = FastAPI(title="QOYN Agent", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -43,7 +45,8 @@ EVENT_AR = {
     "clarification_requested": "سؤال توضيحي للشركة", "clarification_answered": "إجابة الشركة",
     "paused_for_clarification": "توقف بانتظار الإجابة", "paused_for_confirmation": "توقف بانتظار تأكيد المتطلبات",
     "requirements_confirmed": "✅ تأكيد المتطلبات (موافقة 1)",
-    "weekly_check_requested": "طلب متابعة أسبوعية", "weekly_check_done": "الوكيل أنهى المتابعة الأسبوعية",
+    "weekly_check_requested": "طلب متابعة أسبوعية", "weekly_check_failed": "تعذّرت المتابعة الأسبوعية التلقائية",
+    "workshop_scheduled": "جدولة جلسات أسبوع التجهيز", "weekly_check_done": "الوكيل أنهى المتابعة الأسبوعية",
     "delivery_accepted": "✅ قبول التسليم (موافقة 3)", "work_evidence_added": "إضافة دليل العمل لملفات الطلاب", "paused_for_approval": "توقف بانتظار الموافقة",
     "profile_submitted": "تقديم شخص لنفسه (بوابة الأفراد)", "github_evidence_read": "قراءة GitHub العام والتحقق من المهارات",
     "added_to_pool": "إضافة لمجمّع المواهب", "placement_approved": "✅ موافقة صاحب المشروع على الضم",
@@ -138,6 +141,37 @@ def index(request: Request, error: str = "", brief: str = ""):
                  error=error, brief=brief, notify_email="", screen=1)
 
 
+VOICE_MAX_BYTES = 4 * 1024 * 1024      # ~2 minutes of 16 kHz mono WAV
+VOICE_TYPES = {"audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/aac"}
+_voice_times: list[float] = []
+
+
+@app.post("/voice")
+async def voice(audio: UploadFile = File(...)):
+    """Voice input: the browser records, Gemini transcribes (dialect kept), the text goes back into the box
+    for the person to read and edit before sending. The audio is not stored."""
+    now = time.time()
+    _voice_times[:] = [t for t in _voice_times if now - t < 3600]
+    if len(_voice_times) >= settings.runs_per_hour * 3:
+        return JSONResponse({"error": "وصلنا الحد المسموح للتسجيلات في هذه الساعة. اكتب النص بدل ذلك."}, status_code=429)
+    mime = (audio.content_type or "").split(";")[0].strip().lower()
+    if mime not in VOICE_TYPES:
+        return JSONResponse({"error": "صيغة الصوت غير مدعومة."}, status_code=415)
+    data = await audio.read(VOICE_MAX_BYTES + 1)
+    if len(data) > VOICE_MAX_BYTES:
+        return JSONResponse({"error": "التسجيل أطول من المسموح (دقيقتان)."}, status_code=413)
+    if len(data) < 2000:
+        return JSONResponse({"error": "التسجيل قصير جدًا، حاول مرة أخرى."}, status_code=400)
+    _voice_times.append(now)
+    try:
+        text = await run_in_threadpool(llm.transcribe, data, "audio/wav" if mime == "audio/x-wav" else mime)
+    except llm.LLMError as e:
+        return JSONResponse({"error": str(e)}, status_code=502)
+    if not text:
+        return JSONResponse({"error": "لم نسمع كلامًا واضحًا، حاول مرة أخرى بصوت أقرب للميكروفون."}, status_code=422)
+    return {"text": text[:4000]}
+
+
 @app.post("/runs")
 def create_run(request: Request, brief: str = Form(""), notify_email: str = Form("")):
     text = (brief or "").strip()
@@ -166,7 +200,7 @@ def create_run(request: Request, brief: str = Form(""), notify_email: str = Form
 # ------------------------------------------------------------------ individuals (second entry point, same track)
 
 JOIN_EXAMPLES = [  # synthetic people written for testing
-    {"title": "مطوّرة عقود ذكية", "text": "اسمي لين، خريجة أنظمة معلومات، بكتب عقود ذكية بـ Solidity من سنة، وعملت مشروع توثيق "
+    {"title": "مطوّرة عقود ذكية", "text": "اسمي سلمى، خريجة أنظمة معلومات، بكتب عقود ذكية بـ Solidity من سنة، وعملت مشروع توثيق "
                                          "شهادات على Ethereum، وبعرف JavaScript وNode.js. فاضية حوالي 12 ساعة بالأسبوع."},
     {"title": "Frontend graduate", "text": "I'm Omar, a fresh CS graduate. I build websites with React and Tailwind, did two freelance "
                                            "landing pages and a small booking site. About 15 hours a week."},
@@ -441,6 +475,20 @@ def prepare() -> None:
         counts = store.seed()
         print(f"[qoyn] seeded database: {counts['students']} synthetic students, {counts['skills']} skills")
     store.ensure_history()
+
+
+_scheduler_started = False
+
+
+@app.on_event("startup")
+def start_scheduler() -> None:
+    """Weekly follow-up without a button: a daemon thread checks every AUTO_WEEKLY_MINUTES."""
+    global _scheduler_started
+    if settings.auto_weekly_minutes > 0 and not _scheduler_started:
+        import threading
+        _scheduler_started = True
+        threading.Thread(target=tracking.scheduler_loop, args=(settings.auto_weekly_minutes * 60,),
+                         daemon=True, name="weekly-scheduler").start()
 
 
 def main() -> None:

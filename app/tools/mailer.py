@@ -150,10 +150,11 @@ def send_batch(run_id: str, messages: list[dict]) -> list[dict]:
             msg["Message-ID"] = make_msgid(domain="qoyn.agent")
             msg.set_content(text)
             msg.add_alternative(html, subtype="html")
-            att = m.get("attachment")
-            if att and Path(att).exists():
-                msg.add_attachment(Path(att).read_bytes(), maintype="application", subtype="pdf",
-                                   filename=Path(att).name)
+            for att in [m.get("attachment"), *(m.get("attachments") or [])]:
+                if att and Path(att).exists():
+                    kind = ("text", "calendar") if att.endswith(".ics") else ("application", "pdf")
+                    msg.add_attachment(Path(att).read_bytes(), maintype=kind[0], subtype=kind[1],
+                                       filename=Path(att).name)
             t1 = time.monotonic()
             try:
                 refused = server.send_message(msg)

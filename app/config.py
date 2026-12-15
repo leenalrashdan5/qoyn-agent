@@ -48,6 +48,8 @@ class Settings:
     host: str = _env("HOST", "127.0.0.1")  # set 0.0.0.0 when hosting (e.g. Render)
     runs_per_hour: int = int(_env("RUNS_PER_HOUR", "30") or 30)  # protects a public demo from abuse
     timezone: str = _env("APP_TIMEZONE", "Asia/Amman")
+    # Automatic weekly follow-up: how often the scheduler looks for projects that reached a new week (0 = off).
+    auto_weekly_minutes: int = int(_env("AUTO_WEEKLY_MINUTES", "60") or 0)
 
     def tool_status(self) -> dict[str, dict]:
         """Which external tools are configured (never exposes the secret values)."""

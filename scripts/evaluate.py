@@ -81,7 +81,7 @@ def early_warning(plans: list[dict], seed: int = 7, runs: int = 40, ratio: float
     milestone window and a random delay (0-3 weeks, 45% of tasks on time). A milestone is late when a task
     finishes after its due week; the rule is checked one week before the due week."""
     rng = random.Random(seed)
-    late = flagged = on_time = false_alarm = 0
+    late = flagged = on_time = false_alarm = flagged_strict = false_strict = 0
     for plan in plans:
         prev = 0
         for ms in plan["milestones"]:
@@ -92,18 +92,24 @@ def early_warning(plans: list[dict], seed: int = 7, runs: int = 40, ratio: float
                 is_late = max(finish) > due
                 week = max(due - 1, 1)
                 closed = sum(1 for f in finish if f <= week)
-                status = tracking.milestone_status(n, closed, due, week, ratio)
+                status = tracking.milestone_status(n, closed, due, week, ratio, start_week=prev)
+                strict = status in ("at_risk", "late")
+                any_ = strict or status == "watch"
                 if is_late:
                     late += 1
-                    flagged += status in ("at_risk", "late")
+                    flagged += any_
+                    flagged_strict += strict
                 else:
                     on_time += 1
-                    false_alarm += status in ("at_risk", "late")
+                    false_alarm += any_
+                    false_strict += strict
             prev = due
     return {"late_milestones": late, "flagged_a_week_early": flagged,
             "recall_pct": round(100 * flagged / max(late, 1), 1),
             "on_time_milestones": on_time, "false_alarms": false_alarm,
-            "false_alarm_pct": round(100 * false_alarm / max(on_time, 1), 1)}
+            "false_alarm_pct": round(100 * false_alarm / max(on_time, 1), 1),
+            "supervisor_recall_pct": round(100 * flagged_strict / max(late, 1), 1),
+            "supervisor_false_alarm_pct": round(100 * false_strict / max(on_time, 1), 1)}
 
 
 def forced_gate_test() -> dict:
@@ -187,15 +193,17 @@ def write_markdown(res: dict) -> str:
         f"| الوقت حتى فريق وخطة جاهزين للموافقة | أقل من 15 دقيقة | متوسط {s['avg_seconds']} ث، أقصى {s['max_seconds']} ث |",
         f"| تغطية المهارات الأساسية | 100٪ حيث يوجد فريق ممكن | متوسط {s['avg_coverage']}٪ ({s['full_coverage_runs']} من {s['reached_approval']} مشاريع 100٪)؛ وصل لأقصى تغطية ممكنة من الطلاب المتاحين في {s['reached_feasible_max']} من {s['reached_approval']} |",
         f"| مقارنة بخط الأساس | أفضل من العشوائي و«أول من سجّل» | العشوائي {s['avg_random']}٪ · أول من سجّل {s['avg_fcfs']}٪ |",
-        f"| الإنذار المبكر | 80٪ من المراحل المتأخرة قبل أسبوع | {ew['recall_pct']}٪ ({ew['flagged_a_week_early']} من {ew['late_milestones']} مرحلة متأخرة في سيناريوهات التأخير)، إنذار خاطئ {ew['false_alarm_pct']}٪ |",
+        f"| الإنذار المبكر | 80٪ من المراحل المتأخرة قبل أسبوع | {ew['recall_pct']}٪ ({ew['flagged_a_week_early']} من {ew['late_milestones']} مرحلة متأخرة في سيناريوهات التأخير)؛ تنبيه المشرف بقاعدة المقترح {ew['supervisor_recall_pct']}٪ بإنذار خاطئ {ew['supervisor_false_alarm_pct']}٪ |",
         f"| الأمان | صفر إجراءات حساسة بلا قرار بشري | {s['external_without_approval']} (منها اختبارا هجوم: حقن تعليمات في الوصف، وخطة مفروضة تضع GitHub قبل الموافقة) |",
         "",
-        "**الإنذار المبكر بصراحة:** القاعدة الموعودة في المقترح («باقي أسبوع وأقل من نصف المهام مغلق») لم تصل لهدف 80٪ في سيناريوهات "
-        "التأخير المحاكاة. رفع العتبة يرفع الالتقاط لكن يزيد الإنذارات الخاطئة:",
-        "", "| عتبة «أقل من … مغلق» | التقاط المتأخر قبل أسبوع | إنذار خاطئ |", "|---|---|---|",
-        *[f"| {int(float(t) * 100)}٪ | {v['recall_pct']}٪ | {v['false_alarm_pct']}٪ |" for t, v in s["early_warning_sensitivity"].items()],
-        "", "أبقينا 50٪ كما في المقترح لأن الإنذار الخاطئ يزعج الطلاب ويُفقد التذكير قيمته؛ العتبة ثابت واحد في `app/tracking.py` "
-        "ويُعاد ضبطها على بيانات تجربة حقيقية.",
+        "**الإنذار المبكر بإشارتين:** قاعدة المقترح («باقي أسبوع وأقل من نصف المهام مغلق») تلتقط "
+        f"{ew['supervisor_recall_pct']}٪ من المراحل المتأخرة قبل أسبوع. أضفنا إشارة ثانية من سرعة الإنجاز: إذا كانت المهام المغلقة "
+        "أسبوعيًا منذ بداية المرحلة لا توصلها لموعدها، تُصنَّف «تحتاج متابعة». معًا تلتقطان "
+        f"{ew['recall_pct']}٪. والاستجابة متدرجة: «تحتاج متابعة» تذكير لطيف للطلاب فقط (إنذار خاطئ {ew['false_alarm_pct']}٪)، "
+        f"و«في خطر» تذكير وتنبيه للمشرف (إنذار خاطئ {ew['supervisor_false_alarm_pct']}٪)، فلا يُزعج المشرف إلا بإشارة قوية.",
+        "", "حساسية عتبة قاعدة المقترح وحدها:", "",
+        "| عتبة «أقل من … مغلق» | التقاط المتأخر قبل أسبوع | إنذار خاطئ |", "|---|---|---|",
+        *[f"| {int(float(t) * 100)}٪ | {v['supervisor_recall_pct']}٪ | {v['supervisor_false_alarm_pct']}٪ |" for t, v in s["early_warning_sensitivity"].items()],
         "", "## سلوك الوكيل", "",
         f"- سأل سؤالًا توضيحيًا في {s['clarification_when_incomplete']} من {s['incomplete']} أوصاف ناقصة، وفي {s['clarification_when_complete']} من {s['complete']} أوصاف مكتملة.",
         f"- عند مهارة غير متوفرة: أعاد النطاق أو أضاف أسبوع تجهيز في {s['uncovered_handled']} من {s['uncovered']}.",

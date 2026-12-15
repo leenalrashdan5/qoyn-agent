@@ -17,6 +17,7 @@
   <section class="card impact" style="margin-top:20px">
     <div class="row" style="gap:28px;flex-wrap:wrap;align-items:center">
       <div class="num"><b>{{ tm.critical_coverage | int }}٪</b><span>من المهارات الأساسية لمشروعك يغطيها فريقك</span></div>
+      {% if s.coverage_after_join is defined %}<div class="num"><b>{{ s.coverage_after_join | int }}٪</b><span>بعد انضمام {{ (s.joined_members | last).name }} من بوابة الأفراد</span></div>{% endif %}
       <div class="num dim"><b>{{ tm.baselines.random_avg_critical_coverage | int }}٪</b><span>لو اخترنا عشوائيًا من نفس الطلاب</span></div>
       {% if measured %}<p class="small muted grow" style="min-width:240px">وعلى {{ measured.projects }} مشاريع قسناها بنفس الطريقة: متوسط <b>{{ measured.coverage }}٪</b> مقابل {{ measured.random }}٪ للاختيار العشوائي و{{ measured.fcfs }}٪ لـ«أول من سجّل». (النتائج كاملة في <code>docs/RESULTS.md</code>)</p>{% endif %}
     </div>
@@ -97,7 +98,7 @@
   {% set reps = s.tracking or [] %}
   <section class="card" id="tracking" style="margin-top:20px">
     <div class="card-h">
-      <div><h3>المتابعة الأسبوعية</h3><p>يقرأ الوكيل حالة المهام من GitHub. إذا بقي لمرحلة أسبوع أو أقل وأقل من نصف مهامها منجز، يذكّر الطلاب المعنيين ويُنبّه المشرف ويرسل لك تقريرًا.</p></div>
+      <div><h3>المتابعة الأسبوعية</h3><p>يقرأ الوكيل حالة المهام من GitHub. إذا بقي لمرحلة أسبوع وأقل من نصف مهامها منجز، يذكّر الطلاب ويُنبّه المشرف؛ وإذا كانت سرعة الإنجاز لا توصلها لموعدها، يذكّر الطلاب مبكرًا. ويرسل لك تقريرًا. تعمل تلقائيًا مع بداية كل أسبوع، ويمكنك تشغيلها الآن لأي أسبوع لترى ما سيحدث.</p></div>
     </div>
     {% if request.query_params.get('track_err') %}<div class="note danger" style="margin-bottom:12px"><span class="ic">!</span><div>{{ request.query_params.get('track_err') }}</div></div>{% endif %}
     <form method="post" action="/runs/{{ run.id }}/weekly" class="row" style="gap:12px;align-items:flex-end" onsubmit="const b=this.querySelector('button');b.disabled=true;b.innerHTML='<span class=&quot;spinner&quot;></span> يتابع…'">
@@ -118,7 +119,7 @@
       {% for m in r.milestones %}
       <div>
         <div class="row between small"><span>{{ m.title }} <span class="muted tiny">· حتى الأسبوع {{ m.due_week }}</span></span>
-          <span class="badge {{ {'done':'ok','on_track':'brand','at_risk':'warn','late':'danger'}[m.status] }}" style="height:22px">{{ m.status_ar }} · {{ m.closed }}/{{ m.total }}</span></div>
+          <span class="badge {{ {'done':'ok','on_track':'brand','watch':'info','at_risk':'warn','late':'danger'}.get(m.status, 'brand') }}" style="height:22px">{{ m.status_ar }} · {{ m.closed }}/{{ m.total }}</span></div>
         <div class="meter {{ 'over' if m.status in ['late'] }}"><i style="width:{{ m.pct }}%"></i></div>
       </div>
       {% endfor %}

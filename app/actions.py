@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from . import audit, emails, matching
 from .config import ROOT
-from .tools import github, mailer, report, store
+from .tools import github, ics, mailer, report, store
 from .tools.llm import generate_json
 from .tools.mailer import MailError
 
@@ -209,7 +209,7 @@ Return JSON: {{"skills": [{{"skill_id": "...", "importance": "critical|nice", "r
         imp = "critical" if s.get("importance") == "critical" else "nice"
         skills.append({"skill_id": sid, "importance": imp, "label": ids[sid]["label_ar"],
                        "label_en": ids[sid]["label"], "reason": str(s.get("reason", ""))[:200],
-                       "esco": store.esco_map().get(sid, [])})
+                       "esco": store.esco_map().get(sid, []), "onet": store.onet_map().get(sid)})
     if not skills:
         raise ActionError("لم يتمكن الوكيل من ربط المتطلبات بأي مهارة من الكتالوج.")
     if not any(s["importance"] == "critical" for s in skills):
@@ -526,12 +526,22 @@ def act_send_invitations(ctx: Ctx) -> Result:
     prep = w if w.get("sessions") and not w.get("skipped") else None
     repo = ctx.state.get("repo", {})
     already = {e["tag"].lower() for e in ctx.state.get("emails", []) if e.get("ok")}
+    cal = None
+    if prep:
+        # The joint preparation sessions are scheduled now, after approval: concrete dates + a calendar file.
+        if not w.get("schedule"):
+            w["schedule"] = ics.schedule([x for x in w["sessions"] if isinstance(x, dict)])
+            audit.log(ctx.run_id, "agent", "workshop_scheduled",
+                      {"sessions": [{"topic": x["topic"], "start": x["start"]} for x in w["schedule"]]})
+        cal = ics.write(ctx.run_id, w.get("title") or "أسبوع التجهيز", req.get("project_title", ""),
+                        w["schedule"], repo.get("html_url", ""))
+        ctx.state["workshop"] = w
     msgs = []
     for m in team:
         if m["id"].lower() in already:
             continue
         mail = emails.invitation(req, m, team, ctx.state["task_plan"], repo, prep)
-        msgs.append({"tag": m["id"], "to_name": m["name"], **mail})
+        msgs.append({"tag": m["id"], "to_name": m["name"], **mail, "attachments": [cal] if cal else []})
     results = mailer.send_batch(ctx.run_id, msgs) if msgs else []
     ctx.state.setdefault("emails", [])
     ctx.state["emails"] = [e for e in ctx.state["emails"] if e.get("ok")] + results
