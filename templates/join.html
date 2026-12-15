@@ -5,6 +5,7 @@
   <span class="badge brand">للطلاب والخريجين</span>
   <h1 style="margin-top:16px">احكِ عن حالك بكلامك، والوكيل يوصلك لمشروع حقيقي عند شركة صغيرة</h1>
   <p>ما في استمارات ولا تقديم ورا تقديم. الوكيل يفهم شو بتعرف، يتأكد من شغلك على GitHub إذا بدك، وبيدوّر لك على مشروع جارٍ محتاجك. وإذا ما في، بيحكيلك بالزبط شو ناقصك، وبيرشّحك لحاله أول ما توصل شركة محتاجتك.</p>
+  <p class="small muted" style="margin-top:10px">جزء من <b>QOYN</b>، المنصة التي تؤهّل الطلاب لسوق العمل وتصلهم بمشاريع حقيقية لشركات صغيرة ومتوسطة.</p>
 </section>
 
 <form class="card composer" method="post" action="/join" id="joinForm">
@@ -18,6 +19,10 @@
       <input type="checkbox" name="consent" value="1" {% if consent %}checked{% endif %} style="width:auto;margin-top:4px">
       <span>أوافق أن يقرأ الوكيل حسابي العام على GitHub (المستودعات واللغات وعدد مساهماتي) ليتحقق من مهاراتي. لا يُطلب أي شيء خاص.</span>
     </label>
+  </div>
+  <div class="mailrow">
+    <label class="lbl" for="nm">بريدك لتصلك النتيجة (اختياري)</label>
+    <input type="email" id="nm" name="notify_email" value="{{ notify_email }}" maxlength="120" dir="ltr" placeholder="you@example.com" autocomplete="email">
   </div>
   <div class="bar">
     <span class="tiny muted">بالعربي أو العامية أو الإنجليزي · لا تكتب رقم هاتف أو عنوان</span>

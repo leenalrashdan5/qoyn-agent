@@ -1,8 +1,11 @@
 """SMTP e-mail: real messages sent through the configured SMTP server.
 
-The student pool is synthetic, so a student's address is mapped to the team's real
-test inbox with plus-addressing (inbox+s0042@domain). The message really leaves the
-server and can be opened in that inbox.
+The student pool is synthetic, so nobody real can receive a student's invitation. Two modes:
+* Tester mode: whoever starts a run on the demo may type their own address. Every e-mail of that run
+  (invitations, company summary, weekly reminders, the person's result) is delivered to that one address,
+  with a banner at the top saying who would receive it in production. Capped per run and per hour.
+* Otherwise: mapped to the team's test inbox with plus-addressing (inbox+s0042@domain).
+Either way the message really leaves the server and can be opened in a real inbox.
 """
 from __future__ import annotations
 
@@ -10,7 +13,10 @@ import smtplib
 import ssl
 import time
 from email.message import EmailMessage
-from email.utils import make_msgid
+from email.utils import formataddr, make_msgid
+import re
+import threading
+from collections import deque
 from pathlib import Path
 
 from ..config import settings
@@ -19,6 +25,64 @@ from . import store
 
 class MailError(Exception):
     pass
+
+
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
+MAX_PER_RUN = 30          # one run: invitations + company + a few weekly checks
+MAX_PER_HOUR = 120        # all tester addresses together
+_sent_lock = threading.Lock()
+_sent_hour: deque = deque()
+_sent_run: dict[str, int] = {}
+
+
+def valid_email(addr: str) -> bool:
+    return bool(EMAIL_RE.match(addr or "")) and ".." not in addr
+
+
+def mask(addr: str) -> str:
+    local, _, domain = (addr or "").partition("@")
+    return (local[:2] + "***@" + domain) if domain else ""
+
+
+def tester_address(run_id: str) -> str | None:
+    """The address the person who started this run typed, if any (never one read from a brief or a model)."""
+    run = store.get_run(run_id) if run_id else None
+    addr = ((run or {}).get("state") or {}).get("notify_email")
+    return addr if addr and valid_email(addr) else None
+
+
+def _quota_ok(run_id: str) -> bool:
+    with _sent_lock:
+        now = time.time()
+        while _sent_hour and now - _sent_hour[0] > 3600:
+            _sent_hour.popleft()
+        if len(_sent_hour) >= MAX_PER_HOUR or _sent_run.get(run_id, 0) >= MAX_PER_RUN:
+            return False
+        _sent_hour.append(now)
+        _sent_run[run_id] = _sent_run.get(run_id, 0) + 1
+        return True
+
+
+def real_recipient(tag: str, to_name: str) -> str:
+    t = tag.lower()
+    if t == "company":
+        return "صاحب الشركة"
+    if t == "supervisor":
+        return "المشرف الأكاديمي"
+    if t.startswith("p"):
+        return f"المتقدّم نفسه ({to_name})"
+    return f"الطالب {to_name} ({tag.upper()})"
+
+
+def _banner(tag: str, to_name: str) -> tuple[str, str]:
+    who = real_recipient(tag, to_name)
+    html = ('<div dir="rtl" style="max-width:600px;margin:16px auto 0;padding:12px 16px;background:#fffbeb;'
+            'border:1px solid #fcd34d;border-radius:10px;font-family:Tahoma,Arial,sans-serif;font-size:13px;'
+            'line-height:1.8;color:#78350f;text-align:right">'
+            f'<b>نسخة تجريبية من QOYN.</b> في التشغيل الحقيقي تُرسل هذه الرسالة إلى: <b>{who}</b>. '
+            'وصلتك أنت لأنك كتبت بريدك عند تجربة النموذج، وكل الأسماء فيها وهمية.</div>')
+    text = f"[نسخة تجريبية من QOYN] في التشغيل الحقيقي تُرسل هذه الرسالة إلى: {who}. وصلتك لأنك كتبت بريدك عند التجربة.\n\n"
+    return html, text
 
 
 def route_addresses(tag: str) -> list[str]:
@@ -60,17 +124,32 @@ def send_batch(run_id: str, messages: list[dict]) -> list[dict]:
     store.log_tool_call(run_id, "smtp", f"connect+login {settings.smtp_host}:{settings.smtp_port}", "ok",
                         int((time.monotonic() - t0) * 1000))
     results = []
+    tester = tester_address(run_id)
     try:
         for m in messages:
-            rcpts = route_addresses(m["tag"])
-            to = ", ".join(rcpts)
+            html, text = m["html"], m["text"]
+            if tester:
+                if not _quota_ok(run_id):
+                    store.log_tool_call(run_id, "smtp", f"send → {mask(tester)}", "limit", 0, "تجاوز حد الرسائل")
+                    results.append({"tag": m["tag"], "to": mask(tester), "to_name": m["to_name"], "subject": m["subject"],
+                                    "ok": False, "status": "تجاوز حد الرسائل التجريبية", "message_id": ""})
+                    continue
+                rcpts, shown = [tester], mask(tester)
+                b_html, b_text = _banner(m["tag"], m["to_name"])
+                i = html.find(">", html.find("<body")) + 1 if "<body" in html else 0
+                html, text = html[:i] + b_html + html[i:], b_text + text
+            else:
+                rcpts = route_addresses(m["tag"])
+                shown = ", ".join(rcpts)
+            to = shown
             msg = EmailMessage()
-            msg["From"] = settings.smtp_from or settings.smtp_user
+            sender = settings.smtp_from or settings.smtp_user
+            msg["From"] = sender if "<" in sender else formataddr(("QOYN", sender))
             msg["To"] = ", ".join(rcpts)
             msg["Subject"] = m["subject"]
             msg["Message-ID"] = make_msgid(domain="qoyn.agent")
-            msg.set_content(m["text"])
-            msg.add_alternative(m["html"], subtype="html")
+            msg.set_content(text)
+            msg.add_alternative(html, subtype="html")
             att = m.get("attachment")
             if att and Path(att).exists():
                 msg.add_attachment(Path(att).read_bytes(), maintype="application", subtype="pdf",

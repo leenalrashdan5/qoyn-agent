@@ -23,7 +23,7 @@ from . import actions, audit, executor, planner, tracking, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
 from .tools import github as github_tool
-from .tools import store
+from .tools import mailer, store
 
 app = FastAPI(title="QOYN Agent", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -72,6 +72,7 @@ def event_ar(e: str) -> str:
 
 
 templates.env.filters["localtime"] = localtime
+templates.env.filters["mask"] = mailer.mask
 templates.env.filters["memory_sentence"] = actions.memory_sentence
 templates.env.filters["event_ar"] = event_ar
 templates.env.filters["tojson_pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
@@ -124,12 +125,13 @@ async def http_error(request: Request, exc: StarletteHTTPException):
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, error: str = "", brief: str = ""):
     return _page(request, "index.html", briefs=sample_briefs(), runs=store.list_runs(), stats=store.pool_stats(),
-                 error=error, brief=brief, screen=1)
+                 error=error, brief=brief, notify_email="", screen=1)
 
 
 @app.post("/runs")
-def create_run(request: Request, brief: str = Form("")):
+def create_run(request: Request, brief: str = Form(""), notify_email: str = Form("")):
     text = (brief or "").strip()
+    mail = (notify_email or "").strip()
     error = ""
     letters = re.findall(r"[^\W\d_]", text)
     if not text:
@@ -138,14 +140,16 @@ def create_run(request: Request, brief: str = Form("")):
         error = f"الوصف قصير جدًا. اكتب جملة أو جملتين على الأقل عن المشروع ({MIN_BRIEF} حرفًا على الأقل)."
     elif len(text) > MAX_BRIEF:
         error = f"الوصف طويل جدًا ({len(text)} حرفًا). الحد الأقصى {MAX_BRIEF} حرف."
+    elif mail and not mailer.valid_email(mail):
+        error = "البريد الإلكتروني غير صحيح. اكتبه كاملًا مثل name@example.com أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
         error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاولي بعد قليل."
     elif not settings.tool_status()["gemini"]["ok"]:
         error = "مفتاح Gemini غير مضبوط في ملف .env؛ لا يمكن للوكيل التخطيط بدونه."
     if error:
         return _page(request, "index.html", briefs=sample_briefs(), runs=store.list_runs(), stats=store.pool_stats(),
-                     error=error, brief=text, screen=1)
-    run_id = executor.new_run(text)
+                     error=error, brief=text, notify_email=mail, screen=1)
+    run_id = executor.new_run(text, extra={"notify_email": mail} if mail else None)
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
@@ -164,12 +168,15 @@ JOIN_EXAMPLES = [  # synthetic people written for testing
 
 @app.get("/join", response_class=HTMLResponse)
 def join_page(request: Request):
-    return _page(request, "join.html", examples=JOIN_EXAMPLES, about="", github="", consent=False, error="", screen=0)
+    return _page(request, "join.html", examples=JOIN_EXAMPLES, about="", github="", consent=False, error="",
+                 notify_email="", screen=0)
 
 
 @app.post("/join")
-def join(request: Request, about: str = Form(""), github: str = Form(""), consent: str = Form("")):
+def join(request: Request, about: str = Form(""), github: str = Form(""), consent: str = Form(""),
+         notify_email: str = Form("")):
     text, user = (about or "").strip(), (github or "").strip().lstrip("@")
+    mail = (notify_email or "").strip()
     user = re.sub(r"^https?://(www\.)?github\.com/", "", user).strip("/")
     error = ""
     if len(text) < 15 or len(re.findall(r"[^\W\d_]", text)) < 10:
@@ -178,6 +185,8 @@ def join(request: Request, about: str = Form(""), github: str = Form(""), consen
         error = f"النص طويل جدًا. الحد الأقصى {MAX_BRIEF} حرف."
     elif user and not re.match(github_tool.USERNAME_RE, user):
         error = "اسم مستخدم GitHub غير صالح."
+    elif mail and not mailer.valid_email(mail):
+        error = "البريد الإلكتروني غير صحيح. اكتبه كاملًا مثل name@example.com أو اترك الحقل فارغًا."
     elif user and not consent:
         error = "لقراءة حسابك على GitHub نحتاج موافقتك (المربع تحت الحقل). أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
@@ -186,8 +195,9 @@ def join(request: Request, about: str = Form(""), github: str = Form(""), consen
         error = "مفتاح Gemini غير مضبوط؛ لا يمكن للوكيل التخطيط بدونه."
     if error:
         return _page(request, "join.html", examples=JOIN_EXAMPLES, about=text, github=user, consent=bool(consent),
-                     error=error, screen=0)
-    run_id = executor.new_run(text, kind="person", extra={"github_user": user or None, "consent": bool(consent and user)})
+                     error=error, notify_email=mail, screen=0)
+    run_id = executor.new_run(text, kind="person", extra={"github_user": user or None, "consent": bool(consent and user),
+                                                          **({"notify_email": mail} if mail else {})})
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 

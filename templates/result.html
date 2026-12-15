@@ -10,7 +10,11 @@
     <div class="big">✓</div>
     <h1 style="font-size:28px">انطلق مشروع «{{ req.project_title }}»</h1>
     <p class="muted" style="margin-top:6px">كل شيء جاهز ليبدأ الفريق العمل. هذا ما تم باسمك بعد موافقتك.</p>
+    <p class="tiny muted" style="margin-top:8px">هذا الوكيل جزء من QOYN، المنصة التي تؤهّل الطلاب لسوق العمل وتصلهم بمشاريع حقيقية لشركات صغيرة ومتوسطة.</p>
   </section>
+  {% if s.notify_email %}
+  <div class="note info" style="margin-top:18px"><span class="ic">✉</span><div>كل رسائل هذه التجربة (دعوات الطلاب، ملخص الشركة، والتقارير الأسبوعية) أُرسلت إلى بريدك <b dir="ltr">{{ s.notify_email | mask }}</b>، وفي أعلى كل رسالة لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
+  {% endif %}
 
   <div class="grid g-3" style="margin-top:28px">
     <div class="card out">

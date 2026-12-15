@@ -86,6 +86,9 @@
         <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا.{% endif %}</p></div></div>
   {% endif %}
 
+  {% if st == "done" and state.notify_email %}
+  <div class="note info"><span class="ic">✉</span><div>أُرسلت النتيجة إلى بريدك <b dir="ltr">{{ state.notify_email | mask }}</b>، وفي أعلاها لمن كانت ستُرسل في التشغيل الحقيقي. قد تصل إلى «الرسائل غير المرغوب فيها».</div></div>
+  {% endif %}
   <div class="grid g-main">
     {% set plan_title = "خطة الوكيل لك" %}{% set plan_sub = "بنى الوكيل هذه الخطة بنفسه من كلامك، ويعدّلها حسب ما يجده." %}
     {% include "_plan.html" %}

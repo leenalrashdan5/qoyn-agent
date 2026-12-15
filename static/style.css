@@ -314,3 +314,6 @@ pre.json { margin: 8px 0 0; padding: 12px; background: #0f172a; color: #e2e8f0; 
 .link-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 1px dashed var(--line-2);
   border-radius: var(--r-sm); color: var(--muted); font-size: 13.5px; background: var(--surface); }
 .link-row a { font-weight: 500; }
+
+.mailrow { display: grid; gap: 6px; padding: 4px 8px 10px; max-width: 520px; }
+.mailrow input { font-size: 14px; }
