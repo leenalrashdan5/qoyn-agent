@@ -19,6 +19,12 @@ Team selection
   students on the same skills (depth and a backup), so the team reaches its size.
 - Then a swap pass: replace a member by an outsider whenever that raises the score.
 - Ties are broken by evidence strength, then by student id, so reruns give the same team.
+
+Memory across runs
+- Every student carries the outcomes of past projects (history table): deliveries the company accepted and
+  milestones that went late under the weekly tracking. reliability() turns them into a factor between 0.7 and
+  1.1 that scales the value a student brings (never whether a skill counts as covered). build_team also builds the
+  team WITHOUT memory and reports who was swapped because of it, so the effect is visible, not hidden.
 """
 from __future__ import annotations
 
@@ -29,6 +35,7 @@ EVIDENCE_WEIGHT = {"accepted_project": 1.0, "repo": 0.85, "declared": 0.55}
 EVIDENCE_AR = {"accepted_project": "مشروع مقبول", "repo": "مستودع كود", "declared": "مصرَّح بها"}
 IMPORTANCE_WEIGHT = {"critical": 3.0, "nice": 1.0}
 COVER_THRESHOLD = 0.33
+_MEMORY = True  # switched off only inside build_team to compute the "without memory" comparison
 
 
 @dataclass
@@ -43,6 +50,22 @@ def skill_score(student: dict, skill_id: str) -> float:
     if not s:
         return 0.0
     return round(s["level"] / 5 * EVIDENCE_WEIGHT.get(s["evidence"], 0.5), 3)
+
+
+def reliability(student: dict) -> float:
+    h = student.get("history") or {}
+    return round(max(0.7, min(1.1, 1 + 0.05 * min(h.get("delivered", 0), 2) - 0.12 * h.get("late", 0))), 3)
+
+
+def history_text(student: dict) -> str:
+    h = student.get("history") or {}
+    parts = []
+    n_ar = lambda n: "مشروعًا سابقًا" if n == 1 else ("مشروعين سابقين" if n == 2 else f"{n} مشاريع سابقة")  # noqa: E731
+    if h.get("delivered"):
+        parts.append(f"سلّم {n_ar(h['delivered'])} بنجاح")
+    if h.get("late"):
+        parts.append(f"تأخّر في {n_ar(h['late'])}")
+    return "، ".join(parts)
 
 
 def eligibility(student: dict, needs: list[Need], roles: list[str], hours: int) -> tuple[bool, str]:
@@ -61,7 +84,7 @@ def eligibility(student: dict, needs: list[Need], roles: list[str], hours: int) 
 def team_value(team: list[dict], needs: list[Need]) -> float:
     total = 0.0
     for n in needs:
-        best = max((skill_score(s, n.skill_id) for s in team), default=0.0)
+        best = max((skill_score(s, n.skill_id) * (reliability(s) if _MEMORY else 1.0) for s in team), default=0.0)
         total += IMPORTANCE_WEIGHT[n.importance] * best
     # Small bonus for covering a skill at all, so breadth beats one deep expert.
     total += sum(0.5 * IMPORTANCE_WEIGHT[n.importance] for n in needs
@@ -157,6 +180,20 @@ def build_team(students: list[dict], needs: list[Need], roles: list[str], hours:
     team = _improve(_greedy(cands, needs, size), cands, needs)
     team.sort(key=lambda s: s["id"])
 
+    # The same selection without memory: who did past outcomes swap in or out?
+    global _MEMORY
+    _MEMORY = False
+    try:
+        plain = _improve(_greedy(cands, needs, size), cands, needs)
+    finally:
+        _MEMORY = True
+    ids, plain_ids = {s["id"] for s in team}, {s["id"] for s in plain}
+    memory_effect = {
+        "out": [{"id": s["id"], "name": s["name"], "history": history_text(s)} for s in plain if s["id"] not in ids],
+        "in": [{"id": s["id"], "name": s["name"], "history": history_text(s)} for s in team if s["id"] not in plain_ids],
+        "with_history": sum(1 for s in cands if s.get("history")),
+    }
+
     # Fallback option: best team that does not use the primary team's strongest contributor.
     contrib = {s["id"]: team_value(team, needs) - team_value([t for t in team if t is not s], needs) for s in team}
     key_member = max(contrib, key=contrib.get) if contrib else None
@@ -194,6 +231,7 @@ def build_team(students: list[dict], needs: list[Need], roles: list[str], hours:
             "fcfs_critical_coverage": coverage_pct(fcfs, needs),
         },
         "eligible_count": len(cands),
+        "memory_effect": memory_effect,
     }
 
 
@@ -217,6 +255,8 @@ def near_misses(students: list[dict], team: list[dict], needs: list[Need], roles
                     stronger.append(f"{n.label}: {best['name']} أقوى")
             why = ("مهاراته مغطاة في الفريق بعضو أقوى أو مساوٍ — " + "، ".join(stronger[:2])) if stronger else \
                 "إضافته لا ترفع التغطية بقدر الأعضاء المختارين ضمن حجم الفريق"
+        if ok and reliability(s) < 1 and history_text(s):
+            why = f"{why} — وسجله السابق: {history_text(s)}"
         out.append({"id": s["id"], "name": s["name"], "solo_score": team_value([s], needs), "reason": why})
     return out
 
@@ -241,6 +281,7 @@ def _member_view(s: dict, team: list[dict], needs: list[Need], hours: int) -> di
     else:
         reason = "يدعم الفريق في التنفيذ"
     return {"id": s["id"], "name": s["name"], "email": s["email"], "major": s["major"], "year": s["year"],
+            "history": history_text(s), "reliability": reliability(s), "via_join": s["id"].startswith("P"),
             "roles": s["roles"], "available_hours": s["available_hours"], "hours_needed": hours,
             "covers": covers, "reason": reason}
 

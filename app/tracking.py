@@ -145,6 +145,12 @@ def run_weekly(run_id: str, week: int, by: str) -> dict:
     a["emails"] = [{"tag": s["tag"], "to_name": s["to_name"], "ok": s["ok"]} for s in sent]
     a["comments"] = comments
 
+    # Memory: students with open tasks in a LATE milestone are remembered; the matcher reads this next time.
+    late_ids = sorted({sid for sid, tasks in a["reminders_for"].items()
+                       if any(t["milestone"] in a["late"] for t in tasks)})
+    if late_ids:
+        a["remembered_late"] = store.add_history(late_ids, run_id, "late",
+                                                 f"مرحلة متأخرة في «{req.get('project_title', '')}»")
     state.setdefault("tracking", []).append(a)
     store.update_run(run_id, state=state)
     audit.log(run_id, f"human:{by}", "weekly_check_requested", {"week": week, "simulated": a["simulated"]})
@@ -191,6 +197,8 @@ def add_work_evidence(run_id: str, state: dict) -> list[dict]:
         skills = [c["skill_id"] for c in m["covers"]]
         n = store.add_evidence(m["id"], skills, url)
         added.append({"id": m["id"], "name": m["name"], "skills": [c["label"] for c in m["covers"]], "upgraded": n})
+    store.add_history([m["id"] for m in state["team"]["team"]], run_id, "delivered",
+                      f"سلّم «{state['requirements'].get('project_title', '')}» وقبلته الشركة")
     store.release_assignments(run_id)
     audit.log(run_id, "agent", "work_evidence_added",
               {"students": [a["id"] for a in added], "evidence_ref": url})

@@ -16,6 +16,11 @@ STEP_AR = {
     "gap_analysis": "فحص توفّر هذه المهارات بين الطلاب",
     "rescope": "تعديل النطاق ليناسب المهارات المتاحة",
     "propose_workshop": "حلّ لمهارة غير متوفرة عند الطلاب",
+    "analyze_profile": "فهم ما تجيده من كلامك", "ask_person": "سؤال قصير لك",
+    "verify_github": "التحقق من أعمالك على GitHub", "add_to_pool": "إضافتك لمجمّع المواهب",
+    "match_open_projects": "البحث عن مشروع جارٍ يحتاجك", "learning_path": "تحديد ما يفتح لك مشاريع أكثر",
+    "approve_placement": "موافقة صاحب المشروع على ضمّك", "notify_project": "إبلاغ فريق المشروع على GitHub",
+    "send_person_email": "إرسال النتيجة لك بالبريد",
     "build_team": "اختيار أنسب فريق من الطلاب",
     "plan_tasks": "تقسيم العمل إلى مراحل ومهام",
     "human_approval": "مراجعتك وموافقتك",
@@ -26,7 +31,7 @@ STEP_AR = {
     "generate_report": "تجهيز تقرير الانطلاق (PDF)",
     "notify_company": "إرسال ملخص المشروع إلى بريدك",
 }
-assert set(STEP_AR) == set(planner.ACTIONS)
+assert set(STEP_AR) == set(planner.ACTIONS) | set(planner.ACTIONS_C)
 
 ROLE_AR = {"frontend": "واجهات أمامية", "backend": "خوادم وقواعد بيانات", "mobile": "تطبيقات موبايل",
            "data": "تحليل بيانات", "ai": "ذكاء اصطناعي", "design": "تصميم", "devops": "تشغيل ونشر",

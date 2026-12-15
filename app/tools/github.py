@@ -172,3 +172,64 @@ def comment_issue(run_id: str, full_name: str, number: int, body: str) -> dict:
     if r.status_code != 201:
         raise _fail(r, "إضافة تعليق تذكير")
     return {"html_url": r.json()["html_url"]}
+
+
+# ---------------------------------------------------------------- public evidence for the individual path
+
+USERNAME_RE = r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+
+
+def _public_get(path: str, run_id: str | None, op: str, params: dict | None = None) -> requests.Response:
+    """Read-only GET of public data. Uses the token when one is set (higher rate limit), otherwise anonymous."""
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+               "User-Agent": "qoyn-agent"}
+    if settings.tool_status()["github"]["ok"]:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+    t0 = time.monotonic()
+    try:
+        r = requests.get(API + path, headers=headers, params=params, timeout=20)
+    except requests.RequestException as e:
+        store.log_tool_call(run_id, "github", f"{op} · GET {path}", "network-error",
+                            int((time.monotonic() - t0) * 1000), str(e))
+        raise GitHubError(f"تعذّر الاتصال بـ GitHub: {e.__class__.__name__}") from e
+    store.log_tool_call(run_id, "github", f"{op} · GET {path}", str(r.status_code),
+                        int((time.monotonic() - t0) * 1000), "" if r.ok else r.text[:200])
+    return r
+
+
+def _count_from_link(r: requests.Response, fallback: int) -> int:
+    """With per_page=1 the 'last' page number in the Link header is the total count."""
+    import re
+    m = re.search(r'[?&]page=(\d+)>; rel="last"', r.headers.get("Link", ""))
+    return int(m.group(1)) if m else fallback
+
+
+def public_evidence(run_id: str | None, username: str, max_repos: int = 6) -> dict:
+    """Live read of a person's PUBLIC GitHub: profile, own (non-fork) repositories, languages per repository and
+    how many commits in each were authored by the person. Nothing private is requested."""
+    import re
+    if not re.match(USERNAME_RE, username or ""):
+        raise GitHubError("اسم مستخدم GitHub غير صالح.")
+    r = _public_get(f"/users/{username}", run_id, "public_profile")
+    if r.status_code == 404:
+        raise GitHubError(f"لا يوجد حساب GitHub عام باسم «{username}».")
+    if not r.ok:
+        raise GitHubError(f"تعذّرت قراءة حساب GitHub (HTTP {r.status_code}).")
+    prof = r.json()
+    r = _public_get(f"/users/{username}/repos", run_id, "public_repos",
+                    {"sort": "pushed", "per_page": 30, "type": "owner"})
+    repos_raw = [x for x in (r.json() if r.ok else []) if not x.get("fork") and not x.get("archived")]
+    repos = []
+    for x in repos_raw[:max_repos]:
+        name = x["name"]
+        lr = _public_get(f"/repos/{username}/{name}/languages", run_id, "repo_languages")
+        langs = lr.json() if lr.ok else {}
+        cr = _public_get(f"/repos/{username}/{name}/commits", run_id, "own_commits",
+                         {"author": username, "per_page": 1})
+        own = _count_from_link(cr, len(cr.json()) if cr.ok and isinstance(cr.json(), list) else 0) if cr.ok else 0
+        repos.append({"name": name, "url": x["html_url"], "description": (x.get("description") or "")[:200],
+                      "topics": x.get("topics", [])[:8], "languages": langs, "own_commits": own,
+                      "pushed_at": (x.get("pushed_at") or "")[:10], "stars": x.get("stargazers_count", 0)})
+    return {"username": username, "url": prof.get("html_url"), "public_repos": prof.get("public_repos", 0),
+            "created_at": (prof.get("created_at") or "")[:10], "repos": repos,
+            "read_at": store.now_iso()}

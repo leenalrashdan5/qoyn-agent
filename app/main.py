@@ -19,9 +19,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import audit, executor, planner, tracking, ui
+from . import actions, audit, executor, planner, tracking, ui
 from .config import DATA_DIR, ROOT, settings
 from .matching import EVIDENCE_AR
+from .tools import github as github_tool
 from .tools import store
 
 app = FastAPI(title="QOYN Agent", docs_url=None, redoc_url=None)
@@ -44,6 +45,9 @@ EVENT_AR = {
     "requirements_confirmed": "✅ تأكيد المتطلبات (موافقة 1)",
     "weekly_check_requested": "طلب متابعة أسبوعية", "weekly_check_done": "الوكيل أنهى المتابعة الأسبوعية",
     "delivery_accepted": "✅ قبول التسليم (موافقة 3)", "work_evidence_added": "إضافة دليل العمل لملفات الطلاب", "paused_for_approval": "توقف بانتظار الموافقة",
+    "profile_submitted": "تقديم شخص لنفسه (بوابة الأفراد)", "github_evidence_read": "قراءة GitHub العام والتحقق من المهارات",
+    "added_to_pool": "إضافة لمجمّع المواهب", "placement_approved": "✅ موافقة صاحب المشروع على الضم",
+    "placement_declined": "اعتذار صاحب المشروع عن الضم", "member_joined": "انضمام عضو من بوابة الأفراد",
     "approval_granted": "✅ موافقة بشرية", "approval_rejected": "❌ رفض بشري", "approval_edit_requested": "✏️ طلب تعديل",
     "github_repo_created": "إنشاء مستودع GitHub", "invitations_sent": "إرسال الدعوات", "run_completed": "اكتمل المسار",
     "step_failed": "فشل خطوة", "retry_requested": "طلب إعادة المحاولة", "planning_failed": "فشل التخطيط",
@@ -68,12 +72,13 @@ def event_ar(e: str) -> str:
 
 
 templates.env.filters["localtime"] = localtime
+templates.env.filters["memory_sentence"] = actions.memory_sentence
 templates.env.filters["event_ar"] = event_ar
 templates.env.filters["tojson_pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
 templates.env.filters["jcompact"] = lambda v: json.dumps(v, ensure_ascii=False)
 templates.env.filters["initials"] = ui.initials
 templates.env.filters["roles_ar"] = lambda rs: "، ".join(ui.ROLE_AR.get(r, r) for r in rs or [])
-templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS=planner.ACTIONS, TOOL_AR=planner.TOOL_AR,
+templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS={**planner.ACTIONS, **planner.ACTIONS_C}, TOOL_AR=planner.TOOL_AR,
                              STATUS_AR=STATUS_AR, STEP_STATUS_AR=STEP_STATUS_AR, EVIDENCE_AR=EVIDENCE_AR,
                              STEP_AR=ui.STEP_AR, ROLE_AR=ui.ROLE_AR, STATUS=ui.STATUS)
 
@@ -144,12 +149,66 @@ def create_run(request: Request, brief: str = Form("")):
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
+# ------------------------------------------------------------------ individuals (second entry point, same track)
+
+JOIN_EXAMPLES = [  # synthetic people written for testing
+    {"title": "مطوّرة عقود ذكية", "text": "اسمي لين، خريجة أنظمة معلومات، بكتب عقود ذكية بـ Solidity من سنة، وعملت مشروع توثيق "
+                                         "شهادات على Ethereum، وبعرف JavaScript وNode.js. فاضية حوالي 12 ساعة بالأسبوع."},
+    {"title": "Frontend graduate", "text": "I'm Omar, a fresh CS graduate. I build websites with React and Tailwind, did two freelance "
+                                           "landing pages and a small booking site. About 15 hours a week."},
+    {"title": "طالب Flutter (خليجي)", "text": "أنا خالد طالب سنة رابعة، أسوي تطبيقات Flutter وعندي تطبيق منشور على المتجر "
+                                            "مربوط مع Firebase، أبي مشروع حقيقي أشتغل عليه، وقتي 10 ساعات بالأسبوع."},
+    {"title": "وصف غامض", "text": "بدي اشتغل بأي اشي بالبرمجة، تعبت وأنا أقدم."},
+]
+
+
+@app.get("/join", response_class=HTMLResponse)
+def join_page(request: Request):
+    return _page(request, "join.html", examples=JOIN_EXAMPLES, about="", github="", consent=False, error="", screen=0)
+
+
+@app.post("/join")
+def join(request: Request, about: str = Form(""), github: str = Form(""), consent: str = Form("")):
+    text, user = (about or "").strip(), (github or "").strip().lstrip("@")
+    user = re.sub(r"^https?://(www\.)?github\.com/", "", user).strip("/")
+    error = ""
+    if len(text) < 15 or len(re.findall(r"[^\W\d_]", text)) < 10:
+        error = "اكتب جملة أو جملتين على الأقل عن نفسك: شو بتعرف تعمل، وشو عملت قبل."
+    elif len(text) > MAX_BRIEF:
+        error = f"النص طويل جدًا. الحد الأقصى {MAX_BRIEF} حرف."
+    elif user and not re.match(github_tool.USERNAME_RE, user):
+        error = "اسم مستخدم GitHub غير صالح."
+    elif user and not consent:
+        error = "لقراءة حسابك على GitHub نحتاج موافقتك (المربع تحت الحقل). أو اترك الحقل فارغًا."
+    elif store.runs_last_hour() >= settings.runs_per_hour:
+        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاول بعد قليل."
+    elif not settings.tool_status()["gemini"]["ok"]:
+        error = "مفتاح Gemini غير مضبوط؛ لا يمكن للوكيل التخطيط بدونه."
+    if error:
+        return _page(request, "join.html", examples=JOIN_EXAMPLES, about=text, github=user, consent=bool(consent),
+                     error=error, screen=0)
+    run_id = executor.new_run(text, kind="person", extra={"github_user": user or None, "consent": bool(consent and user)})
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.post("/runs/{run_id}/placement")
+def placement(run_id: str, decision: str = Form(""), by: str = Form(""), note: str = Form("")):
+    if store.get_run(run_id) and by.strip() and decision in ("approve", "decline"):
+        try:
+            executor.decide_placement(run_id, "approve" if decision == "approve" else "reject", by.strip()[:80],
+                                      note.strip()[:300])
+        except executor.ActionError:
+            pass
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
 @app.get("/runs/{run_id}", response_class=HTMLResponse)
 def run_page(request: Request, run_id: str):
     run, err = _run_or_404(request, run_id)
     if err:
         return err
-    return _page(request, "run.html", run=run, **_run_view(run_id), screen=2)
+    return _page(request, "run.html", run=run, **_run_view(run_id),
+                 screen=0 if run["state"].get("kind") == "person" else 2)
 
 
 @app.get("/runs/{run_id}/live", response_class=HTMLResponse)
@@ -159,7 +218,8 @@ def run_live(request: Request, run_id: str):
     if err:
         return HTMLResponse('<div data-status="gone" class="note warn"><span class="ic">!</span><div>هذا الطلب لم يعد متاحًا. '
                             '<a href="/">ابدأ طلبًا جديدًا</a></div></div>', status_code=404)
-    return _page(request, "_live.html", run=run, **_run_view(run_id))
+    return _page(request, "_live_person.html" if run["state"].get("kind") == "person" else "_live.html",
+                 run=run, **_run_view(run_id))
 
 
 def _run_view(run_id: str) -> dict:
@@ -291,6 +351,8 @@ def result_page(request: Request, run_id: str):
     run, err = _run_or_404(request, run_id)
     if err:
         return err
+    if run["state"].get("kind") == "person":
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)
     return _page(request, "result.html", run=run, s=run["state"], story=ui.story(audit.entries(run_id)),
                  week_now=tracking.current_week(run["state"]), screen=4)
 
@@ -358,6 +420,7 @@ def prepare() -> None:
     if not store.is_seeded():
         counts = store.seed()
         print(f"[qoyn] seeded database: {counts['students']} synthetic students, {counts['skills']} skills")
+    store.ensure_history()
 
 
 def main() -> None:

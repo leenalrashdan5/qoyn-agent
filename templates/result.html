@@ -56,6 +56,13 @@
         {% if e and e.ok %}<span class="badge ok">وصلته الدعوة</span>{% elif e %}<span class="badge danger">لم تصل</span>{% endif %}
       </div>
       {% endfor %}
+      {% for j in s.joined_members or [] %}
+      <div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)">
+        <div class="avatar" style="width:34px;height:34px;font-size:13px">{{ j.name | initials }}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:500">{{ j.name }}</div><div class="tiny muted">انضم لاحقًا من بوابة الأفراد · يسدّ {{ j.closes | join('، ') }}</div></div>
+        {% if j.issue %}<a class="badge ok" href="{{ j.issue }}" target="_blank" rel="noopener">مهمة التعريف</a>{% endif %}
+      </div>
+      {% endfor %}
     </section>
     <section class="card">
       <h3 style="margin-bottom:10px">ماذا بعد؟</h3>

@@ -28,7 +28,7 @@
 
   {# ---------- things to know ---------- #}
   {% set has_gap = team.gaps %}
-  {% if has_gap or s.rescope or (s.workshop and not s.workshop.skipped) or req.assumptions %}
+  {% if has_gap or s.rescope or (s.workshop and not s.workshop.skipped) or req.assumptions or (team.memory_effect and team.memory_effect.out) %}
   <section class="card stack-sm">
     <h3 style="margin-bottom:6px">نقاط يجب أن تعرفها</h3>
     {% set wk = s.workshop if (s.workshop and not s.workshop.skipped) else None %}
@@ -43,6 +43,11 @@
     {% if s.workshop and not s.workshop.skipped %}
       <div class="note info"><span class="ic">i</span><div><b>المدة صارت {{ wk.weeks_after or req.duration_weeks }} أسابيع{% if wk.weeks_before %} بدل {{ wk.weeks_before }}{% endif %}</b>
         <div class="small" style="margin-top:4px">{{ wk.customer_note or ('جزء من مشروعك يحتاج خبرة في ' ~ (wk.skill_labels or [])|join('، ') ~ '، فأضفنا أسبوعًا في البداية يجهّز فيه الفريق هذا الجزء.') }}</div></div></div>
+    {% endif %}
+    {% set me = team.memory_effect %}
+    {% if me and me.out %}
+      <div class="note info"><span class="ic">i</span><div><b>تعلّم الوكيل من المشاريع السابقة</b>
+        <div class="small" style="margin-top:4px">{{ me | memory_sentence }}.</div></div></div>
     {% endif %}
     {% if req.assumptions %}
       <div class="note"><span class="ic" style="background:var(--surface-3);color:var(--muted)">i</span><div><b>افترضنا التالي</b> (يمكنك التعديل لاحقًا):
@@ -63,6 +68,10 @@
           <div class="who"><b>{{ m.name }}</b><span>{{ m.major }} · سنة {{ m.year }}{% if m.roles %} · {{ m.roles | roles_ar }}{% endif %}</span></div>
         </div>
         <p class="why">{{ m.reason }}</p>
+        {% if m.via_join or m.history %}<div class="chips">
+          {% if m.via_join %}<span class="chip key" title="سجّل بنفسه من بوابة الأفراد، ومهاراته تحقّق منها الوكيل من GitHub">من بوابة الأفراد</span>{% endif %}
+          {% if m.history %}<span class="chip" title="من ذاكرة المنصة: نتائج مشاريعه السابقة">{{ m.history }}</span>{% endif %}
+        </div>{% endif %}
         <div class="chips">
           {% for c in m.covers[:5] %}
           <span class="chip {{ 'key' if c.importance == 'critical' }}" title="{{ c.evidence_ar }}{% if c.evidence_ref %}: {{ c.evidence_ref }}{% endif %}">{{ c.label }}

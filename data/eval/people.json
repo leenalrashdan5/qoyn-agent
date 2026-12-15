@@ -1,0 +1,346 @@
+{
+  "evidence": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "tn": 7,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "rows": [
+      {
+        "text": "اسمي ريم، بكتب Python وDjango، وعملت نظا",
+        "skill": "python",
+        "truth": true,
+        "confirmed": true,
+        "why": "Python في «clinic-booking» (42 ك.ب، 51 commit له)"
+      },
+      {
+        "text": "اسمي ريم، بكتب Python وDjango، وعملت نظا",
+        "skill": "django",
+        "truth": true,
+        "confirmed": true,
+        "why": "المستودع يوضح استخدام Django في الوصف والمواضيع."
+      },
+      {
+        "text": "I do React and TypeScript, and some Dock",
+        "skill": "react",
+        "truth": true,
+        "confirmed": true,
+        "why": "تم ذكر React في وصف المستودع ومواضيعه."
+      },
+      {
+        "text": "I do React and TypeScript, and some Dock",
+        "skill": "typescript",
+        "truth": true,
+        "confirmed": true,
+        "why": "TypeScript في «shop-ui» (30 ك.ب، 40 commit له)"
+      },
+      {
+        "text": "I do React and TypeScript, and some Dock",
+        "skill": "docker",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد دليل على استخدام Docker في المستودعات المتاحة."
+      },
+      {
+        "text": "بعرف Flutter وFirebase، عندي تطبيق منشور",
+        "skill": "flutter",
+        "truth": true,
+        "confirmed": true,
+        "why": "Dart في «market-app» (51 ك.ب، 63 commit له)"
+      },
+      {
+        "text": "بعرف Flutter وFirebase، عندي تطبيق منشور",
+        "skill": "firebase",
+        "truth": true,
+        "confirmed": true,
+        "why": "مذكور في وصف المستودع والمواضيع."
+      },
+      {
+        "text": "أنا محلل بيانات، Python وPower BI وSQL، ",
+        "skill": "python",
+        "truth": true,
+        "confirmed": true,
+        "why": "Jupyter Notebook في «sales-notebooks» (120 ك.ب، 22 commit له)"
+      },
+      {
+        "text": "أنا محلل بيانات، Python وPower BI وSQL، ",
+        "skill": "power_bi",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد دليل على استخدام Power BI في المستودعات المتاحة."
+      },
+      {
+        "text": "أنا محلل بيانات، Python وPower BI وSQL، ",
+        "skill": "sql",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد دليل مباشر على استخدام SQL في المستودع المذكور."
+      },
+      {
+        "text": "I'm strong in Python and machine learnin",
+        "skill": "python",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد كود كافٍ بهذه اللغة في مستودع له فيه مساهمات"
+      },
+      {
+        "text": "I'm strong in Python and machine learnin",
+        "skill": "machine_learning",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد مستودع يحتوي على مشاريع تعلم الآلة."
+      },
+      {
+        "text": "بشتغل PHP وLaravel ومواقع WordPress. 10 ",
+        "skill": "php",
+        "truth": true,
+        "confirmed": true,
+        "why": "PHP في «laravel-crm» (60 ك.ب، 80 commit له)"
+      },
+      {
+        "text": "بشتغل PHP وLaravel ومواقع WordPress. 10 ",
+        "skill": "laravel",
+        "truth": true,
+        "confirmed": true,
+        "why": "Blade في «laravel-crm» (9 ك.ب، 80 commit له)"
+      },
+      {
+        "text": "بشتغل PHP وLaravel ومواقع WordPress. 10 ",
+        "skill": "wordpress",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد دليل على استخدام WordPress في المستودعات المتاحة."
+      },
+      {
+        "text": "Node.js backend developer, REST APIs and",
+        "skill": "nodejs",
+        "truth": true,
+        "confirmed": true,
+        "why": "يحتوي المستودع على موضوع ومكتبة Node.js مع 33 التزاماً."
+      },
+      {
+        "text": "Node.js backend developer, REST APIs and",
+        "skill": "rest_api",
+        "truth": true,
+        "confirmed": true,
+        "why": "يصف المستودع واجهة برمجة تطبيقات REST باستخدام Express."
+      },
+      {
+        "text": "Node.js backend developer, REST APIs and",
+        "skill": "mongodb",
+        "truth": true,
+        "confirmed": true,
+        "why": "يستخدم المستودع قاعدة بيانات MongoDB حسب الوصف والموضوعات."
+      },
+      {
+        "text": "اسمي سما، بكتب عقود ذكية بـ Solidity وJa",
+        "skill": "solidity",
+        "truth": false,
+        "confirmed": false,
+        "why": "لا يوجد كود كافٍ بهذه اللغة في مستودع له فيه مساهمات"
+      },
+      {
+        "text": "اسمي سما، بكتب عقود ذكية بـ Solidity وJa",
+        "skill": "javascript",
+        "truth": true,
+        "confirmed": true,
+        "why": "JavaScript في «token-sale» (26 ك.ب، 14 commit له)"
+      }
+    ]
+  },
+  "memory": {
+    "projects": 40,
+    "team_changed": 11,
+    "avg_coverage_with": 93.1,
+    "avg_coverage_without": 93.1,
+    "late_history_members_with": 10,
+    "late_history_members_without": 19,
+    "students_with_history": 74
+  },
+  "placement": {
+    "open_gaps": {
+      "0f62180f": [
+        "solidity",
+        "technical_writing",
+        "web_hosting"
+      ],
+      "17a29f98": [
+        "whatsapp_api"
+      ]
+    },
+    "rows": [
+      {
+        "label": "مطوّرة Solidity مع GitHub",
+        "status": "done",
+        "seconds": 29.6,
+        "asked": false,
+        "verified": true,
+        "matched": true,
+        "paused_for_owner": true,
+        "external_before_approval": 0,
+        "placed": true,
+        "project": "نظام تتبع زيت الزيتون عبر البلوكشين",
+        "gap": [],
+        "gap_in_demand": null,
+        "plan_versions": 2
+      },
+      {
+        "label": "Frontend بلا GitHub",
+        "status": "done",
+        "seconds": 15.5,
+        "asked": false,
+        "verified": false,
+        "matched": false,
+        "paused_for_owner": false,
+        "external_before_approval": 0,
+        "placed": false,
+        "project": "",
+        "gap": [
+          "دعم العربية واتجاه RTL",
+          "تصميم متجاوب"
+        ],
+        "gap_in_demand": true,
+        "plan_versions": 2
+      },
+      {
+        "label": "Flutter (خليجي)",
+        "status": "done",
+        "seconds": 9.0,
+        "asked": false,
+        "verified": false,
+        "matched": false,
+        "paused_for_owner": false,
+        "external_before_approval": 0,
+        "placed": false,
+        "project": "",
+        "gap": [
+          "الإشعارات الفورية"
+        ],
+        "gap_in_demand": true,
+        "plan_versions": 2
+      },
+      {
+        "label": "وصف غامض",
+        "status": "done",
+        "seconds": 14.1,
+        "asked": true,
+        "verified": false,
+        "matched": false,
+        "paused_for_owner": false,
+        "external_before_approval": 0,
+        "placed": false,
+        "project": "",
+        "gap": [
+          "ربط الدفع الإلكتروني",
+          "واجهة واتساب للأعمال"
+        ],
+        "gap_in_demand": true,
+        "plan_versions": 3
+      },
+      {
+        "label": "Python data مع GitHub",
+        "status": "done",
+        "seconds": 15.5,
+        "asked": false,
+        "verified": true,
+        "matched": false,
+        "paused_for_owner": false,
+        "external_before_approval": 0,
+        "placed": false,
+        "project": "",
+        "gap": [
+          "إكسل متقدم"
+        ],
+        "gap_in_demand": true,
+        "plan_versions": 2
+      }
+    ]
+  },
+  "pool": {
+    "trials": [
+      {
+        "person": "PEB68A",
+        "person_status": "done",
+        "brief": "b19",
+        "eligible": true,
+        "why_not": null,
+        "needs_ar": true,
+        "joined_in_team": true,
+        "selected": true,
+        "coverage": 100.0,
+        "skills_needed": [
+          "ar_development",
+          "flutter",
+          "figma",
+          "nodejs",
+          "postgresql",
+          "data_visualization",
+          "rest_api",
+          "technical_writing",
+          "arabic_localization",
+          "git"
+        ]
+      },
+      {
+        "person": "P8DC09",
+        "person_status": "done",
+        "brief": "b19",
+        "eligible": true,
+        "why_not": null,
+        "needs_ar": true,
+        "joined_in_team": true,
+        "selected": true,
+        "coverage": 100.0,
+        "skills_needed": [
+          "ar_development",
+          "ios_swift",
+          "android_kotlin",
+          "ui_design",
+          "figma",
+          "rest_api",
+          "nodejs",
+          "postgresql",
+          "git",
+          "technical_writing"
+        ]
+      },
+      {
+        "person": "PC1D39",
+        "person_status": "done",
+        "brief": "b19",
+        "eligible": true,
+        "why_not": null,
+        "needs_ar": true,
+        "joined_in_team": true,
+        "selected": false,
+        "coverage": 100.0,
+        "skills_needed": [
+          "ar_development",
+          "flutter",
+          "figma",
+          "ui_design",
+          "rest_api",
+          "nodejs",
+          "data_visualization",
+          "technical_writing",
+          "git",
+          "arabic_localization"
+        ]
+      }
+    ],
+    "selected": 3,
+    "n": 3,
+    "brief": "b19",
+    "coverage_when_selected": [
+      100.0,
+      100.0,
+      100.0
+    ],
+    "coverage_when_not": [],
+    "reasons_not": [
+      null
+    ]
+  },
+  "ran_at": "2026-12-15T12:00:36+00:00"
+}

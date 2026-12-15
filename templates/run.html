@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}عمل الوكيل{% endblock %}
 {% block body %}
-<div id="live" data-run="{{ run.id }}">{% include "_live.html" %}</div>
+<div id="live" data-run="{{ run.id }}">{% include "_live_person.html" if run.state.kind == "person" else "_live.html" %}</div>
 {% endblock %}
 {% block footer_extra %}<a class="tiny" href="/runs/{{ run.id }}/details">السجل التقني للتدقيق</a>{% endblock %}
 {% block scripts %}

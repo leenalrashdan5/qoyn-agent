@@ -1,0 +1,39 @@
+    <section class="card">
+      <div class="card-h">
+        <div><h2>{{ plan_title or "خطة الوكيل لمشروعك" }}</h2><p>{{ plan_sub or "بنى الوكيل هذه الخطة بنفسه من وصفك، ويعدّلها عندما يكتشف شيئًا جديدًا." }}</p></div>
+        {% if run.plan_versions | length > 1 %}<span class="badge warn">عُدّلت {{ run.plan_versions | length - 1 }} مرة</span>{% endif %}
+      </div>
+      {% if not steps %}
+        <div class="empty"><span class="spinner" style="color:var(--brand)"></span><p style="margin-top:10px">يبني الوكيل الخطة الآن…</p></div>
+      {% endif %}
+      <ol class="plan">
+      {% set ns = namespace(v=1, n=0) %}
+      {% for s in steps if s.status != 'skipped' or st == 'rejected' %}
+        {% if s.plan_version and s.plan_version > ns.v %}
+          {% for v in range(ns.v + 1, s.plan_version + 1) %}{% set c = changes.get(v) %}{% if c %}
+          <li class="replan">
+            <span class="mark">↻</span>
+            <div class="box">
+              <b>{% if c.by_human %}عُدّل الفريق بطلبك{% else %}عدّل الوكيل خطته{% endif %}</b>
+              {% if c.why %}<div class="d">{{ c.why }}</div>{% endif %}
+              {% if c.added or c.removed %}<div class="chg">{% for a in c.added %}<span class="add">+ {{ a }}</span>{% endfor %}{% for a in c.removed %}<span class="rem">{{ a }}</span>{% endfor %}</div>{% endif %}
+            </div>
+          </li>
+          {% endif %}{% endfor %}
+          {% set ns.v = s.plan_version %}
+        {% endif %}
+        {% set ns.n = ns.n + 1 %}
+        <li class="step {{ s.status }}">
+          <span class="mark">{% if s.status == 'done' %}✓{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
+          <div>
+            <div class="t">{{ STEP_AR[s.action] }}
+              {% if s.status == 'running' %}<span class="now">يعمل الآن</span>{% elif s.status == 'waiting' %}<span class="tag">بانتظارك</span>{% elif s.status == 'edited' %}<span class="tag">طلبت تعديلًا</span>{% endif %}
+            </div>
+            {% if s.reason and s.status != 'done' %}<div class="why">{{ s.reason }}</div>{% endif %}
+            {% if s.status == 'done' and s.output and s.output.headline %}<div class="res">{{ s.output.headline }}</div>{% endif %}
+            {% if s.error %}<div class="err">{{ s.error }}</div>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+      </ol>
+    </section>

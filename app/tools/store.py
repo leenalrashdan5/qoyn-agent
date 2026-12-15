@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS tool_calls (
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, actor TEXT, event TEXT, detail TEXT
 );
+CREATE TABLE IF NOT EXISTS history (
+    student_id TEXT, run_id TEXT, ts TEXT, outcome TEXT, detail TEXT
+);
 CREATE TABLE IF NOT EXISTS assignments (
     student_id TEXT, run_id TEXT, created_at TEXT, PRIMARY KEY (student_id, run_id)
 );
@@ -76,6 +79,16 @@ def init_db() -> None:
                 c.execute(f"ALTER TABLE tool_calls ADD COLUMN {col} INTEGER DEFAULT 0")
 
 
+def ensure_history() -> None:
+    """Databases seeded before the history table existed get the synthetic history too."""
+    with connect() as c:
+        if c.execute("SELECT COUNT(*) FROM history").fetchone()[0]:
+            return
+    students = json.loads((DATA_DIR / "students.json").read_text(encoding="utf-8"))["students"]
+    with connect() as c:
+        c.executemany("INSERT INTO history VALUES (?,?,?,?,?)", _synthetic_history(students))
+
+
 def is_seeded() -> bool:
     with connect() as c:
         return c.execute("SELECT COUNT(*) FROM students").fetchone()[0] > 0
@@ -100,7 +113,30 @@ def seed(force: bool = False) -> dict[str, int]:
             for k in s["skills"]:
                 c.execute("INSERT OR REPLACE INTO student_skills VALUES (?,?,?,?,?)",
                           (s["id"], k["skill"], k["level"], k["evidence"], k.get("evidence_ref")))
+        if force:
+            c.execute("DELETE FROM history")
+        if not c.execute("SELECT COUNT(*) FROM history").fetchone()[0]:
+            c.executemany("INSERT INTO history VALUES (?,?,?,?,?)", _synthetic_history(students))
     return {"students": len(students), "skills": len(skills)}
+
+
+def _synthetic_history(students: list[dict]) -> list[tuple]:
+    """Past outcomes on the platform for some synthetic students (labelled synthetic), so the memory has
+    something to read on a fresh database. Real runs add to it (weekly tracking and delivery acceptance)."""
+    import random
+    rng = random.Random(2026)
+    rows = []
+    for s in students:
+        r = rng.random()
+        if r < 0.10:
+            for k in range(rng.choice((1, 2))):
+                rows.append((s["id"], f"synthetic-{rng.randint(100, 999)}", "2026-10-01T00:00:00+00:00", "late",
+                             "مرحلة متأخرة في مشروع سابق (بيانات تجريبية)"))
+        elif r < 0.25:
+            for k in range(rng.choice((1, 2))):
+                rows.append((s["id"], f"synthetic-{rng.randint(100, 999)}", "2026-10-01T00:00:00+00:00", "delivered",
+                             "سلّم مشروعًا سابقًا وقُبل (بيانات تجريبية)"))
+    return rows
 
 
 # ---------- catalog & students ----------
@@ -118,7 +154,11 @@ def load_students() -> list[dict]:
         for r in c.execute("SELECT * FROM student_skills"):
             skills.setdefault(r["student_id"], []).append(dict(r))
         assigned = {r["student_id"]: r["run_id"] for r in c.execute("SELECT * FROM assignments")}
+        hist: dict[str, dict] = {}
+        for h in c.execute("SELECT student_id, outcome, COUNT(DISTINCT run_id) n FROM history GROUP BY 1, 2"):
+            hist.setdefault(h["student_id"], {})[h["outcome"]] = h["n"]
     for r in rows:
+        r["history"] = hist.get(r["id"], {})
         r["roles"] = json.loads(r["roles"])
         r["skills"] = {k["skill_id"]: k for k in skills.get(r["id"], [])}
         if not r["active_project"] and r["id"] in assigned:
@@ -157,6 +197,30 @@ def add_evidence(student_id: str, skill_ids: list[str], evidence_ref: str) -> in
             c.execute("UPDATE student_skills SET evidence='accepted_project', evidence_ref=? "
                       "WHERE student_id=? AND skill_id=?", (evidence_ref, student_id, sk))
     return n
+
+
+def add_history(student_ids: list[str], run_id: str, outcome: str, detail: str) -> int:
+    """Remember an outcome (delivered | late) once per student and run; the matcher reads it next time."""
+    n = 0
+    with connect() as c:
+        for sid in student_ids:
+            if c.execute("SELECT 1 FROM history WHERE student_id=? AND run_id=? AND outcome=?",
+                         (sid, run_id, outcome)).fetchone():
+                continue
+            c.execute("INSERT INTO history VALUES (?,?,?,?,?)", (sid, run_id, now_iso(), outcome, detail))
+            n += 1
+    return n
+
+
+def upsert_person(sid: str, name: str, major: str, roles: list[str], hours: int, skills: list[dict]) -> None:
+    """Register an individual who applied through the join page as a member of the talent pool."""
+    with connect() as c:
+        c.execute("INSERT OR REPLACE INTO students VALUES (?,?,?,?,?,?,?,?)",
+                  (sid, name, f"{sid.lower()}@people.example.com", major, 0, json.dumps(roles), hours, None))
+        c.execute("DELETE FROM student_skills WHERE student_id=?", (sid,))
+        for k in skills:
+            c.execute("INSERT OR REPLACE INTO student_skills VALUES (?,?,?,?,?)",
+                      (sid, k["skill_id"], k["level"], k["evidence"], k.get("evidence_ref")))
 
 
 def release_assignments(run_id: str) -> None:

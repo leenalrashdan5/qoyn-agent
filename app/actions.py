@@ -48,7 +48,7 @@ class Ctx:
         text = self.brief
         for c in self.state.get("clarifications", []):
             if c.get("answer"):
-                text += "\n\nسؤال توضيحي: " + " / ".join(c["questions"]) + "\nإجابة الشركة: " + c["answer"]
+                text += "\n\nسؤال توضيحي: " + " / ".join(c["questions"]) + "\nالإجابة: " + c["answer"]
         return text
 
 
@@ -315,6 +315,13 @@ at the start; delivery quality unchanged). Do not mention training, courses, wor
                                             f"أُضيف أسبوع تجهيز للفريق، فالمدة {d['weeks_after']} أسابيع")
 
 
+def memory_sentence(me: dict) -> str:
+    """'X instead of Y, because ...' built from the people the memory swapped, naming only real history."""
+    reasons = [f"{p['name']} {p['history']}" for p in me["in"] + me["out"] if p.get("history")]
+    return ("اخترنا " + "، ".join(p["name"] for p in me["in"]) + " بدل " + "، ".join(p["name"] for p in me["out"])
+            + (" لأن " + "، و".join(reasons) if reasons else ""))
+
+
 def act_build_team(ctx: Ctx) -> Result:
     """Deterministic matcher (see matching.py) selects the team, a fallback team and baselines."""
     req = ctx.state["requirements"]
@@ -332,6 +339,12 @@ def act_build_team(ctx: Ctx) -> Result:
         obs = (f"الفريق المختار لا يغطي مهارات حرجة: {crit_gaps}. " "قيّم إعادة النطاق أو ورشة قبل الموافقة.")
     head = f"فريق من {len(res['team'])} طلاب يغطي {res['critical_coverage']:g}٪ من المهارات الأساسية " \
            f"(الاختيار العشوائي يغطي {res['baselines']['random_avg_critical_coverage']:g}٪)"
+    me = res.get("memory_effect") or {}
+    if me.get("out"):
+        head += "؛ غيّرت ذاكرة المشاريع السابقة الاختيار: " + memory_sentence(me)
+    joined = [m["name"] for m in res["team"] if m.get("via_join")]
+    if joined:
+        head += "؛ من بوابة الأفراد: " + "، ".join(joined)
     return Result({"team_ids": [m["id"] for m in res["team"]], "critical_coverage": res["critical_coverage"],
                    "gaps": res["gaps"]}, obs, headline=head)
 

@@ -12,6 +12,7 @@ import uuid
 
 from . import audit, planner
 from .actions import ACTION_FUNCS, MAX_CLARIFICATION_ROUNDS, ActionError, Ctx
+from .person import PERSON_ACTIONS
 from .tools import store
 from .tools.github import GitHubError
 from .tools.llm import LLMError
@@ -22,15 +23,27 @@ MAX_REPLANS = 4
 _running: set[str] = set()
 _running_lock = threading.Lock()
 
-assert set(ACTION_FUNCS) == set(planner.ACTIONS), "every planner action needs an implementation"
+ACTION_FUNCS.update(PERSON_ACTIONS)  # the individual path's actions, one table for the loop
+assert set(ACTION_FUNCS) == set(planner.ACTIONS) | set(planner.ACTIONS_C), "every planner action needs an implementation"
+
+
+def _kind(state: dict) -> str:
+    return state.get("kind", "project")
 
 
 # ---------------------------------------------------------------- public API
 
-def new_run(brief: str) -> str:
+def new_run(brief: str, kind: str = "project", extra: dict | None = None) -> str:
     run_id = uuid.uuid4().hex[:8]
     store.create_run(run_id, brief)
-    audit.log(run_id, "human:company", "brief_submitted", {"chars": len(brief)})
+    if kind != "project" or extra:
+        store.update_run(run_id, state={"kind": kind, **(extra or {})})
+    if kind == "person":
+        audit.log(run_id, "human:person", "profile_submitted",
+                  {"chars": len(brief), "github": (extra or {}).get("github_user"),
+                   "consent_public_github": (extra or {}).get("consent", False)})
+    else:
+        audit.log(run_id, "human:company", "brief_submitted", {"chars": len(brief)})
     _spawn(run_id, _plan_then_run)
     return run_id
 
@@ -43,16 +56,16 @@ def answer_clarification(run_id: str, answer: str, by: str) -> None:
     run = store.get_run(run_id)
     state = run["state"]
     step = _waiting_step(run_id)
-    if not step or step["action"] != "ask_clarification":
+    if not step or step["action"] not in ("ask_clarification", "ask_person"):
         raise ActionError("لا يوجد سؤال توضيحي بانتظار الإجابة.")
     state["clarifications"][-1].update({"answer": answer, "by": by, "ts": store.now_iso()})
     store.update_step(run_id, step["idx"], status="done", ended_at=store.now_iso(),
                       output={**(step["output"] or {}), "answer": answer,
-                              "headline": "أجابت الشركة على السؤال التوضيحي"})
+                              "headline": "وصلت الإجابة على السؤال التوضيحي"})
     store.update_run(run_id, state=state, status="running", status_detail="")
     audit.log(run_id, f"human:{by}", "clarification_answered", {"answer": answer})
-    state["_pending_observation"] = ("أجابت الشركة على السؤال التوضيحي: «" + answer +
-                                     "». يجب إعادة تحليل المتطلبات بالمعلومات الجديدة قبل المتابعة.")
+    state["_pending_observation"] = ("وصلت الإجابة على السؤال التوضيحي: «" + answer +
+                                     "». يجب إعادة التحليل بالمعلومات الجديدة قبل المتابعة.")
     store.update_run(run_id, state=state)
     resume(run_id)
 
@@ -138,6 +151,36 @@ def decide(run_id: str, decision: str, by: str, note: str, exclude: list[str], t
         raise ActionError("قرار غير معروف.")
 
 
+def decide_placement(run_id: str, decision: str, by: str, note: str) -> None:
+    """Checkpoint for the individual path: the matched project's owner approves or declines the new member."""
+    run = store.get_run(run_id)
+    state = run["state"]
+    step = _waiting_step(run_id)
+    if not step or step["action"] != "approve_placement":
+        raise ActionError("لا يوجد ضمّ بانتظار القرار.")
+    ts = store.now_iso()
+    m = (state.get("matches") or [{}])[0]
+    ok = decision == "approve"
+    state["approval"] = {"decision": "approve" if ok else "reject", "by": by, "ts": ts, "note": note,
+                         "project_run": m.get("run_id")}
+    head = (f"وافق {by} على ضمّه لمشروع «{m.get('title', '')}»" if ok
+            else f"اعتذر {by} عن ضمّه لمشروع «{m.get('title', '')}»")
+    store.update_step(run_id, step["idx"], status="done" if ok else "rejected", ended_at=ts,
+                      output={"decision": decision, "by": by, "note": note, "headline": head})
+    audit.log(run_id, f"human:{by}", "placement_approved" if ok else "placement_declined",
+              {"project_run": m.get("run_id"), "note": note})
+    if ok:
+        store.record_assignments(m["run_id"], [state["person_id"]])
+    else:
+        state["_pending_observation"] = (f"صاحب المشروع «{m.get('title', '')}» اعتذر عن الضم"
+                                         + (f" ({note})" if note else "") +
+                                         ". لا تُرسل أي شيء لمستودع ذلك المشروع؛ بقي الشخص في المجمّع، فحدّد له "
+                                         "الفجوة وطريق سدّها وأبلغه.")
+        state["_no_reanalyse"] = True
+    store.update_run(run_id, state=state, status="running", status_detail="")
+    resume(run_id)
+
+
 def retry(run_id: str) -> None:
     for s in store.get_steps(run_id):
         if s["status"] == "failed":
@@ -172,22 +215,35 @@ def _spawn(run_id: str, target) -> None:
 
 def _plan_then_run(run_id: str) -> None:
     run = store.get_run(run_id)
+    kind = _kind(run["state"])
     try:
-        plan = planner.make_plan(run_id, run["brief"])
+        gh = run["state"].get("github_user") if run["state"].get("consent") else None
+        plan = planner.make_plan(run_id, run["brief"], kind, gh)
     except LLMError as e:
         store.update_run(run_id, status="failed", status_detail=str(e))
         audit.log(run_id, "agent", "planning_failed", {"error": str(e)})
         return
     if not plan.get("is_project_brief", True) or plan.get("language") == "other":
-        msg = ("النص لا يبدو وصفًا لمشروع تقني." if not plan.get("is_project_brief", True)
+        not_it = "النص لا يبدو تعريفًا بشخص يبحث عن عمل." if kind == "person" else "النص لا يبدو وصفًا لمشروع تقني."
+        msg = (not_it if not plan.get("is_project_brief", True)
                else "لغة الوصف غير مدعومة حاليًا. يرجى كتابة الوصف بالعربية (فصحى أو عامية) أو بالإنجليزية.")
         store.update_run(run_id, status="invalid_input", status_detail=msg,
-                         state={"plan_meta": {k: plan.get(k) for k in ("language", "is_project_brief", "rationale")}})
+                         state={**run["state"], "plan_meta": {k: plan.get(k) for k in ("language", "is_project_brief", "rationale")}})
         audit.log(run_id, "agent", "input_rejected", {"reason": msg, "language": plan.get("language")})
         return
-    steps, notes = planner.apply_guardrails(plan["steps"], set())
+    steps, notes = planner.apply_guardrails(plan["steps"], set(), kind)
+    if kind == "person" and run["state"].get("github_user") and run["state"].get("consent") \
+            and "verify_github" not in {st["action"] for st in steps}:
+        # Evidence the person offered must be checked before they enter the pool (claims alone weigh less).
+        steps = planner.apply_guardrails(
+            steps + [{"action": "verify_github", "reason": "أعطى حسابه على GitHub ووافق؛ نتحقق قبل إضافته للمجمّع.",
+                      "guardrail": True}], set(), kind)[0]
+        notes.append("أُضيف التحقق من GitHub لأن الشخص أعطى حسابه ووافق على قراءته.")
+    if kind == "person" and any(st["action"] in ("approve_placement", "notify_project") for st in steps):
+        steps = [st for st in steps if st["action"] not in ("approve_placement", "notify_project")]
+        notes.append("أُجّل اقتراح الضم حتى يجد البحث مشروعًا مطابقًا فعلًا.")
     store.replace_pending_steps(run_id, steps, 1)
-    state = {"plan_meta": {k: plan.get(k) for k in ("language", "completeness", "missing_info", "rationale")},
+    state = {**run["state"], "plan_meta": {k: plan.get(k) for k in ("language", "completeness", "missing_info", "rationale")},
              "clarifications": [], "replans": 0, "exclude": []}
     store.update_run(run_id, state=state, status="running")
     _add_plan_version(run_id, 1, "الخطة الأولى", plan.get("rationale", ""), [s["action"] for s in steps], notes,
@@ -203,7 +259,9 @@ def _loop(run_id: str) -> None:
         obs = ctx.state.pop("_pending_observation", None)
         if obs:
             ctx.save()
-            if not _replan(ctx, obs, force_first="analyze_requirements"):
+            first = None if ctx.state.pop("_no_reanalyse", False) else (
+                "analyze_profile" if _kind(ctx.state) == "person" else "analyze_requirements")
+            if not _replan(ctx, obs, force_first=first):
                 return
             continue
         steps = store.get_steps(run_id)
@@ -212,7 +270,8 @@ def _loop(run_id: str) -> None:
             store.update_run(run_id, status="done", status_detail="")
             audit.log(run_id, "agent", "run_completed", None)
             return
-        if nxt["action"] in planner.EXTERNAL and ctx.state.get("approval", {}).get("decision") != "approve":
+        if nxt["action"] in planner.profile(_kind(ctx.state)).external \
+                and ctx.state.get("approval", {}).get("decision") != "approve":
             # Hard gate: no external action without a recorded human approval.
             store.update_step(run_id, nxt["idx"], status="blocked", error="لا توجد موافقة بشرية مسجّلة")
             audit.log(run_id, "system", "external_action_blocked", {"action": nxt["action"]})
@@ -235,7 +294,9 @@ def _loop(run_id: str) -> None:
             store.update_run(run_id, state=ctx.state, status=status, status_detail="")
             audit.log(run_id, "agent", f"paused_for_{res.pause}", None)
             return
-        store.update_step(run_id, nxt["idx"], status="done", ended_at=store.now_iso(), output=out)
+        # A step the agent found unnecessary once it got there is shown as skipped, not as done.
+        store.update_step(run_id, nxt["idx"], status="skipped" if res.output.get("skipped") else "done",
+                          ended_at=store.now_iso(), output=out)
         ctx.save()
         audit.log(run_id, "agent", f"step_done:{nxt['action']}", {"headline": res.headline})
         if res.observation:
@@ -252,20 +313,29 @@ def _replan(ctx: Ctx, observation: str, force_first: str | None = None) -> bool:
     done = [s for s in steps if s["status"] not in ("pending",)]
     remaining = [s for s in steps if s["status"] == "pending"]
     try:
-        new = planner.replan(ctx.run_id, ctx.effective_brief, done, remaining, observation)
+        new = planner.replan(ctx.run_id, ctx.effective_brief, done, remaining, observation, _kind(ctx.state))
     except LLMError as e:
         store.update_run(ctx.run_id, state=ctx.state, status="failed", status_detail=str(e))
         audit.log(ctx.run_id, "agent", "replan_failed", {"error": str(e)})
         return False
     done_actions = {s["action"] for s in done if s["status"] == "done"}
     rounds = len([c for c in ctx.state.get("clarifications", []) if c.get("answer")])
-    if rounds >= MAX_CLARIFICATION_ROUNDS and any(s["action"] == "ask_clarification" for s in new["steps"]):
-        new["steps"] = [s for s in new["steps"] if s["action"] != "ask_clarification"]
-        extra = ["حُذف سؤال توضيحي إضافي: الشركة أجابت مسبقًا؛ يكمل الوكيل بافتراضات معلنة."]
+    asks = ("ask_clarification", "ask_person")
+    if rounds >= MAX_CLARIFICATION_ROUNDS and any(s["action"] in asks for s in new["steps"]):
+        new["steps"] = [s for s in new["steps"] if s["action"] not in asks]
+        extra = ["حُذف سؤال توضيحي إضافي: وصلت إجابة مسبقًا؛ يكمل الوكيل بافتراضات معلنة."]
     else:
         extra = []
-    new_steps, notes = planner.apply_guardrails(new["steps"], done_actions)
+    new_steps, notes = planner.apply_guardrails(new["steps"], done_actions, _kind(ctx.state))
     notes = extra + notes
+    if _kind(ctx.state) == "person":
+        # A placement needs a matched project and must not be proposed again after the owner declined it.
+        declined = (ctx.state.get("approval") or {}).get("decision") == "reject"
+        if declined or not ctx.state.get("matches"):
+            drop = [s for s in new_steps if s["action"] in ("approve_placement", "notify_project")]
+            if drop:
+                new_steps = [s for s in new_steps if s not in drop]
+                notes.append("حُذف اقتراح الضم: " + ("صاحب المشروع اعتذر." if declined else "لا يوجد مشروع مطابق بعد."))
     if force_first and (not new_steps or new_steps[0]["action"] != force_first):
         new_steps = [{"action": force_first, "reason": "إعادة التحليل بعد المعلومة الجديدة.", "guardrail": True}] + \
                     [s for s in new_steps if s["action"] != force_first]

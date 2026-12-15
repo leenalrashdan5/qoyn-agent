@@ -197,3 +197,43 @@ def weekly_company(req: dict, a: dict, repo: dict) -> dict:
                       a.get("summary", ""), *[f"- {x} ({y})" for x, y in rows]])
     return {"subject": f"تقرير الأسبوع {a['week']}: {req['project_title']}", "text": text,
             "html": _wrap(f"الإنجاز {a['overall_pct']}٪ حتى الأسبوع {a['week']}", body)}
+
+
+def person_outcome(state: dict) -> dict:
+    """To an individual who applied: placed on a project, or in the pool with the exact gap and a plan."""
+    p = state.get("profile", {})
+    first = p.get("display_name") or "أهلًا"
+    gh = state.get("github") or {}
+    appr = state.get("approval") or {}
+    placed = appr.get("decision") == "approve" and state.get("placement_issue")
+    m = (state.get("matches") or [{}])[0]
+    confirmed = [(c["label"], f"موثّقة من «{c['repo']}»") for c in gh.get("claims", []) if c["verdict"] == "confirmed"]
+    declared = [(c["label"], "لم نجد لها مستودعًا عامًا بعد") for c in gh.get("claims", []) if c["verdict"] != "confirmed"]
+    if not gh.get("claims"):
+        declared = [(s["label"], f"مستوى {s['level']}/5 حسب وصفك") for s in p.get("skills", [])]
+    body = _h(f"{first}، هذه نتيجة طلبك", p.get("summary", ""))
+    if placed:
+        body += (_section("انضممت إلى مشروع", _p(f"«{m.get('title', '')}» يحتاج تحديدًا ما تجيده: "
+                                               + "، ".join(c["label"] for c in m.get("closes", []))
+                                               + ". وافق صاحب المشروع على ضمّك."))
+                 + _section("المطلوب منك الآن", _steps([
+                     "افتح مستودع المشروع واقرأ المهمة التعريفية التي فُتحت باسمك.",
+                     "عرّف بنفسك للفريق في تعليق على تلك المهمة.",
+                     "ابدأ بأول مهمة تخص مهارتك؛ تُغلق كل مهمة عند إنجازها."]))
+                 + _button("افتح مساحة عمل المشروع", m.get("repo_url")))
+    else:
+        lp = state.get("learning_path") or {}
+        body += _section("أين أنت الآن", _p("أنت في مجمّع المواهب. كل شركة تكتب وصف مشروع من الآن تُفحص مهاراتك "
+                                            "معها تلقائيًا، ولن تحتاج للتقديم مرة أخرى."))
+        if lp:
+            body += _section("ما الذي يفتح لك مشاريع أكثر", _p(lp.get("why", "")) + _list(
+                [(f"الأسبوع {x.get('week', '')}", x.get("do", "")) for x in lp.get("steps", []) if isinstance(x, dict)]))
+            if lp.get("then"):
+                body += _p(lp["then"])
+    if confirmed or declared:
+        body += _section("مهاراتك كما رأيناها", _list(confirmed + declared))
+    text = "\n".join([f"{first}، هذه نتيجة طلبك.", p.get("summary", ""), "",
+                      ("انضممت إلى مشروع «" + m.get("title", "") + "»: " + (m.get("repo_url") or "")) if placed
+                      else "أنت في مجمّع المواهب وستُرشَّح تلقائيًا مع أول مشروع مناسب."])
+    subject = f"انضممت إلى مشروع «{m.get('title', '')}»" if placed else "طلبك في QOYN: أنت في مجمّع المواهب"
+    return {"subject": subject, "text": text, "html": _wrap(subject, body)}

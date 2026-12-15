@@ -1,0 +1,116 @@
+{% set st = run.status %}
+{% set state = run.state %}
+{% set p = state.profile or {} %}
+{% set gh = state.github or {} %}
+{% set m = (state.matches or [{}])[0] %}
+{% set appr = state.approval or {} %}
+<div data-status="{{ st }}" class="stack">
+  <div class="page-head row between" style="margin-bottom:0">
+    <div>
+      <div class="eyebrow">طلب انضمام بتاريخ {{ run.created_at | localtime("%Y-%m-%d · %H:%M") }}</div>
+      <h1 style="font-size:26px">{{ p.display_name or "طلبك" }}{% if p.background %} <span class="muted" style="font-size:17px;font-weight:400">· {{ p.background }}</span>{% endif %}</h1>
+    </div>
+    <a class="btn ghost" href="/join">+ طلب جديد</a>
+  </div>
+
+  {% if st == "waiting_approval" and m %}
+    <form class="status warn" method="post" action="/runs/{{ run.id }}/placement" style="display:block">
+      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
+        <div class="ic">✋</div>
+        <div class="grow">
+          <h2>مشروع «{{ m.title }}» يحتاج هذا الشخص</h2>
+          <p>هذه الشاشة لصاحب المشروع. توقف الوكيل هنا ولن يلمس مستودع المشروع قبل موافقته.</p>
+          <div class="card" style="margin-top:14px;padding:16px 20px">
+            <div class="eyebrow">يسدّ في الفريق</div>
+            <div class="chips">{% for c in m.closes %}<span class="chip key">{{ c.label }} · {{ "موثّقة بالكود" if c.evidence == "repo" else "مصرّح بها" }}</span>{% else %}<span class="chip">مقعد شاغر</span>{% endfor %}</div>
+            {% if m.also %}<div class="tiny muted" style="margin-top:8px">ويساعد أيضًا في: {{ m.also | join('، ') }}</div>{% endif %}
+            <div class="tiny muted" style="margin-top:6px">وقته المتاح {{ m.hours }} ساعة أسبوعيًا (المشروع يحتاج {{ m.hours_needed }})</div>
+          </div>
+          <div class="grid g-2" style="gap:12px;margin-top:14px">
+            <div><label class="lbl" for="pby">اسمك (صاحب المشروع)</label><input type="text" id="pby" name="by" required maxlength="80" placeholder="مثال: مدير المشروع"></div>
+            <div><label class="lbl" for="pnote">ملاحظة (اختياري)</label><input type="text" id="pnote" name="note" maxlength="300"></div>
+          </div>
+          <div class="row" style="justify-content:flex-end;gap:10px;margin-top:14px">
+            <button class="btn" type="submit" name="decision" value="decline">اعتذر</button>
+            <button class="btn primary" type="submit" name="decision" value="approve">وافق على ضمّه ←</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  {% elif st == "waiting_clarification" %}
+    {% set c = state.clarifications[-1] %}
+    <form class="status warn" method="post" action="/runs/{{ run.id }}/clarify" style="display:block">
+      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:nowrap">
+        <div class="ic">؟</div>
+        <div class="grow">
+          <h2>سؤال صغير قبل ما نكمل</h2>
+          <ul class="stack-sm" style="margin-top:12px;font-size:16px;font-weight:500">{% for q in c.questions %}<li>• {{ q }}</li>{% endfor %}</ul>
+          <label class="lbl" for="answer" style="margin-top:16px">إجابتك</label>
+          <textarea id="answer" name="answer" required style="min-height:96px"></textarea>
+          <input type="hidden" name="by" value="المتقدّم">
+          <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="submit">أرسل وتابع</button></div>
+        </div>
+      </div>
+    </form>
+  {% elif st == "done" and appr.decision == "approve" and state.placement_issue %}
+    <div class="status ok">
+      <div class="ic">✓</div>
+      <div class="grow"><h2>انضم إلى مشروع «{{ m.title }}»</h2>
+        <p>وافق {{ appr.by }}، وفتح الوكيل مهمة تعريفية في مستودع المشروع الحقيقي، ووصلته رسالة بالخطوات.</p></div>
+      <a class="btn primary lg" href="{{ state.placement_issue.html_url }}" target="_blank" rel="noopener">افتح المهمة على GitHub ←</a>
+    </div>
+  {% elif st == "done" %}
+    {% set lp = state.learning_path or {} %}
+    <div class="status ok">
+      <div class="ic">✓</div>
+      <div class="grow"><h2>صار في مجمّع المواهب</h2>
+        <p>{% if appr.decision == "reject" %}اعتذر صاحب المشروع عن الضم هذه المرة. {% endif %}كل شركة تكتب وصف مشروع من الآن تُفحص مهاراته معها تلقائيًا، بدون ما يقدّم من جديد.</p></div>
+    </div>
+    {% if lp %}
+    <section class="card">
+      <div class="card-h"><div><h2>الفجوة التي تفتح له مشاريع: {{ lp.skill_labels | join('، ') }}</h2><p>{{ lp.why }}</p></div></div>
+      {% if lp.market %}<div class="chips" style="margin-bottom:10px">{% for d in lp.market %}<span class="chip">{{ d.label }}:{% if d.asked %} مطلوبة في {{ d.asked }} من طلبات الشركات ·{% endif %} يملكها {{ d.holders }} فقط في المجمّع</span>{% endfor %}</div>{% endif %}
+      <ol class="stack-sm">{% for x in lp.steps %}<li class="small"><b>الأسبوع {{ x.week }}:</b> {{ x.do }}</li>{% endfor %}</ol>
+      {% if lp.then %}<p class="tiny muted" style="margin-top:10px">{{ lp.then }}</p>{% endif %}
+    </section>
+    {% endif %}
+  {% elif st == "failed" %}
+    <div class="status danger"><div class="ic">!</div><div class="grow"><h2>توقف الوكيل بأمان</h2><p>{{ run.status_detail }}</p></div>
+      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn" type="submit">حاول مرة أخرى</button></form></div>
+  {% elif st == "invalid_input" %}
+    <div class="status neutral"><div class="ic">✎</div><div class="grow"><h2>نحتاج تعريفًا أوضح</h2><p>{{ run.status_detail }}</p></div>
+      <a class="btn" href="/join">عدّل</a></div>
+  {% else %}
+    <div class="status info"><div class="ic"><span class="spinner"></span></div>
+      <div class="grow"><h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ كلامك ويبني خطة خاصة فيك…{% endif %}</h2>
+        <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا.{% endif %}</p></div></div>
+  {% endif %}
+
+  <div class="grid g-main">
+    {% set plan_title = "خطة الوكيل لك" %}{% set plan_sub = "بنى الوكيل هذه الخطة بنفسه من كلامك، ويعدّلها حسب ما يجده." %}
+    {% include "_plan.html" %}
+    <aside class="stack sticky">
+      {% if gh.claims %}
+      <section class="card">
+        <h3 style="margin-bottom:4px">ما وجده الوكيل على GitHub</h3>
+        <p class="tiny muted" style="margin-bottom:10px">قُرئ مباشرة من <a href="{{ gh.url }}" target="_blank" rel="noopener" dir="ltr">{{ gh.username }}</a>: {{ gh.repos | length }} مستودعات</p>
+        <div class="stack-sm">
+          {% for c in gh.claims %}
+          <div class="small"><b style="color:{{ 'var(--brand)' if c.verdict == 'confirmed' else 'var(--muted)' }}">{{ '✓' if c.verdict == 'confirmed' else '—' }} {{ c.label }}</b>
+            <div class="tiny muted">{% if c.verdict == 'confirmed' %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.why }}</a>{% else %}قال إنه يجيدها، ولم نجد مستودعًا يُظهرها{% endif %}</div></div>
+          {% endfor %}
+          {% for e in gh.extra %}<div class="small"><b>+ {{ e.label }}</b><div class="tiny muted">وجدناها ولم يذكرها: <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.why }}</a></div></div>{% endfor %}
+        </div>
+      </section>
+      {% elif gh.error %}
+      <section class="card"><h3>GitHub</h3><p class="small muted">{{ gh.error }}</p></section>
+      {% elif p.skills %}
+      <section class="card"><h3 style="margin-bottom:8px">ما فهمناه منك</h3>
+        <div class="chips">{% for s in p.skills %}<span class="chip">{{ s.label }} · {{ s.level }}/5</span>{% endfor %}</div></section>
+      {% endif %}
+      <details class="card" data-k="brief" style="padding:16px 20px"><summary>كلامك الأصلي</summary>
+        <p class="small" style="white-space:pre-wrap;margin-top:10px;color:var(--ink-2)">{{ run.brief }}</p></details>
+      <div class="link-row"><span>للمراجعين: كل الأدوات والقرارات</span><a href="/runs/{{ run.id }}/details">السجل التقني ←</a></div>
+    </aside>
+  </div>
+</div>
