@@ -12,7 +12,7 @@ load_dotenv(ROOT / ".env")
 
 DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "output"
-DB_PATH = Path(os.getenv("QOYN_DB_PATH", str(DATA_DIR / "qoyn.db")))
+DB_PATH = Path(os.getenv("RLLY_DB_PATH") or os.getenv("QOYN_DB_PATH") or str(DATA_DIR / "rlly.db"))
 FONT_DIR = ROOT / "static" / "fonts"
 
 

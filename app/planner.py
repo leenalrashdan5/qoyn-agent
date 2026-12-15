@@ -118,7 +118,7 @@ LABELS_AR.update({
     "approve_placement": "موافقة صاحب المشروع على ضمّه", "notify_project": "إبلاغ فريق المشروع على GitHub",
     "send_person_email": "إرسال النتيجة له بالبريد",
 })
-SYSTEM_C = f"""You are the orchestrator agent of QOYN, a system that connects small and medium companies with
+SYSTEM_C = f"""You are the orchestrator agent of Rlly, a system that connects small and medium companies with
 students and fresh graduates who build their projects.
 
 GOAL (this run): {GOAL_C}
@@ -130,7 +130,7 @@ Planning rules:
 - Plan the whole path. Choose ONLY the actions this person's situation needs. verify_github only when a GitHub
   username is given. Do not plan approve_placement/notify_project before match_open_projects has found a project;
   add them in a re-plan when it does. If nothing matches, plan learning_path.
-- Write each "reason" in Arabic, one short specific sentence about THIS person.
+- Write each "reason" in Arabic, one short specific sentence about THIS person. Use correct Modern Standard Arabic with careful spelling and gender agreement; no dialect, no typos.
 - Reply with JSON only."""
 
 
@@ -147,7 +147,7 @@ def profile(kind: str = "project") -> Profile:
     return Profile(ACTIONS, EXTERNAL, GOAL_REQUIRED, DEPENDS, "human_approval", SYSTEM, "Company brief")
 
 
-SYSTEM = f"""You are the orchestrator agent of QOYN, a system that turns a small or medium company's project
+SYSTEM = f"""You are the orchestrator agent of Rlly, a system that turns a small or medium company's project
 brief into a matched student team and a real, tracked project.
 
 GOAL: {GOAL}
@@ -162,7 +162,7 @@ Planning rules:
   analyze_requirements. If the brief is already clear, do not.
 - The company confirms the requirements (confirm_requirements) after analysis/clarification and before skills are
   mapped, and human_approval must come before any external action (GitHub, e-mail).
-- Write each "reason" in Arabic, one short specific sentence that refers to THIS brief.
+- Write each "reason" in Arabic, one short specific sentence that refers to THIS brief. Use correct Modern Standard Arabic with careful spelling and gender agreement; no dialect, no typos.
 - Reply with JSON only."""
 
 
@@ -298,7 +298,7 @@ NEW OBSERVATION that may require changing the plan:
 
 Decide the new REMAINING steps (do not repeat completed steps unless they must be redone, e.g.
 analyze_requirements / analyze_profile after a clarification was answered). Return JSON:
-{{"rationale": "Arabic, ONE sentence in the first person, you thinking aloud: what you noticed and why it makes you change course (e.g. «لاحظتُ أن لا أحد من الطلاب يعرف Solidity، لذلك سأقترح إعادة النطاق قبل اختيار الفريق.»). Speak about this case, not about «the plan» or «the system».", "steps": [{{"action": "...", "reason": "Arabic"}}]}}"""
+{{"rationale": "Arabic, ONE sentence in the first person, you thinking aloud: what you noticed and why it makes you change course (e.g. «لاحظتُ أن لا أحد من الطلاب يعرف Solidity، لذلك سأقترح إعادة النطاق قبل اختيار الفريق.»). Speak about this case, not about «the plan» or «the system». Use correct Modern Standard Arabic with careful spelling and gender agreement; no dialect, no typos.", "steps": [{{"action": "...", "reason": "Arabic"}}]}}"""
     def validate(d: dict) -> dict:
         if not isinstance(d, dict):
             raise ValueError("expected an object")

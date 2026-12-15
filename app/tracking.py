@@ -99,7 +99,7 @@ def _summary(run_id: str, req: dict, a: dict) -> dict:
               'Return JSON: {"summary": "Arabic, 2 short sentences for the company owner, plain words", '
               '"recommendation": "Arabic, 1 concrete action for the supervisor this week"}')
     try:
-        d = generate_json(prompt, system="You are QOYN's delivery tracker. Reply with JSON only.",
+        d = generate_json(prompt, system="You are Rlly's delivery tracker. Reply with JSON only.",
                           run_id=run_id, operation="weekly_summary", validate=_check_summary)
         return {"summary": str(d["summary"])[:600], "recommendation": str(d.get("recommendation", ""))[:400],
                 "by": "gemini"}
@@ -139,7 +139,7 @@ def run_weekly(run_id: str, week: int, by: str) -> dict:
         for t in tasks[:5]:
             try:
                 github.comment_issue(run_id, repo["full_name"], t["number"],
-                                     f"⏰ تذكير من وكيل QOYN (الأسبوع {week}): هذه المهمة ضمن مرحلة «{t['milestone']}» "
+                                     f"⏰ تذكير من وكيل Rlly (الأسبوع {week}): هذه المهمة ضمن مرحلة «{t['milestone']}» "
                                      f"المستحقة في الأسبوع {t['due_week']}. المسؤول: {m['name']}.")
                 comments += 1
             except GitHubError:

@@ -79,9 +79,9 @@ def _banner(tag: str, to_name: str) -> tuple[str, str]:
     html = ('<div dir="rtl" style="max-width:600px;margin:16px auto 0;padding:12px 16px;background:#fffbeb;'
             'border:1px solid #fcd34d;border-radius:10px;font-family:Tahoma,Arial,sans-serif;font-size:13px;'
             'line-height:1.8;color:#78350f;text-align:right">'
-            f'<b>نسخة تجريبية من QOYN.</b> في التشغيل الحقيقي تُرسل هذه الرسالة إلى: <b>{who}</b>. '
+            f'<b>نسخة تجريبية من Rlly.</b> في التشغيل الحقيقي تُرسل هذه الرسالة إلى: <b>{who}</b>. '
             'وصلتك أنت لأنك كتبت بريدك عند تجربة النموذج، وكل الأسماء فيها وهمية.</div>')
-    text = f"[نسخة تجريبية من QOYN] في التشغيل الحقيقي تُرسل هذه الرسالة إلى: {who}. وصلتك لأنك كتبت بريدك عند التجربة.\n\n"
+    text = f"[نسخة تجريبية من Rlly] في التشغيل الحقيقي تُرسل هذه الرسالة إلى: {who}. وصلتك لأنك كتبت بريدك عند التجربة.\n\n"
     return html, text
 
 
@@ -144,10 +144,10 @@ def send_batch(run_id: str, messages: list[dict]) -> list[dict]:
             to = shown
             msg = EmailMessage()
             sender = settings.smtp_from or settings.smtp_user
-            msg["From"] = sender if "<" in sender else formataddr(("QOYN", sender))
+            msg["From"] = sender if "<" in sender else formataddr(("Rlly", sender))
             msg["To"] = ", ".join(rcpts)
             msg["Subject"] = m["subject"]
-            msg["Message-ID"] = make_msgid(domain="qoyn.agent")
+            msg["Message-ID"] = make_msgid(domain="rlly.agent")
             msg.set_content(text)
             msg.add_alternative(html, subtype="html")
             for att in [m.get("attachment"), *(m.get("attachments") or [])]:

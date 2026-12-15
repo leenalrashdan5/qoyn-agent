@@ -60,11 +60,11 @@ def reliability(student: dict) -> float:
 def history_text(student: dict) -> str:
     h = student.get("history") or {}
     parts = []
-    n_ar = lambda n: "مشروعًا سابقًا" if n == 1 else ("مشروعين سابقين" if n == 2 else f"{n} مشاريع سابقة")  # noqa: E731
+    n_ar = lambda n: "مشروع سابق" if n == 1 else ("مشروعين سابقين" if n == 2 else f"{n} مشاريع سابقة")  # noqa: E731
     if h.get("delivered"):
-        parts.append(f"سلّم {n_ar(h['delivered'])} بنجاح")
+        parts.append(f"تسليم {n_ar(h['delivered'])} في موعده")
     if h.get("late"):
-        parts.append(f"تأخّر في {n_ar(h['late'])}")
+        parts.append(f"تأخير في {n_ar(h['late'])}")
     return "، ".join(parts)
 
 

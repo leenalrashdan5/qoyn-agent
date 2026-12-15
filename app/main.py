@@ -1,4 +1,4 @@
-"""QOYN agent — web app entry point.
+"""Rlly agent — web app entry point.
 
     pip install -r requirements.txt
     python -m app.main          # then open http://127.0.0.1:8000
@@ -27,7 +27,7 @@ from .matching import EVIDENCE_AR
 from .tools import github as github_tool
 from .tools import llm, mailer, store
 
-app = FastAPI(title="QOYN Agent", docs_url=None, redoc_url=None)
+app = FastAPI(title="Rlly Agent", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(directory=ROOT / "templates")
 
@@ -81,6 +81,7 @@ templates.env.filters["event_ar"] = event_ar
 templates.env.filters["tojson_pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2)
 templates.env.filters["jcompact"] = lambda v: json.dumps(v, ensure_ascii=False)
 templates.env.filters["initials"] = ui.initials
+templates.env.filters["n"] = ui.count
 templates.env.filters["roles_ar"] = lambda rs: "، ".join(ui.ROLE_AR.get(r, r) for r in rs or [])
 templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS={**planner.ACTIONS, **planner.ACTIONS_C}, TOOL_AR=planner.TOOL_AR,
                              STATUS_AR=STATUS_AR, STEP_STATUS_AR=STEP_STATUS_AR, EVIDENCE_AR=EVIDENCE_AR,
@@ -88,12 +89,17 @@ templates.env.globals.update(LABELS=planner.LABELS_AR, ACTIONS={**planner.ACTION
 
 
 def measured() -> dict:
-    """Headline numbers from the last evaluation run (docs/RESULTS.md), shown on the result screen."""
+    """Headline numbers from the last evaluation run (docs/RESULTS.md), shown on the home and result screens."""
     try:
         s = json.loads((DATA_DIR / "eval" / "results.json").read_text(encoding="utf-8"))["summary"]
         return {"projects": s["reached_approval"], "coverage": round(s["avg_coverage"]),
-                "random": round(s["avg_random"]), "fcfs": round(s["avg_fcfs"])}
-    except (OSError, KeyError, ValueError):
+                "random": round(s["avg_random"]), "fcfs": round(s["avg_fcfs"]),
+                "seconds": round(s["avg_seconds"]), "total": s["projects"],
+                "asked": s["clarification_when_incomplete"], "incomplete": s["incomplete"],
+                "asked_complete": s["clarification_when_complete"], "complete": s["complete"],
+                "unsafe": s["external_without_approval"],
+                "early": round(s["early_warning"]["recall_pct"])}
+    except (OSError, KeyError, ValueError, TypeError):
         return {}
 
 
@@ -108,7 +114,8 @@ def sample_briefs() -> list[dict]:
 
 
 def _page(request: Request, name: str, **ctx) -> HTMLResponse:
-    return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(), **ctx})
+    return templates.TemplateResponse(request, name, {"settings": settings, "tools": settings.tool_status(),
+                                                         "measured": measured(), "nav_runs": store.list_runs(8), **ctx})
 
 
 def _run_or_404(request: Request, run_id: str):
@@ -480,7 +487,7 @@ def report_pdf(request: Request, run_id: str):
                      message="لم يُجهَّز تقرير لهذا الطلب بعد، أو لم يعد الطلب متاحًا.", screen=0)
         resp.status_code = 404
         return resp
-    return FileResponse(ROOT / rel, media_type="application/pdf", filename=f"qoyn-kickoff-{run_id}.pdf")
+    return FileResponse(ROOT / rel, media_type="application/pdf", filename=f"rlly-kickoff-{run_id}.pdf")
 
 
 @app.get("/runs/{run_id}/audit.json")
@@ -499,7 +506,7 @@ def prepare() -> None:
     store.init_db()
     if not store.is_seeded():
         counts = store.seed()
-        print(f"[qoyn] seeded database: {counts['students']} synthetic students, {counts['skills']} skills")
+        print(f"[rlly] seeded database: {counts['students']} synthetic students, {counts['skills']} skills")
     store.ensure_history()
 
 
@@ -534,16 +541,16 @@ def _start_purger() -> None:
             try:
                 n = store.purge_contacts(settings.contact_ttl_minutes)
                 if n:
-                    print(f"[qoyn] erased {n} tester email(s) older than {settings.contact_ttl_minutes} min")
+                    print(f"[rlly] erased {n} tester email(s) older than {settings.contact_ttl_minutes} min")
             except Exception as e:  # never let the privacy sweep crash the app
-                print(f"[qoyn] contact purge failed: {e}")
+                print(f"[rlly] contact purge failed: {e}")
             _t.sleep(300)
     threading.Thread(target=loop, daemon=True, name="contact-purger").start()
 
 
 def main() -> None:
     prepare()
-    print("\n  QOYN agent")
+    print("\n  Rlly agent")
     for t in settings.tool_status().values():
         print(f"   {'✓' if t['ok'] else '✗'} {t['label']:<14} {'' if t['ok'] else '→ set ' + t['env'] + ' in .env'}")
     print(f"\n  Open http://127.0.0.1:{settings.port}\n")

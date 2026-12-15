@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}QOYN{% endblock %} · QOYN</title>
+<meta name="color-scheme" content="light">
+<title>{% block title %}Rlly{% endblock %} · Rlly</title>
 <link rel="stylesheet" href="/static/style.css">
-<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/rlly.css">
 </head>
 <body>
-<div class="bg-aura" aria-hidden="true"><i></i><i></i><i></i></div>
+{% set en = request and request.cookies.get('lang') == 'en' %}
+{% set here = request.url.path if request else '/' %}
 <header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="logo">Q</span><span>QOYN<small>يصل الطلاب بالشركات · منصة تأهيل لسوق العمل</small></span></a>
+  <div class="bar-in">
+    <a class="brand" href="/" aria-label="Rlly"><span class="mk" aria-hidden="true"></span>Rlly</a>
     {% if screen %}
     <nav class="steps-nav" aria-label="المراحل">
       {% for l in ["وصف المشروع", "عمل الوكيل", "موافقتك", "الانطلاق"] %}
@@ -19,17 +21,36 @@
       {% endfor %}
     </nav>
     {% endif %}
-    {% set en = request and request.cookies.get('lang') == 'en' %}
-    <a class="lang-toggle" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}" title="{{ 'العربية' if en else 'English' }}">{{ 'العربية' if en else 'English' }}</a>
+    <nav class="top-nav" aria-label="القائمة">
+      {% if here.startswith('/join') %}<a href="/" class="side-switch">أنا شركة ←</a>{% else %}<a href="/join" class="side-switch">أنا طالب أو خريج ←</a>{% endif %}
+      <details class="runs-menu">
+        <summary>طلباتي</summary>
+        <div class="menu">
+          {% for r in nav_runs or [] %}
+          <a href="/runs/{{ r.id }}"><span class="dot s-{{ r.status }}" aria-hidden="true"></span><span class="t">{{ r.brief }}</span></a>
+          {% else %}<div class="empty-m">لا طلبات بعد.</div>{% endfor %}
+        </div>
+      </details>
+      <button type="button" data-help class="hide-s">كيف يعمل؟</button>
+      <a class="lang" href="/lang/{{ 'ar' if en else 'en' }}?next={{ (request.url.path ~ ('?' ~ request.url.query if request.url.query else '')) | urlencode if request else '/' }}">{{ 'العربية' if en else 'English' }}</a>
+    </nav>
   </div>
 </header>
 <main><div class="wrap">{% block body %}{% endblock %}</div></main>
-<footer class="footer">
-  <div class="wrap row between">
-    <span>نموذج تجريبي: كل بيانات الطلاب والشركات هنا وهمية ومولّدة للاختبار.</span>
-    {% block footer_extra %}{% endblock %}
-  </div>
-</footer>
+<footer class="footer"><div class="wrap row between">
+  <span>Rlly · نموذج تجريبي، وكل بيانات الطلاب والشركات فيه وهمية ومولّدة للاختبار.</span>
+  {% block footer_extra %}{% endblock %}
+</div></footer>
+
+{% include "_help.html" %}
+<script>
+(() => {
+  const d = document.getElementById('help');
+  document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => d.showModal()));
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  document.addEventListener('click', e => { document.querySelectorAll('.runs-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

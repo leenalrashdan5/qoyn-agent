@@ -23,10 +23,10 @@ ATTR = re.compile(r'\b(placeholder|title|aria-label|alt|data-confirm)="([^"]*)"'
 SKIP_OPEN = re.compile(r"<(script|style|textarea|pre|code)\b", re.I)
 SKIP_CLOSE = re.compile(r"</(script|style|textarea|pre|code)\s*>", re.I)
 
-SYSTEM = """You translate the Arabic interface of QOYN, a product that turns a small business's project brief into a
+SYSTEM = """You translate the Arabic interface of Rlly, a product that turns a small business's project brief into a
 selected student team and a real GitHub project, and connects students and graduates to real company projects.
 Translate each item into clear, natural product English (short, confident, plain words; sentence case).
-Keep numbers, percentages, code, file names, URLs, e-mail addresses, GitHub, ESCO, O*NET, PDF, QOYN as they are.
+Keep numbers, percentages, code, file names, URLs, e-mail addresses, GitHub, ESCO, O*NET, PDF, Rlly as they are.
 Transliterate Arabic personal names (e.g. «حمزة الحداد» -> "Hamza Al-Haddad"). Keep leading/trailing symbols
 (✓ ✋ ↻ • ·). An arrow «←» at the end of a button means "go forward": write it as "→".
 Return JSON: {"t": ["...", "..."]} with exactly one translation per input item, in the same order."""
@@ -156,6 +156,8 @@ def to_english(html: str, wait_s: float = 8.0) -> str:
     for i in range(0, len(parts), 2):
         if parts[i].strip() == "؟":  # the question badge
             parts[i] = parts[i].replace("؟", "?")
+        elif "٪" in parts[i] and re.fullmatch(r"[\s\d.,/+٪-]+", parts[i]):  # bare numbers like 96٪
+            parts[i] = parts[i].replace("٪", "%")
     for i in range(1, len(parts), 2):
         if AR.search(parts[i]) and ATTR.search(parts[i]):
             parts[i] = ATTR.sub(lambda m: f'{m.group(1)}="{tr(m.group(2)).replace(chr(34), "&quot;")}"', parts[i])

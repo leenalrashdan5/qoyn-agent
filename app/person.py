@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 
+from .ui import count as _n
 from . import audit, emails, matching
 from .actions import ROLES, ActionError, Ctx, Result, _clamp, pending_actions
 from .tools import github, mailer, store
@@ -68,7 +69,7 @@ AND no skill. Weekly hours unknown is NOT a reason (assume 10)."""
         if not isinstance(d, dict) or not isinstance(d.get("skills"), list):
             raise ValueError("skills list required")
         return d
-    p = generate_json(prompt, system="You are QOYN's talent analyst. Reply with JSON only.",
+    p = generate_json(prompt, system="You are Rlly's talent analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="analyze_profile", validate=validate)
     seen, skills = set(), []
     for k in p["skills"]:
@@ -88,8 +89,8 @@ AND no skill. Weekly hours unknown is NOT a reason (assume 10)."""
         obs = "لم يُفهم أي مهارة محددة من كلام الشخص؛ " + "، ".join(p.get("missing") or []) + ". اسأله قبل المتابعة."
     if not skills and answered:
         raise ActionError("لم نستطع تحديد مهارات تقنية من الوصف حتى بعد الإجابة. جرّب كتابة ما بنيته أو تعلّمته بأمثلة.")
-    head = (f"فهمنا {len(skills)} مهارات: " + "، ".join(s["label"] for s in skills[:5])
-            + f" · {p['hours_per_week']} ساعة أسبوعيًا") if skills else "لم تتضح المهارات بعد"
+    head = (f"فهمنا {_n(len(skills), 'مهارة')}: " + "، ".join(s["label"] for s in skills[:5])
+            + f" · {_n(p['hours_per_week'], 'ساعة')} أسبوعيًا") if skills else "لم تتضح المهارات بعد"
     return Result({"skills": skills, "roles": p["roles"], "hours_per_week": p["hours_per_week"]}, obs, headline=head)
 
 
@@ -112,7 +113,7 @@ Return JSON: {{"questions": ["..."], "why": "Arabic"}}"""
             raise ValueError("questions must be a list of strings")
         d["questions"] = qs[:3]
         return d
-    q = generate_json(prompt, system="You are QOYN's talent analyst. Reply with JSON only.",
+    q = generate_json(prompt, system="You are Rlly's talent analyst. Reply with JSON only.",
                       run_id=ctx.run_id, operation="ask_person", validate=validate)
     ctx.state.setdefault("clarifications", []).append({"questions": q["questions"], "why": q.get("why", "")})
     audit.log(ctx.run_id, "agent", "clarification_requested", {"questions": q["questions"]})
@@ -148,7 +149,7 @@ Also list up to 3 catalog skills clearly shown but NOT claimed. Cite the exact r
 Return JSON: {{"claims": [{{"skill_id": "...", "verdict": "confirmed|not_found", "repo": "name or empty", "why": "Arabic, short"}}],
 "extra": [{{"skill_id": "...", "repo": "...", "why": "Arabic"}}]}}"""
         try:
-            d = generate_json(prompt, system="You are QOYN's evidence checker. Reply with JSON only.",
+            d = generate_json(prompt, system="You are Rlly's evidence checker. Reply with JSON only.",
                               run_id=run_id, operation="verify_claims")
             llm = {c["skill_id"]: c for c in d.get("claims", []) if isinstance(c, dict) and c.get("skill_id")}
             extra_llm = [e for e in d.get("extra", []) if isinstance(e, dict)]
@@ -213,7 +214,7 @@ def act_verify_github(ctx: Ctx) -> Result:
     audit.log(ctx.run_id, "agent", "github_evidence_read",
               {"username": user, "repos_read": len(ev["repos"]), "confirmed": [c["skill_id"] for c in ok],
                "not_found": [c["skill_id"] for c in no]})
-    head = f"قرأ الوكيل {len(ev['repos'])} مستودعات له: تأكدت {len(ok)} من {len(res['claims'])} مهارات"
+    head = f"قرأ الوكيل {len(ev['repos'])} مستودعات له: تأكدت {len(ok)} من {_n(len(res['claims']), 'مهارة')}"
     if res["extra"]:
         head += f"، ووجد {len(res['extra'])} لم يذكرها"
     return Result({"confirmed": [c["label"] for c in ok], "not_found": [c["label"] for c in no],
@@ -246,7 +247,7 @@ def act_add_to_pool(ctx: Ctx) -> Result:
                                                      "evidence_repo": sum(1 for s in skills if s["evidence"] == "repo")})
     strong = sum(1 for s in skills if s["evidence"] == "repo")
     return Result({"id": sid, "skills": len(skills)},
-                  headline=f"انضم لمجمّع المواهب بـ {len(skills)} مهارات ({strong} موثّقة بالكود)")
+                  headline=f"انضم لمجمّع المواهب بـ {_n(len(skills), 'مهارة')} ({strong} موثّقة بالكود)")
 
 
 def _project_runs() -> list[dict]:
@@ -382,7 +383,7 @@ Return JSON: {{"skills": ["skill_id"], "why": "one sentence", "steps": [{{"week"
             raise ValueError("steps required")
         d["skills"] = [s for s in d.get("skills", []) if s in cat][:2] or [top[0]["skill_id"]]
         return d
-    lp = generate_json(prompt, system="You are QOYN's career coach. Reply with JSON only.",
+    lp = generate_json(prompt, system="You are Rlly's career coach. Reply with JSON only.",
                        run_id=ctx.run_id, operation="learning_path", validate=validate)
     lp["skill_labels"] = [cat[s]["label_ar"] or cat[s]["label"] for s in lp["skills"]]
     lp["market"] = [d for d in top if d["skill_id"] in lp["skills"]]
@@ -415,7 +416,7 @@ def act_notify_project(ctx: Ctx) -> Result:
     if confirmed:
         lines += ["**الدليل (قرأه الوكيل من GitHub العام بموافقته):**"]
         lines += [f"- {c['label']}: {c['why']} — {c['url']}" for c in confirmed[:5]]
-    lines += ["", "_أُنشئت هذه المهمة تلقائيًا من وكيل QOYN بعد موافقة صاحب المشروع._"]
+    lines += ["", "_أُنشئت هذه المهمة تلقائيًا من وكيل Rlly بعد موافقة صاحب المشروع._"]
     user = ctx.state.get("github_user") if confirmed else None
     invited = False
     if user:

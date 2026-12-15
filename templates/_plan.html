@@ -1,11 +1,20 @@
     <section class="card">
       <div class="card-h">
         <div><h2>{{ plan_title or "خطة الوكيل لمشروعك" }}</h2><p>{{ plan_sub or "بنى الوكيل هذه الخطة بنفسه من وصفك، ويعدّلها عندما يكتشف شيئًا جديدًا." }}</p></div>
-        {% if run.plan_versions | length > 1 %}<span class="badge warn">عُدّلت {{ run.plan_versions | length - 1 }} مرة</span>{% endif %}
+        {% if run.plan_versions | length > 1 %}<span class="badge warn">عُدّلت {{ (run.plan_versions | length - 1) | n("مرة") }}</span>{% endif %}
       </div>
+      {% set vis = steps | rejectattr('status', 'equalto', 'skipped') | list %}
+      {% set ndone = vis | selectattr('status', 'equalto', 'done') | list | length %}
+      {% if vis %}{% set pct = (100 * ndone / (vis | length)) | round | int %}
+      <div class="prog" style="--p:{{ pct }}%">
+        <div class="prog-l"><b>{{ ndone }}</b><span>من {{ (vis | length) | n("خطوة") }}</span></div>
+        <div class="prog-t"><i></i></div>
+        <span class="prog-p">{{ pct }}٪</span>
+      </div>{% endif %}
       {% if not steps %}
         <div class="empty"><span class="spinner" style="color:var(--brand)"></span><p style="margin-top:10px">يبني الوكيل الخطة الآن…</p></div>
       {% endif %}
+      {% set all_reasons = steps | map(attribute='reason') | list %}
       <ol class="plan">
       {% set ns = namespace(v=1, n=0) %}
       {% for s in steps if s.status != 'skipped' or st == 'rejected' %}
@@ -23,14 +32,15 @@
           {% set ns.v = s.plan_version %}
         {% endif %}
         {% set ns.n = ns.n + 1 %}
-        <li class="step {{ s.status }}">
-          <span class="mark">{% if s.status == 'done' %}✓{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
+        <li class="step {{ s.status }}" data-k="{{ s.id or s.action }}"{% if s.status == 'done' %} tabindex="0"{% endif %}>
+          <span class="mark">{% if s.status == 'done' %}<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span class="sr">✓</span>{% elif s.status == 'running' %}<span class="spinner" style="width:14px;height:14px"></span>{% elif s.status == 'waiting' %}✋{% elif s.status in ['failed','rejected','blocked'] %}!{% else %}{{ ns.n }}{% endif %}</span>
           <div>
             <div class="t">{{ STEP_AR[s.action] }}
               {% if s.status == 'running' %}<span class="now">يعمل الآن</span>{% elif s.status == 'waiting' %}<span class="tag">بانتظارك</span>{% elif s.status == 'edited' %}<span class="tag">طلبت تعديلًا</span>{% endif %}
             </div>
-            {% if s.reason and s.status != 'done' %}<div class="why">{{ s.reason }}</div>{% endif %}
+            {% if s.reason and s.status != 'done' and all_reasons.count(s.reason) == 1 %}<div class="why">{{ s.reason }}</div>{% endif %}
             {% if s.status == 'done' and s.output and s.output.headline %}<div class="res">{{ s.output.headline }}</div>{% endif %}
+            {% if s.status == 'done' and s.reason and all_reasons.count(s.reason) == 1 %}<div class="why-h">ليش هالخطوة؟ {{ s.reason }}</div>{% endif %}
             {% if s.error %}<div class="err">{{ s.error }}</div>{% endif %}
           </div>
         </li>

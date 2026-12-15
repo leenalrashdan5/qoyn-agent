@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}الانطلاق{% endblock %}
+{% from "_viz.html" import ring, bars %}
 {% block body %}
 {% set req = s.requirements or {} %}
 {% set team = (s.team or {}).team or [] %}
@@ -10,16 +11,19 @@
     <div class="big">✓</div>
     <h1 style="font-size:28px">انطلق مشروع «{{ req.project_title }}»</h1>
     <p class="muted" style="margin-top:6px">كل شيء جاهز ليبدأ الفريق العمل. هذا ما تم باسمك بعد موافقتك.</p>
-    <p class="tiny muted" style="margin-top:8px">هذا الوكيل جزء من QOYN، المنصة التي تؤهّل الطلاب لسوق العمل وتصلهم بمشاريع حقيقية لشركات صغيرة ومتوسطة.</p>
+    <p class="tiny muted" style="margin-top:8px">هذا الوكيل جزء من Rlly، المنصة التي تؤهّل الطلاب لسوق العمل وتصلهم بمشاريع حقيقية لشركات صغيرة ومتوسطة.</p>
   </section>
   {% set tm = s.team or {} %}
   {% if tm.critical_coverage is defined %}
   <section class="card impact" style="margin-top:20px">
-    <div class="row" style="gap:28px;flex-wrap:wrap;align-items:center">
-      <div class="num"><b>{{ tm.critical_coverage | int }}٪</b><span>من المهارات الأساسية لمشروعك يغطيها فريقك</span></div>
-      {% if s.coverage_after_join is defined %}<div class="num"><b>{{ s.coverage_after_join | int }}٪</b><span>بعد انضمام {{ (s.joined_members | last).name }} من بوابة الأفراد</span></div>{% endif %}
-      <div class="num dim"><b>{{ tm.baselines.random_avg_critical_coverage | int }}٪</b><span>لو اخترنا عشوائيًا من نفس الطلاب</span></div>
+    <div class="viz-row">
+      {{ ring(s.coverage_after_join if s.coverage_after_join is defined else tm.critical_coverage, "تغطية المهارات الأساسية", "ok", 140, "مغطاة") }}
+      <div class="stack-sm">
+      {% set rows = [("فريقك", tm.critical_coverage, "ok")] %}
+      {% if s.coverage_after_join is defined %}{% set rows = rows + [("بعد انضمام " ~ (s.joined_members | last).name, s.coverage_after_join, "ok")] %}{% endif %}
+      {{ bars(rows + [("لو اخترنا عشوائيًا من نفس الطلاب", tm.baselines.random_avg_critical_coverage, "dim")]) }}
       {% if measured %}<p class="small muted grow" style="min-width:240px">وعلى {{ measured.projects }} مشاريع قسناها بنفس الطريقة: متوسط <b>{{ measured.coverage }}٪</b> مقابل {{ measured.random }}٪ للاختيار العشوائي و{{ measured.fcfs }}٪ لـ«أول من سجّل». (النتائج كاملة في <code>docs/RESULTS.md</code>)</p>{% endif %}
+      </div>
     </div>
   </section>
   {% endif %}
@@ -33,7 +37,7 @@
     <div class="card out">
       <div class="ic">⌂</div>
       <h3>مساحة العمل</h3>
-      <p class="grow">مستودع على GitHub فيه {{ (s.milestones or []) | length }} مراحل و{{ (s.issues or []) | length }} مهمة، كل مهمة باسم الطالب المسؤول.</p>
+      <p class="grow">مستودع على GitHub فيه {{ ((s.milestones or []) | length) | n("مرحلة") }} و{{ (s.issues or []) | length }} مهمة، كل مهمة باسم الطالب المسؤول.</p>
       <a class="btn primary block" href="{{ s.repo.html_url }}" target="_blank" rel="noopener">افتح على GitHub ↗</a>
     </div>
     <div class="card out">
@@ -86,13 +90,13 @@
       <ol class="stack-sm small" style="color:var(--ink-2)">
         <li><b style="font-weight:500">خلال يومين:</b> يؤكد الطلاب انضمامهم بالرد على الدعوة.</li>
         {% if plan.milestones %}{% set m1 = plan.milestones[0] %}
-        <li><b style="font-weight:500">الأسبوع {{ m1.due_week }}:</b> أول مرحلة «{{ m1.title }}» ({{ m1.issues | length }} مهام).</li>
+        <li><b style="font-weight:500">الأسبوع {{ m1.due_week }}:</b> أول مرحلة «{{ m1.title }}» ({{ (m1.issues | length) | n("مهمة") }}).</li>
         {% set ml = plan.milestones[-1] %}
         <li><b style="font-weight:500">الأسبوع {{ ml.due_week }}:</b> التسليم النهائي «{{ ml.title }}».</li>
         {% endif %}
         <li>تتابع التقدم من صفحة المهام على GitHub، كل مهمة تُغلق عند إنجازها.</li>
       </ol>
-      {% if s.approval %}<hr class="divider"><p class="tiny muted">وافق {{ s.approval.by }}{% if s.approval.role %} ({{ {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "qoyn": "مدير المشاريع في QOYN"}[s.approval.role] }}){% endif %} في {{ s.approval.ts | localtime("%Y-%m-%d الساعة %H:%M") }}{% if s.approval.note %} — «{{ s.approval.note }}»{% endif %}</p>{% endif %}
+      {% if s.approval %}<hr class="divider"><p class="tiny muted">وافق {{ s.approval.by }}{% if s.approval.role %} ({{ {"company": "صاحب الشركة", "supervisor": "مشرف أكاديمي", "rlly": "مدير المشاريع في Rlly"}[s.approval.role] }}){% endif %} في {{ s.approval.ts | localtime("%Y-%m-%d الساعة %H:%M") }}{% if s.approval.note %} — «{{ s.approval.note }}»{% endif %}</p>{% endif %}
     </section>
   </div>
 
@@ -114,7 +118,7 @@
     <hr class="divider">
     <div class="row between" style="margin-bottom:10px">
       <b>الأسبوع {{ r.week }}{% if r.simulated %} <span class="badge" style="height:22px">محاكاة</span>{% endif %}</b>
-      <span class="small muted">أُنجز {{ r.overall_pct }}٪ ({{ r.closed }} من {{ r.total }} مهمة)</span>
+      <span class="small muted">أُنجز {{ r.overall_pct }}٪ ({{ r.closed }} من {{ (r.total) | n("مهمة") }})</span>
     </div>
     <p class="small" style="color:var(--ink-2);margin-bottom:12px">{{ r.summary }}{% if r.recommendation %} <span class="muted">· للمشرف: {{ r.recommendation }}</span>{% endif %}</p>
     <div class="stack-sm">
@@ -128,8 +132,8 @@
     </div>
     <p class="tiny muted" style="margin-top:12px">
       {% set sent = r.emails | selectattr('ok') | list %}
-      {% if r.reminders_for %}تذكير لـ{{ r.reminders_for | length }} طلاب (بريد + {{ r.comments }} تعليق على GitHub){% if r.at_risk or r.late %} · تنبيه للمشرف{% endif %} · {% endif %}
-      {{ sent | length }} رسائل وصلت ·
+      {% if r.reminders_for %}تذكير لـ{{ (r.reminders_for | length) | n("طالب") }} (بريد + {{ r.comments }} تعليق على GitHub){% if r.at_risk or r.late %} · تنبيه للمشرف{% endif %} · {% endif %}
+      {{ (sent | length) | n("رسالة") }} وصلت ·
       <a href="/runs/{{ run.id }}/weekly/{{ reps | length - 1 }}.pdf">تقرير الأسبوع PDF</a>
     </p>
     {% endif %}
@@ -139,7 +143,7 @@
   <section class="card" id="accept" style="margin-top:20px">
     {% if s.acceptance %}
       <div class="card-h" style="margin-bottom:8px"><div><h3>تم قبول التسليم ✓</h3>
-        <p>قبله {{ s.acceptance.by }} في {{ s.acceptance.ts | localtime("%Y-%m-%d %H:%M") }} ({{ s.acceptance.closed }} من {{ s.acceptance.total }} مهمة مغلقة){% if s.acceptance.note %} — «{{ s.acceptance.note }}»{% endif %}.</p></div></div>
+        <p>قبله {{ s.acceptance.by }} في {{ s.acceptance.ts | localtime("%Y-%m-%d %H:%M") }} ({{ s.acceptance.closed }} من {{ (s.acceptance.total) | n("مهمة") }} مغلقة){% if s.acceptance.note %} — «{{ s.acceptance.note }}»{% endif %}.</p></div></div>
       <div class="note ok"><span class="ic">✓</span><div>أُضيف المشروع كدليل عمل في ملف كل طالب، فيُوزن أعلى في الترشيحات القادمة، وصار الطلاب متاحين لمشاريع جديدة:
         <div class="chips" style="margin-top:8px">{% for e in s.work_evidence or [] %}<span class="chip">{{ e.name }}: {{ e.skills[:3] | join('، ') }}</span>{% endfor %}</div></div></div>
     {% else %}

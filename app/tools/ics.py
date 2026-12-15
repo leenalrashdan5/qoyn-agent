@@ -41,12 +41,12 @@ def _utc(iso: str) -> str:
 def write(run_id: str, title: str, project: str, slots: list[dict], repo_url: str = "") -> str:
     """One .ics with an event per session; returns its path."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//QOYN//agent//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rlly//agent//AR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
     for i, s in enumerate(slots, 1):
         desc = f"أسبوع التجهيز لمشروع «{project}» ({i} من {len(slots)})."
         if repo_url:
             desc += f" مساحة العمل: {repo_url}"
-        lines += ["BEGIN:VEVENT", f"UID:{run_id}-prep-{i}@qoyn.agent", f"DTSTAMP:{stamp}",
+        lines += ["BEGIN:VEVENT", f"UID:{run_id}-prep-{i}@rlly.agent", f"DTSTAMP:{stamp}",
                   f"DTSTART:{_utc(s['start'])}", f"DTEND:{_utc(s['end'])}",
                   f"SUMMARY:{_esc(title + ' — ' + s['topic'])}", f"DESCRIPTION:{_esc(desc)}",
                   "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", f"DESCRIPTION:{_esc(s['topic'])}", "END:VALARM",

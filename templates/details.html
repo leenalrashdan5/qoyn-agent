@@ -35,7 +35,7 @@
         <div class="row between"><b>النسخة {{ v.version }}</b><span class="tiny muted">{{ v.ts | localtime }}</span></div>
         {% if v.version > 1 %}<div class="small" style="margin-top:4px"><span class="muted">السبب:</span> {{ v.trigger }}</div>{% endif %}
         {% if v.rationale %}<div class="small" style="margin-top:4px;color:var(--ink-2)"><span class="muted">منطق الوكيل:</span> {{ v.rationale }}</div>{% endif %}
-        {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ d.done }} خطوات منفّذة قبلها · المتبقي:</div>{% endif %}
+        {% if d and d.done %}<div class="tiny muted" style="margin-top:6px">✓ {{ (d.done) | n("خطوة") }} منفّذة قبلها · المتبقي:</div>{% endif %}
         <ol>{% for a in v.steps %}<li class="{{ 'added' if d and a in d.added }}">{{ LABELS.get(a, a) }} <span class="mono faint">{{ a }}</span>{% if d and a in d.added %} · جديدة{% endif %}</li>{% endfor %}</ol>
         {% if d and d.removed %}<div class="removed" style="margin-top:6px">{% for a in d.removed %}<span>{{ LABELS.get(a, a) }}</span>{% endfor %}</div>{% endif %}
         {% if v.proposed_by_llm and v.proposed_by_llm != v.steps %}<div class="tiny muted" style="margin-top:6px">ما اقترحه Gemini قبل الحواجز: <span class="mono">{{ v.proposed_by_llm | join(' → ') }}</span></div>{% endif %}

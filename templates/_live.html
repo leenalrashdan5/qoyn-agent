@@ -88,10 +88,10 @@
     </div>
   {% else %}
     <div class="status info thinking-card">
-      <div class="ic orb-ic"><span class="orb sm live"></span></div>
+      <div class="ic"></div>
       <div class="grow">
         <h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ وصفك ويبني خطة خاصة بمشروعك…{% endif %}</h2>
-        <p>{% if current and current.reason %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>
+        <p>{% if current and current.reason and (steps | map(attribute='reason') | list).count(current.reason) == 1 %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>
       </div>
     </div>
   {% endif %}
@@ -107,20 +107,23 @@
         {% if req %}
           <p class="small muted" style="margin-bottom:8px">{{ req.summary }}</p>
           <div class="facts">
-            <div><span>المدة</span><b>{{ req.duration_weeks }} أسابيع</b></div>
-            <div><span>حجم الفريق</span><b>{{ req.team_size }} طلاب</b></div>
+            <div><span>المدة</span><b>{{ (req.duration_weeks) | n("أسبوع") }}</b></div>
+            <div><span>حجم الفريق</span><b>{{ (req.team_size) | n("طالب") }}</b></div>
             <div><span>ساعات أسبوعيًا لكل طالب</span><b>{{ req.hours_per_week }}</b></div>
             {% if state.skills %}<div><span>مهارات مطلوبة</span><b>{{ state.skills | length }}</b></div>{% endif %}
             {% if state.team %}<div><span>تغطية المهارات الأساسية</span><b style="color:var(--brand)">{{ state.team.critical_coverage | int }}٪</b></div>{% endif %}
           </div>
         {% else %}
-          <p class="small muted">يظهر الملخص بعد أن يفهم الوكيل وصفك.</p>
+          <div class="reading"><span class="spinner" aria-hidden="true"></span><span>يظهر الملخص بعد أن يفهم الوكيل وصفك.</span></div>
+          <blockquote class="brief-quote">{{ run.brief }}</blockquote>
         {% endif %}
       </section>
+      {% if req %}
       <details class="card" data-k="brief" style="padding:16px 20px">
         <summary>وصفك الأصلي</summary>
         <p class="small" style="white-space:pre-wrap;margin-top:10px;color:var(--ink-2)">{{ run.brief }}</p>
       </details>
+      {% endif %}
       <div class="link-row"><span>للمراجعين: كل الأدوات والقرارات</span><a href="/runs/{{ run.id }}/details">السجل التقني ←</a></div>
     </aside>
   </div>

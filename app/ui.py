@@ -46,6 +46,38 @@ STATUS = {
 }
 
 
+# Arabic counted nouns: (one, two, plural for 3-10, singular accusative for 11+)
+_COUNT = {
+    "مهمة": ("مهمة واحدة", "مهمتان", "مهام", "مهمة"),
+    "مرحلة": ("مرحلة واحدة", "مرحلتان", "مراحل", "مرحلة"),
+    "طالب": ("طالب واحد", "طالبان", "طلاب", "طالبًا"),
+    "مرة": ("مرة واحدة", "مرتين", "مرات", "مرة"),
+    "أسبوع": ("أسبوع واحد", "أسبوعان", "أسابيع", "أسبوعًا"),
+    "مهارة": ("مهارة واحدة", "مهارتان", "مهارات", "مهارة"),
+    "ساعة": ("ساعة واحدة", "ساعتان", "ساعات", "ساعة"),
+    "خطوة": ("خطوة واحدة", "خطوتان", "خطوات", "خطوة"),
+    "معلومة": ("معلومة واحدة", "معلومتان", "معلومات", "معلومة"),
+    "ميزة": ("ميزة واحدة", "ميزتان", "ميزات", "ميزة"),
+    "رسالة": ("رسالة واحدة", "رسالتان", "رسائل", "رسالة"),
+}
+
+
+def count(n, word: str) -> str:
+    """'3 مهام', 'مهمتان', '12 مهمة' — Arabic number agreement for the UI."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return f"{n} {word}"
+    one, two, few, many = _COUNT.get(word, (word, word, word, word))
+    if n == 1:
+        return one
+    if n == 2:
+        return two
+    if 3 <= n % 100 <= 10:
+        return f"{n} {few}"
+    return f"{n} {many}"
+
+
 def initials(name: str) -> str:
     parts = [p for p in (name or "").split() if p]
     return "".join(p[0] for p in parts[:2]) or "؟"
@@ -85,7 +117,7 @@ def story(entries: list[dict]) -> list[dict]:
         if ev == "brief_submitted":
             text = "استلمنا وصف مشروعك."
         elif ev == "plan_created":
-            text = f"بنى الوكيل خطة من {len(d.get('steps', []))} خطوات تناسب وصفك."
+            text = f"بنى الوكيل خطة من {count(len(d.get('steps', [])), 'خطوة')} تناسب وصفك."
         elif ev == "replanned":
             text = "اكتشف الوكيل معلومة جديدة فعدّل خطته."
         elif ev == "clarification_requested":
@@ -111,7 +143,7 @@ def story(entries: list[dict]) -> list[dict]:
         elif ev == "step_done:verify_delivery":
             text = "راجع الوكيل مساحة العمل بنفسه وتأكد أن كل شيء موجود."
         elif ev == "invitations_sent":
-            text = f"أُرسلت دعوات الانضمام إلى {d.get('sent', '')} طلاب."
+            text = f"أُرسلت دعوات الانضمام إلى {count(d.get('sent', ''), 'طالب')}."
         elif ev == "step_done:generate_report":
             text = "جُهّز تقرير الانطلاق."
         elif ev == "step_done:notify_company":
@@ -119,11 +151,11 @@ def story(entries: list[dict]) -> list[dict]:
         elif ev == "weekly_check_done":
             risky = len(d.get("at_risk", [])) + len(d.get("late", []))
             text = (f"متابعة الأسبوع {d.get('week')}: أُنجز {d.get('overall_pct')}٪"
-                    + (f"، و{risky} مراحل في خطر فأُرسلت تذكيرات وتنبيه للمشرف." if risky else "، ولا مراحل في خطر."))
+                    + (f"، و{count(risky, 'مرحلة')} في خطر فأُرسلت تذكيرات وتنبيه للمشرف." if risky else "، ولا مراحل في خطر."))
         elif ev == "delivery_accepted":
             text = f"قبل {who} التسليم."
         elif ev == "work_evidence_added":
-            text = f"أُضيف المشروع كدليل عمل في ملفات {len(d.get('students', []))} طلاب."
+            text = f"أُضيف المشروع كدليل عمل في ملفات {count(len(d.get('students', [])), 'طالب')}."
         elif ev == "run_completed":
             text = "انطلق المشروع."
         elif ev in ("step_failed", "planning_failed", "unexpected_error"):

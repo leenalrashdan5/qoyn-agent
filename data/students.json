@@ -18,13 +18,13 @@
      "skill": "statistics",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P506 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P506 (synthetic accepted project)"
     },
     {
      "skill": "etl",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P357 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P357 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -82,7 +82,7 @@
     "devops"
    ],
    "available_hours": 20,
-   "active_project": "QOYN-P711",
+   "active_project": "RLLY-P711",
    "skills": [
     {
      "skill": "web_hosting",
@@ -120,13 +120,13 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P784 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P784 (synthetic accepted project)"
     },
     {
      "skill": "firebase",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P263 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P263 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -178,7 +178,7 @@
      "skill": "html_css",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P134 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P134 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -221,13 +221,13 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P555 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P555 (synthetic accepted project)"
     },
     {
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P222 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P222 (synthetic accepted project)"
     },
     {
      "skill": "docker",
@@ -290,7 +290,7 @@
      "skill": "chatbot_dev",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P831 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P831 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -323,7 +323,7 @@
      "skill": "machine_learning",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P770 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P770 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -360,7 +360,7 @@
      "skill": "selenium",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P450 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P450 (synthetic accepted project)"
     },
     {
      "skill": "technical_writing",
@@ -402,7 +402,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P241 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P241 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -498,13 +498,13 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P189 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P189 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P927 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P927 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -628,7 +628,7 @@
      "skill": "responsive_design",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P627 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P627 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -655,13 +655,13 @@
      "skill": "ui_design",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P778 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P778 (synthetic accepted project)"
     },
     {
      "skill": "figma",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P449 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P449 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -672,7 +672,7 @@
      "skill": "branding",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P451 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P451 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -752,13 +752,13 @@
      "skill": "git",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P407 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P407 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P659 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P659 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -774,7 +774,7 @@
      "skill": "arabic_localization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P129 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P129 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -928,7 +928,7 @@
      "skill": "nextjs",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P579 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P579 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -965,7 +965,7 @@
      "skill": "data_analysis",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P105 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P105 (synthetic accepted project)"
     },
     {
      "skill": "data_visualization",
@@ -977,7 +977,7 @@
      "skill": "etl",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P301 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P301 (synthetic accepted project)"
     },
     {
      "skill": "excel_advanced",
@@ -995,7 +995,7 @@
      "skill": "power_bi",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P350 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P350 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -1043,7 +1043,7 @@
      "skill": "rest_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P737 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P737 (synthetic accepted project)"
     },
     {
      "skill": "django",
@@ -1067,7 +1067,7 @@
      "skill": "postgresql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P282 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P282 (synthetic accepted project)"
     }
    ]
   },
@@ -1093,7 +1093,7 @@
      "skill": "php",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P704 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P704 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -1152,7 +1152,7 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P810 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P810 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -1184,7 +1184,7 @@
      "skill": "javascript",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P369 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P369 (synthetic accepted project)"
     }
    ]
   },
@@ -1205,7 +1205,7 @@
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P949 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P949 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -1260,7 +1260,7 @@
      "skill": "nlp",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P414 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P414 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -1272,13 +1272,13 @@
      "skill": "chatbot_dev",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P364 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P364 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P894 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P894 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -1290,7 +1290,7 @@
      "skill": "iot_embedded",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P920 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P920 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -1302,7 +1302,7 @@
      "skill": "authentication",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P720 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P720 (synthetic accepted project)"
     },
     {
      "skill": "llm_integration",
@@ -1314,7 +1314,7 @@
      "skill": "mysql",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P910 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P910 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -1387,7 +1387,7 @@
     "qa"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P367",
+   "active_project": "RLLY-P367",
    "skills": [
     {
      "skill": "project_management",
@@ -1432,7 +1432,7 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P495 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P495 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -1444,13 +1444,13 @@
      "skill": "arabic_localization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P577 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P577 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P205 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P205 (synthetic accepted project)"
     },
     {
      "skill": "mongodb",
@@ -1479,7 +1479,7 @@
      "skill": "responsive_design",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P297 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P297 (synthetic accepted project)"
     }
    ]
   },
@@ -1513,13 +1513,13 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P143 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P143 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P466 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P466 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -1542,7 +1542,7 @@
      "skill": "nodejs",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P324 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P324 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -1664,7 +1664,7 @@
      "skill": "firebase",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P795 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P795 (synthetic accepted project)"
     },
     {
      "skill": "push_notifications",
@@ -1699,7 +1699,7 @@
      "skill": "manual_testing",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P390 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P390 (synthetic accepted project)"
     }
    ]
   },
@@ -1731,13 +1731,13 @@
      "skill": "fastapi",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P708 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P708 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P259 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P259 (synthetic accepted project)"
     },
     {
      "skill": "llm_integration",
@@ -2005,19 +2005,19 @@
      "skill": "django",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P483 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P483 (synthetic accepted project)"
     },
     {
      "skill": "booking_systems",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P235 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P235 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P216 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P216 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -2028,13 +2028,13 @@
      "skill": "erp_integration",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P849 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P849 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P918 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P918 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
@@ -2103,13 +2103,13 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P621 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P621 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P576 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P576 (synthetic accepted project)"
     },
     {
      "skill": "booking_systems",
@@ -2120,7 +2120,7 @@
      "skill": "ecommerce_platforms",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P906 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P906 (synthetic accepted project)"
     },
     {
      "skill": "pos_integration",
@@ -2147,7 +2147,7 @@
      "skill": "nlp",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P659 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P659 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -2165,7 +2165,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P159 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P159 (synthetic accepted project)"
     },
     {
      "skill": "machine_learning",
@@ -2185,7 +2185,7 @@
     "backend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P954",
+   "active_project": "RLLY-P954",
    "skills": [
     {
      "skill": "fastapi",
@@ -2197,7 +2197,7 @@
      "skill": "authentication",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P558 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P558 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -2208,7 +2208,7 @@
      "skill": "csharp_dotnet",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P550 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P550 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -2250,7 +2250,7 @@
     "mobile"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P786",
+   "active_project": "RLLY-P786",
    "skills": [
     {
      "skill": "git",
@@ -2272,7 +2272,7 @@
      "skill": "push_notifications",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P861 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P861 (synthetic accepted project)"
     },
     {
      "skill": "android_kotlin",
@@ -2334,7 +2334,7 @@
      "skill": "ecommerce_platforms",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P475 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P475 (synthetic accepted project)"
     },
     {
      "skill": "excel_advanced",
@@ -2345,13 +2345,13 @@
      "skill": "rest_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P166 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P166 (synthetic accepted project)"
     },
     {
      "skill": "data_visualization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P487 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P487 (synthetic accepted project)"
     },
     {
      "skill": "java",
@@ -2407,19 +2407,19 @@
      "skill": "statistics",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P873 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P873 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P241 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P241 (synthetic accepted project)"
     },
     {
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P892 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P892 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -2466,7 +2466,7 @@
      "skill": "manual_testing",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P577 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P577 (synthetic accepted project)"
     },
     {
      "skill": "automated_testing",
@@ -2503,7 +2503,7 @@
     "qa"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P806",
+   "active_project": "RLLY-P806",
    "skills": [
     {
      "skill": "firebase",
@@ -2515,13 +2515,13 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P548 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P548 (synthetic accepted project)"
     },
     {
      "skill": "flutter",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P491 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P491 (synthetic accepted project)"
     },
     {
      "skill": "react_native",
@@ -2603,7 +2603,7 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P594 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P594 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -2640,7 +2640,7 @@
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P413 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P413 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -2730,7 +2730,7 @@
      "skill": "data_visualization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P539 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P539 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -2761,7 +2761,7 @@
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P727 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P727 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -2799,7 +2799,7 @@
      "skill": "mongodb",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P557 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P557 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -2855,7 +2855,7 @@
      "skill": "data_analysis",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P578 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P578 (synthetic accepted project)"
     },
     {
      "skill": "data_visualization",
@@ -2903,7 +2903,7 @@
      "skill": "manual_testing",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P446 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P446 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -2915,13 +2915,13 @@
      "skill": "selenium",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P595 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P595 (synthetic accepted project)"
     },
     {
      "skill": "technical_writing",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P508 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P508 (synthetic accepted project)"
     }
    ]
   },
@@ -3033,7 +3033,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P672 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P672 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
@@ -3076,7 +3076,7 @@
      "skill": "power_bi",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P501 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P501 (synthetic accepted project)"
     },
     {
      "skill": "react",
@@ -3159,7 +3159,7 @@
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P661 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P661 (synthetic accepted project)"
     },
     {
      "skill": "vue",
@@ -3185,7 +3185,7 @@
      "skill": "javascript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P533 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P533 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -3270,7 +3270,7 @@
      "skill": "ux_research",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P713 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P713 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -3338,7 +3338,7 @@
      "skill": "mysql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P741 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P741 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -3349,7 +3349,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P287 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P287 (synthetic accepted project)"
     },
     {
      "skill": "ui_design",
@@ -3360,7 +3360,7 @@
      "skill": "authentication",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P184 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P184 (synthetic accepted project)"
     }
    ]
   },
@@ -3382,7 +3382,7 @@
      "skill": "booking_systems",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P938 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P938 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -3393,7 +3393,7 @@
      "skill": "mysql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P908 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P908 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -3404,13 +3404,13 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P114 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P114 (synthetic accepted project)"
     },
     {
      "skill": "firebase",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P662 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P662 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -3422,7 +3422,7 @@
      "skill": "pos_integration",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P349 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P349 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -3434,7 +3434,7 @@
      "skill": "figma",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P832 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P832 (synthetic accepted project)"
     }
    ]
   },
@@ -3466,13 +3466,13 @@
      "skill": "fastapi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P705 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P705 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P991 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P991 (synthetic accepted project)"
     },
     {
      "skill": "csharp_dotnet",
@@ -3514,7 +3514,7 @@
      "skill": "responsive_design",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P976 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P976 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -3536,13 +3536,13 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P198 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P198 (synthetic accepted project)"
     },
     {
      "skill": "seo",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P552 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P552 (synthetic accepted project)"
     },
     {
      "skill": "statistics",
@@ -3553,13 +3553,13 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P120 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P120 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P666 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P666 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -3585,7 +3585,7 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P675 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P675 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -3618,7 +3618,7 @@
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P746 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P746 (synthetic accepted project)"
     },
     {
      "skill": "web_accessibility",
@@ -3639,7 +3639,7 @@
     "devops"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P937",
+   "active_project": "RLLY-P937",
    "skills": [
     {
      "skill": "docker",
@@ -3693,7 +3693,7 @@
      "skill": "branding",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P916 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P916 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -3756,7 +3756,7 @@
      "skill": "websockets",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P418 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P418 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -3778,7 +3778,7 @@
      "skill": "payment_gateway",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P506 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P506 (synthetic accepted project)"
     }
    ]
   },
@@ -3794,7 +3794,7 @@
     "backend"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P192",
+   "active_project": "RLLY-P192",
    "skills": [
     {
      "skill": "ci_cd",
@@ -3822,7 +3822,7 @@
      "skill": "laravel",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P988 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P988 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -3914,13 +3914,13 @@
     "backend"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P751",
+   "active_project": "RLLY-P751",
    "skills": [
     {
      "skill": "authentication",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P406 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P406 (synthetic accepted project)"
     },
     {
      "skill": "booking_systems",
@@ -3963,7 +3963,7 @@
      "skill": "mysql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P183 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P183 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -3975,7 +3975,7 @@
      "skill": "rest_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P410 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P410 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -4014,13 +4014,13 @@
      "skill": "php",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P303 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P303 (synthetic accepted project)"
     },
     {
      "skill": "django",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P916 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P916 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -4041,7 +4041,7 @@
      "skill": "ui_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P356 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P356 (synthetic accepted project)"
     },
     {
      "skill": "digital_marketing",
@@ -4073,7 +4073,7 @@
     "ai"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P370",
+   "active_project": "RLLY-P370",
    "skills": [
     {
      "skill": "javascript",
@@ -4127,7 +4127,7 @@
      "skill": "computer_vision",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P529 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P529 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -4138,7 +4138,7 @@
      "skill": "nlp",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P643 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P643 (synthetic accepted project)"
     }
    ]
   },
@@ -4159,7 +4159,7 @@
      "skill": "docker",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P272 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P272 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -4175,7 +4175,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P739 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P739 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -4216,7 +4216,7 @@
      "skill": "computer_vision",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P430 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P430 (synthetic accepted project)"
     },
     {
      "skill": "machine_learning",
@@ -4227,13 +4227,13 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P449 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P449 (synthetic accepted project)"
     },
     {
      "skill": "arabic_nlp",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P930 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P930 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -4259,7 +4259,7 @@
      "skill": "sql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P292 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P292 (synthetic accepted project)"
     },
     {
      "skill": "statistics",
@@ -4282,7 +4282,7 @@
      "skill": "data_visualization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P821 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P821 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -4294,13 +4294,13 @@
      "skill": "machine_learning",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P643 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P643 (synthetic accepted project)"
     },
     {
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P768 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P768 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -4332,7 +4332,7 @@
      "skill": "flutter",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P898 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P898 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -4360,7 +4360,7 @@
      "skill": "react_native",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P658 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P658 (synthetic accepted project)"
     }
    ]
   },
@@ -4376,7 +4376,7 @@
     "qa"
    ],
    "available_hours": 8,
-   "active_project": "QOYN-P316",
+   "active_project": "RLLY-P316",
    "skills": [
     {
      "skill": "etl",
@@ -4393,13 +4393,13 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P153 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P153 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P882 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P882 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -4439,7 +4439,7 @@
      "skill": "data_analysis",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P756 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P756 (synthetic accepted project)"
     }
    ]
   },
@@ -4460,13 +4460,13 @@
      "skill": "authentication",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P940 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P940 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P564 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P564 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
@@ -4490,7 +4490,7 @@
      "skill": "nodejs",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P670 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P670 (synthetic accepted project)"
     },
     {
      "skill": "payment_gateway",
@@ -4501,7 +4501,7 @@
      "skill": "mongodb",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P750 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P750 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -4537,7 +4537,7 @@
      "skill": "ui_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P794 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P794 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -4637,7 +4637,7 @@
     "qa"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P238",
+   "active_project": "RLLY-P238",
    "skills": [
     {
      "skill": "automated_testing",
@@ -4658,7 +4658,7 @@
      "skill": "selenium",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P691 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P691 (synthetic accepted project)"
     }
    ]
   },
@@ -4740,7 +4740,7 @@
      "skill": "ecommerce_platforms",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P803 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P803 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -4783,7 +4783,7 @@
      "skill": "responsive_design",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P978 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P978 (synthetic accepted project)"
     },
     {
      "skill": "ui_design",
@@ -4819,7 +4819,7 @@
     "qa"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P643",
+   "active_project": "RLLY-P643",
    "skills": [
     {
      "skill": "git",
@@ -4837,7 +4837,7 @@
      "skill": "automated_testing",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P146 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P146 (synthetic accepted project)"
     }
    ]
   },
@@ -4899,7 +4899,7 @@
      "skill": "django",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P957 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P957 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -4932,13 +4932,13 @@
      "skill": "automated_testing",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P846 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P846 (synthetic accepted project)"
     },
     {
      "skill": "selenium",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P137 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P137 (synthetic accepted project)"
     },
     {
      "skill": "technical_writing",
@@ -4985,7 +4985,7 @@
     "data"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P440",
+   "active_project": "RLLY-P440",
    "skills": [
     {
      "skill": "excel_advanced",
@@ -5073,7 +5073,7 @@
      "skill": "authentication",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P416 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P416 (synthetic accepted project)"
     },
     {
      "skill": "payment_gateway",
@@ -5122,7 +5122,7 @@
      "skill": "html_css",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P855 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P855 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -5208,7 +5208,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P665 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P665 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -5219,7 +5219,7 @@
      "skill": "typescript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P555 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P555 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -5263,7 +5263,7 @@
      "skill": "authentication",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P437 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P437 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -5363,13 +5363,13 @@
      "skill": "android_kotlin",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P142 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P142 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P999 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P999 (synthetic accepted project)"
     },
     {
      "skill": "seo",
@@ -5396,25 +5396,25 @@
      "skill": "firebase",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P287 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P287 (synthetic accepted project)"
     },
     {
      "skill": "flutter",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P481 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P481 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P876 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P876 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P912 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P912 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -5457,7 +5457,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P313 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P313 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -5479,7 +5479,7 @@
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P868 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P868 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -5690,7 +5690,7 @@
      "skill": "flutter",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P320 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P320 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -5722,7 +5722,7 @@
      "skill": "javascript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P597 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P597 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -5787,7 +5787,7 @@
      "skill": "php",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P694 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P694 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -5799,7 +5799,7 @@
      "skill": "whatsapp_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P927 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P927 (synthetic accepted project)"
     },
     {
      "skill": "csharp_dotnet",
@@ -5815,7 +5815,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P532 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P532 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -5857,7 +5857,7 @@
      "skill": "html_css",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P990 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P990 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -5868,7 +5868,7 @@
      "skill": "vue",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P807 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P807 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -5894,7 +5894,7 @@
     "devops"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P685",
+   "active_project": "RLLY-P685",
    "skills": [
     {
      "skill": "etl",
@@ -5937,7 +5937,7 @@
      "skill": "data_visualization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P841 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P841 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -5985,7 +5985,7 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P429 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P429 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -5996,7 +5996,7 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P801 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P801 (synthetic accepted project)"
     }
    ]
   },
@@ -6023,13 +6023,13 @@
      "skill": "maps_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P180 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P180 (synthetic accepted project)"
     },
     {
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P396 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P396 (synthetic accepted project)"
     },
     {
      "skill": "whatsapp_api",
@@ -6112,7 +6112,7 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P135 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P135 (synthetic accepted project)"
     },
     {
      "skill": "payment_gateway",
@@ -6156,7 +6156,7 @@
      "skill": "django",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P718 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P718 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -6168,7 +6168,7 @@
      "skill": "typescript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P102 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P102 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -6222,7 +6222,7 @@
      "skill": "typescript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P793 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P793 (synthetic accepted project)"
     },
     {
      "skill": "wordpress",
@@ -6276,7 +6276,7 @@
      "skill": "react",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P286 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P286 (synthetic accepted project)"
     },
     {
      "skill": "typescript",
@@ -6303,7 +6303,7 @@
      "skill": "figma",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P379 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P379 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -6324,13 +6324,13 @@
      "skill": "computer_vision",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P990 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P990 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P106 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P106 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -6373,7 +6373,7 @@
      "skill": "fastapi",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P829 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P829 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -6401,7 +6401,7 @@
      "skill": "php",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P949 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P949 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -6437,13 +6437,13 @@
      "skill": "machine_learning",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P418 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P418 (synthetic accepted project)"
     },
     {
      "skill": "statistics",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P425 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P425 (synthetic accepted project)"
     },
     {
      "skill": "power_bi",
@@ -6491,7 +6491,7 @@
      "skill": "arabic_localization",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P974 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P974 (synthetic accepted project)"
     },
     {
      "skill": "ui_design",
@@ -6513,7 +6513,7 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P355 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P355 (synthetic accepted project)"
     }
    ]
   },
@@ -6528,7 +6528,7 @@
     "qa"
    ],
    "available_hours": 15,
-   "active_project": "QOYN-P140",
+   "active_project": "RLLY-P140",
    "skills": [
     {
      "skill": "project_management",
@@ -6539,13 +6539,13 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P583 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P583 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P313 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P313 (synthetic accepted project)"
     }
    ]
   },
@@ -6578,7 +6578,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P513 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P513 (synthetic accepted project)"
     },
     {
      "skill": "docker",
@@ -6627,7 +6627,7 @@
      "skill": "nextjs",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P691 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P691 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -6644,7 +6644,7 @@
      "skill": "etl",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P635 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P635 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -6670,7 +6670,7 @@
     "design"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P553",
+   "active_project": "RLLY-P553",
    "skills": [
     {
      "skill": "figma",
@@ -6706,7 +6706,7 @@
     "design"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P963",
+   "active_project": "RLLY-P963",
    "skills": [
     {
      "skill": "digital_marketing",
@@ -6750,7 +6750,7 @@
      "skill": "sql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P889 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P889 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -6762,7 +6762,7 @@
      "skill": "excel_advanced",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P853 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P853 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -6794,7 +6794,7 @@
     "ai"
    ],
    "available_hours": 8,
-   "active_project": "QOYN-P462",
+   "active_project": "RLLY-P462",
    "skills": [
     {
      "skill": "data_analysis",
@@ -6821,7 +6821,7 @@
      "skill": "python",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P465 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P465 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -6869,7 +6869,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P636 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P636 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -6880,7 +6880,7 @@
      "skill": "rest_api",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P778 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P778 (synthetic accepted project)"
     },
     {
      "skill": "ecommerce_platforms",
@@ -6950,7 +6950,7 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P546 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P546 (synthetic accepted project)"
     },
     {
      "skill": "llm_integration",
@@ -7015,7 +7015,7 @@
      "skill": "excel_advanced",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P100 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P100 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -7041,7 +7041,7 @@
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P691 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P691 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -7075,7 +7075,7 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P290 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P290 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -7121,13 +7121,13 @@
     "devops"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P901",
+   "active_project": "RLLY-P901",
    "skills": [
     {
      "skill": "ci_cd",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P267 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P267 (synthetic accepted project)"
     },
     {
      "skill": "web_hosting",
@@ -7165,7 +7165,7 @@
      "skill": "machine_learning",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P566 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P566 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -7194,7 +7194,7 @@
      "skill": "recommendation_systems",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P953 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P953 (synthetic accepted project)"
     }
    ]
   },
@@ -7209,7 +7209,7 @@
     "frontend"
    ],
    "available_hours": 20,
-   "active_project": "QOYN-P334",
+   "active_project": "RLLY-P334",
    "skills": [
     {
      "skill": "javascript",
@@ -7231,7 +7231,7 @@
      "skill": "seo",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P891 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P891 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -7268,7 +7268,7 @@
      "skill": "excel_advanced",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P255 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P255 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -7353,7 +7353,7 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P706 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P706 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -7423,7 +7423,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P295 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P295 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -7529,7 +7529,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P795 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P795 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
@@ -7561,7 +7561,7 @@
      "skill": "ios_swift",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P263 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P263 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -7572,7 +7572,7 @@
      "skill": "push_notifications",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P562 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P562 (synthetic accepted project)"
     },
     {
      "skill": "android_kotlin",
@@ -7628,13 +7628,13 @@
      "skill": "data_analysis",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P396 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P396 (synthetic accepted project)"
     },
     {
      "skill": "data_visualization",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P916 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P916 (synthetic accepted project)"
     },
     {
      "skill": "computer_vision",
@@ -7645,7 +7645,7 @@
      "skill": "nlp",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P952 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P952 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -7688,7 +7688,7 @@
     "qa"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P179",
+   "active_project": "RLLY-P179",
    "skills": [
     {
      "skill": "java",
@@ -7699,7 +7699,7 @@
      "skill": "nodejs",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P966 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P966 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -7730,13 +7730,13 @@
      "skill": "sql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P751 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P751 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P881 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P881 (synthetic accepted project)"
     }
    ]
   },
@@ -7757,19 +7757,19 @@
      "skill": "fastapi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P849 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P849 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P475 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P475 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P709 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P709 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -7796,7 +7796,7 @@
      "skill": "docker",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P753 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P753 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -7823,7 +7823,7 @@
      "skill": "postgresql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P162 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P162 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
@@ -7834,7 +7834,7 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P765 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P765 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -7924,7 +7924,7 @@
      "skill": "python",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P402 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P402 (synthetic accepted project)"
     }
    ]
   },
@@ -7979,13 +7979,13 @@
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P192 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P192 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P418 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P418 (synthetic accepted project)"
     }
    ]
   },
@@ -8007,7 +8007,7 @@
      "skill": "arabic_localization",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P141 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P141 (synthetic accepted project)"
     },
     {
      "skill": "react_native",
@@ -8071,7 +8071,7 @@
      "skill": "arabic_localization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P103 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P103 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -8157,7 +8157,7 @@
      "skill": "laravel",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P754 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P754 (synthetic accepted project)"
     },
     {
      "skill": "nodejs",
@@ -8173,7 +8173,7 @@
      "skill": "fastapi",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P180 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P180 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
@@ -8226,7 +8226,7 @@
      "skill": "push_notifications",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P759 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P759 (synthetic accepted project)"
     },
     {
      "skill": "flutter",
@@ -8249,7 +8249,7 @@
      "skill": "react_native",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P517 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P517 (synthetic accepted project)"
     }
    ]
   },
@@ -8270,13 +8270,13 @@
      "skill": "power_bi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P603 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P603 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P105 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P105 (synthetic accepted project)"
     },
     {
      "skill": "excel_advanced",
@@ -8297,7 +8297,7 @@
      "skill": "statistics",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P504 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P504 (synthetic accepted project)"
     }
    ]
   },
@@ -8335,7 +8335,7 @@
      "skill": "php",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P142 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P142 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -8352,7 +8352,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P294 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P294 (synthetic accepted project)"
     },
     {
      "skill": "docker",
@@ -8385,13 +8385,13 @@
      "skill": "manual_testing",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P273 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P273 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P622 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P622 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -8498,7 +8498,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P840 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P840 (synthetic accepted project)"
     },
     {
      "skill": "machine_learning",
@@ -8598,7 +8598,7 @@
      "skill": "authentication",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P784 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P784 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -8624,13 +8624,13 @@
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P968 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P968 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P685 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P685 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -8647,7 +8647,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P634 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P634 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -8684,7 +8684,7 @@
      "skill": "statistics",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P964 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P964 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -8696,7 +8696,7 @@
      "skill": "excel_advanced",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P637 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P637 (synthetic accepted project)"
     },
     {
      "skill": "machine_learning",
@@ -8732,7 +8732,7 @@
      "skill": "react",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P980 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P980 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -8743,7 +8743,7 @@
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P353 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P353 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -8837,7 +8837,7 @@
      "skill": "html_css",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P628 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P628 (synthetic accepted project)"
     }
    ]
   },
@@ -8852,19 +8852,19 @@
     "backend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P244",
+   "active_project": "RLLY-P244",
    "skills": [
     {
      "skill": "booking_systems",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P188 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P188 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P479 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P479 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -8928,7 +8928,7 @@
      "skill": "branding",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P408 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P408 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -8945,13 +8945,13 @@
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P990 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P990 (synthetic accepted project)"
     },
     {
      "skill": "ux_research",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P781 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P781 (synthetic accepted project)"
     },
     {
      "skill": "payment_gateway",
@@ -8962,7 +8962,7 @@
      "skill": "sql",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P894 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P894 (synthetic accepted project)"
     }
    ]
   },
@@ -9014,7 +9014,7 @@
     "design"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P581",
+   "active_project": "RLLY-P581",
    "skills": [
     {
      "skill": "arabic_localization",
@@ -9059,13 +9059,13 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P325 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P325 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P555 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P555 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -9121,7 +9121,7 @@
      "skill": "javascript",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P967 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P967 (synthetic accepted project)"
     }
    ]
   },
@@ -9248,7 +9248,7 @@
      "skill": "javascript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P555 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P555 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -9259,7 +9259,7 @@
      "skill": "seo",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P496 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P496 (synthetic accepted project)"
     },
     {
      "skill": "web_accessibility",
@@ -9271,7 +9271,7 @@
      "skill": "react",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P964 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P964 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -9292,7 +9292,7 @@
     "frontend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P341",
+   "active_project": "RLLY-P341",
    "skills": [
     {
      "skill": "responsive_design",
@@ -9303,7 +9303,7 @@
      "skill": "javascript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P329 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P329 (synthetic accepted project)"
     },
     {
      "skill": "react",
@@ -9345,13 +9345,13 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P321 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P321 (synthetic accepted project)"
     },
     {
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P470 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P470 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
@@ -9393,7 +9393,7 @@
      "skill": "typescript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P499 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P499 (synthetic accepted project)"
     },
     {
      "skill": "web_accessibility",
@@ -9405,7 +9405,7 @@
      "skill": "nextjs",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P607 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P607 (synthetic accepted project)"
     }
    ]
   },
@@ -9449,7 +9449,7 @@
      "skill": "git",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P932 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P932 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -9529,13 +9529,13 @@
      "skill": "authentication",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P412 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P412 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P126 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P126 (synthetic accepted project)"
     },
     {
      "skill": "java",
@@ -9557,7 +9557,7 @@
      "skill": "php",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P335 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P335 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -9569,7 +9569,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P404 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P404 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -9600,7 +9600,7 @@
      "skill": "postgresql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P727 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P727 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -9632,7 +9632,7 @@
      "skill": "laravel",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P510 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P510 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -9643,7 +9643,7 @@
      "skill": "sql",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P788 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P788 (synthetic accepted project)"
     }
    ]
   },
@@ -9718,13 +9718,13 @@
      "skill": "flutter",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P576 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P576 (synthetic accepted project)"
     },
     {
      "skill": "maps_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P258 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P258 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -9740,7 +9740,7 @@
      "skill": "rest_api",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P324 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P324 (synthetic accepted project)"
     }
    ]
   },
@@ -9767,7 +9767,7 @@
      "skill": "ui_design",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P624 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P624 (synthetic accepted project)"
     },
     {
      "skill": "ux_research",
@@ -9816,7 +9816,7 @@
      "skill": "data_visualization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P864 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P864 (synthetic accepted project)"
     }
    ]
   },
@@ -9844,7 +9844,7 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P617 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P617 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
@@ -9875,7 +9875,7 @@
      "skill": "nodejs",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P133 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P133 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -9903,13 +9903,13 @@
      "skill": "rest_api",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P673 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P673 (synthetic accepted project)"
     },
     {
      "skill": "docker",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P761 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P761 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -9941,7 +9941,7 @@
      "skill": "authentication",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P748 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P748 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
@@ -9958,7 +9958,7 @@
      "skill": "postgresql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P663 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P663 (synthetic accepted project)"
     }
    ]
   },
@@ -9991,7 +9991,7 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P180 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P180 (synthetic accepted project)"
     },
     {
      "skill": "vue",
@@ -10012,7 +10012,7 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P129 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P129 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -10045,13 +10045,13 @@
      "skill": "typescript",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P865 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P865 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P116 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P116 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -10068,7 +10068,7 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P790 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P790 (synthetic accepted project)"
     },
     {
      "skill": "nlp",
@@ -10079,19 +10079,19 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P681 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P681 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P660 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P660 (synthetic accepted project)"
     },
     {
      "skill": "wordpress",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P235 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P235 (synthetic accepted project)"
     },
     {
      "skill": "llm_integration",
@@ -10146,7 +10146,7 @@
      "skill": "django",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P817 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P817 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -10186,7 +10186,7 @@
      "skill": "nodejs",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P592 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P592 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -10213,7 +10213,7 @@
      "skill": "sql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P837 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P837 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -10225,7 +10225,7 @@
      "skill": "mysql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P349 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P349 (synthetic accepted project)"
     },
     {
      "skill": "payment_gateway",
@@ -10236,7 +10236,7 @@
      "skill": "websockets",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P999 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P999 (synthetic accepted project)"
     },
     {
      "skill": "docker",
@@ -10383,7 +10383,7 @@
     "data"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P440",
+   "active_project": "RLLY-P440",
    "skills": [
     {
      "skill": "git",
@@ -10453,7 +10453,7 @@
      "skill": "react",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P855 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P855 (synthetic accepted project)"
     },
     {
      "skill": "seo",
@@ -10489,7 +10489,7 @@
     "backend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P830",
+   "active_project": "RLLY-P830",
    "skills": [
     {
      "skill": "csharp_dotnet",
@@ -10500,7 +10500,7 @@
      "skill": "nodejs",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P394 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P394 (synthetic accepted project)"
     },
     {
      "skill": "docker",
@@ -10684,7 +10684,7 @@
      "skill": "authentication",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P881 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P881 (synthetic accepted project)"
     },
     {
      "skill": "ecommerce_platforms",
@@ -10696,7 +10696,7 @@
      "skill": "inventory_systems",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P941 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P941 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -10745,7 +10745,7 @@
     "mobile"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P542",
+   "active_project": "RLLY-P542",
    "skills": [
     {
      "skill": "flutter",
@@ -10805,7 +10805,7 @@
      "skill": "html_css",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P876 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P876 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -10816,7 +10816,7 @@
      "skill": "llm_integration",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P909 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P909 (synthetic accepted project)"
     },
     {
      "skill": "react",
@@ -10842,7 +10842,7 @@
      "skill": "wordpress",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P316 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P316 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -10869,7 +10869,7 @@
      "skill": "php",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P883 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P883 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -10892,7 +10892,7 @@
      "skill": "authentication",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P187 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P187 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -10913,7 +10913,7 @@
      "skill": "sql",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P243 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P243 (synthetic accepted project)"
     }
    ]
   },
@@ -11192,7 +11192,7 @@
      "skill": "machine_learning",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P194 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P194 (synthetic accepted project)"
     }
    ]
   },
@@ -11214,7 +11214,7 @@
      "skill": "ci_cd",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P598 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P598 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -11225,7 +11225,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P937 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P937 (synthetic accepted project)"
     },
     {
      "skill": "linux_admin",
@@ -11294,7 +11294,7 @@
      "skill": "nlp",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P506 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P506 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
@@ -11327,7 +11327,7 @@
      "skill": "technical_writing",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P206 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P206 (synthetic accepted project)"
     }
    ]
   },
@@ -11361,7 +11361,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P812 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P812 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -11384,7 +11384,7 @@
      "skill": "php",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P649 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P649 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -11420,7 +11420,7 @@
     "frontend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P260",
+   "active_project": "RLLY-P260",
    "skills": [
     {
      "skill": "figma",
@@ -11469,7 +11469,7 @@
      "skill": "python",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P379 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P379 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -11490,7 +11490,7 @@
     "devops"
    ],
    "available_hours": 6,
-   "active_project": "QOYN-P845",
+   "active_project": "RLLY-P845",
    "skills": [
     {
      "skill": "docker",
@@ -11513,7 +11513,7 @@
      "skill": "web_hosting",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P778 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P778 (synthetic accepted project)"
     },
     {
      "skill": "linux_admin",
@@ -11534,7 +11534,7 @@
     "design"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P317",
+   "active_project": "RLLY-P317",
    "skills": [
     {
      "skill": "authentication",
@@ -11545,13 +11545,13 @@
      "skill": "docker",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P278 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P278 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P118 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P118 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -11621,7 +11621,7 @@
      "skill": "etl",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P863 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P863 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -11643,7 +11643,7 @@
      "skill": "statistics",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P955 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P955 (synthetic accepted project)"
     }
    ]
   },
@@ -11665,25 +11665,25 @@
      "skill": "computer_vision",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P126 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P126 (synthetic accepted project)"
     },
     {
      "skill": "arabic_nlp",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P666 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P666 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P236 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P236 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P863 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P863 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -11737,7 +11737,7 @@
      "skill": "laravel",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P273 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P273 (synthetic accepted project)"
     }
    ]
   },
@@ -11758,7 +11758,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P312 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P312 (synthetic accepted project)"
     },
     {
      "skill": "react",
@@ -11786,7 +11786,7 @@
      "skill": "seo",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P148 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P148 (synthetic accepted project)"
     }
    ]
   },
@@ -11837,7 +11837,7 @@
     "backend"
    ],
    "available_hours": 8,
-   "active_project": "QOYN-P767",
+   "active_project": "RLLY-P767",
    "skills": [
     {
      "skill": "python",
@@ -11875,7 +11875,7 @@
      "skill": "cloud_aws",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P353 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P353 (synthetic accepted project)"
     },
     {
      "skill": "cybersecurity",
@@ -11886,7 +11886,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P306 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P306 (synthetic accepted project)"
     },
     {
      "skill": "linux_admin",
@@ -11951,7 +11951,7 @@
      "skill": "vue",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P488 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P488 (synthetic accepted project)"
     }
    ]
   },
@@ -11982,13 +11982,13 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P844 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P844 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P638 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P638 (synthetic accepted project)"
     }
    ]
   },
@@ -12062,7 +12062,7 @@
     "backend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P622",
+   "active_project": "RLLY-P622",
    "skills": [
     {
      "skill": "docker",
@@ -12116,7 +12116,7 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P984 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P984 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -12184,7 +12184,7 @@
      "skill": "web_accessibility",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P827 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P827 (synthetic accepted project)"
     }
    ]
   },
@@ -12312,7 +12312,7 @@
      "skill": "figma",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P562 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P562 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -12398,7 +12398,7 @@
      "skill": "linux_admin",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P900 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P900 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -12418,13 +12418,13 @@
     "backend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P761",
+   "active_project": "RLLY-P761",
    "skills": [
     {
      "skill": "nodejs",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P968 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P968 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -12436,7 +12436,7 @@
      "skill": "php",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P276 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P276 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -12507,7 +12507,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P181 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P181 (synthetic accepted project)"
     },
     {
      "skill": "sql",
@@ -12556,7 +12556,7 @@
      "skill": "php",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P973 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P973 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -12572,7 +12572,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P336 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P336 (synthetic accepted project)"
     },
     {
      "skill": "mongodb",
@@ -12600,7 +12600,7 @@
      "skill": "fastapi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P570 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P570 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
@@ -12617,7 +12617,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P978 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P978 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -12661,7 +12661,7 @@
      "skill": "branding",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P309 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P309 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -12734,7 +12734,7 @@
      "skill": "linux_admin",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P946 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P946 (synthetic accepted project)"
     },
     {
      "skill": "nlp",
@@ -12804,13 +12804,13 @@
      "skill": "mongodb",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P244 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P244 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P419 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P419 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -12874,7 +12874,7 @@
      "skill": "project_management",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P104 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P104 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -12900,7 +12900,7 @@
      "skill": "git",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P446 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P446 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -12917,7 +12917,7 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P345 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P345 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -12943,7 +12943,7 @@
      "skill": "postgresql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P761 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P761 (synthetic accepted project)"
     }
    ]
   },
@@ -12970,7 +12970,7 @@
      "skill": "mongodb",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P626 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P626 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -12999,13 +12999,13 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P303 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P303 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P280 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P280 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -13043,7 +13043,7 @@
      "skill": "data_analysis",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P917 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P917 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -13140,7 +13140,7 @@
      "skill": "authentication",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P435 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P435 (synthetic accepted project)"
     },
     {
      "skill": "booking_systems",
@@ -13162,7 +13162,7 @@
      "skill": "php",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P422 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P422 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
@@ -13215,7 +13215,7 @@
      "skill": "responsive_design",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P425 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P425 (synthetic accepted project)"
     },
     {
      "skill": "ux_research",
@@ -13227,7 +13227,7 @@
      "skill": "digital_marketing",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P700 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P700 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -13253,7 +13253,7 @@
      "skill": "wordpress",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P203 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P203 (synthetic accepted project)"
     },
     {
      "skill": "react",
@@ -13264,7 +13264,7 @@
      "skill": "vue",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P801 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P801 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -13280,7 +13280,7 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P884 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P884 (synthetic accepted project)"
     },
     {
      "skill": "responsive_design",
@@ -13322,7 +13322,7 @@
      "skill": "react",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P417 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P417 (synthetic accepted project)"
     },
     {
      "skill": "html_css",
@@ -13342,7 +13342,7 @@
     "frontend"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P256",
+   "active_project": "RLLY-P256",
    "skills": [
     {
      "skill": "responsive_design",
@@ -13438,7 +13438,7 @@
      "skill": "sql",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P871 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P871 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -13455,7 +13455,7 @@
      "skill": "excel_advanced",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P179 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P179 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -13496,13 +13496,13 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P159 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P159 (synthetic accepted project)"
     },
     {
      "skill": "push_notifications",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P236 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P236 (synthetic accepted project)"
     },
     {
      "skill": "arabic_localization",
@@ -13546,7 +13546,7 @@
      "skill": "machine_learning",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P960 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P960 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -13601,7 +13601,7 @@
      "skill": "firebase",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P848 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P848 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -13730,19 +13730,19 @@
      "skill": "statistics",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P602 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P602 (synthetic accepted project)"
     },
     {
      "skill": "ci_cd",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P204 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P204 (synthetic accepted project)"
     },
     {
      "skill": "data_visualization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P567 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P567 (synthetic accepted project)"
     },
     {
      "skill": "excel_advanced",
@@ -13792,7 +13792,7 @@
      "skill": "excel_advanced",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P308 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P308 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -13838,13 +13838,13 @@
      "skill": "fastapi",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P887 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P887 (synthetic accepted project)"
     },
     {
      "skill": "inventory_systems",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P977 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P977 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -13866,7 +13866,7 @@
      "skill": "mysql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P991 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P991 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -13906,7 +13906,7 @@
      "skill": "docker",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P291 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P291 (synthetic accepted project)"
     },
     {
      "skill": "ios_swift",
@@ -13939,7 +13939,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P638 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P638 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -13973,7 +13973,7 @@
      "skill": "git",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P554 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P554 (synthetic accepted project)"
     },
     {
      "skill": "rest_api",
@@ -13984,7 +13984,7 @@
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P503 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P503 (synthetic accepted project)"
     },
     {
      "skill": "java",
@@ -14057,7 +14057,7 @@
      "skill": "csharp_dotnet",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P932 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P932 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -14092,7 +14092,7 @@
      "skill": "sql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P630 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P630 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
@@ -14118,7 +14118,7 @@
      "skill": "branding",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P755 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P755 (synthetic accepted project)"
     },
     {
      "skill": "figma",
@@ -14172,7 +14172,7 @@
      "skill": "technical_writing",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P623 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P623 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -14232,7 +14232,7 @@
      "skill": "ui_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P651 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P651 (synthetic accepted project)"
     },
     {
      "skill": "ux_research",
@@ -14280,13 +14280,13 @@
      "skill": "responsive_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P350 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P350 (synthetic accepted project)"
     },
     {
      "skill": "wordpress",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P697 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P697 (synthetic accepted project)"
     }
    ]
   },
@@ -14307,7 +14307,7 @@
      "skill": "arabic_localization",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P629 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P629 (synthetic accepted project)"
     },
     {
      "skill": "digital_marketing",
@@ -14447,7 +14447,7 @@
     "frontend"
    ],
    "available_hours": 10,
-   "active_project": "QOYN-P417",
+   "active_project": "RLLY-P417",
    "skills": [
     {
      "skill": "figma",
@@ -14544,7 +14544,7 @@
      "skill": "arabic_localization",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P779 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P779 (synthetic accepted project)"
     }
    ]
   },
@@ -14570,13 +14570,13 @@
      "skill": "rest_api",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P754 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P754 (synthetic accepted project)"
     },
     {
      "skill": "sql",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P262 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P262 (synthetic accepted project)"
     },
     {
      "skill": "authentication",
@@ -14587,7 +14587,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P103 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P103 (synthetic accepted project)"
     },
     {
      "skill": "laravel",
@@ -14628,13 +14628,13 @@
     "design"
    ],
    "available_hours": 4,
-   "active_project": "QOYN-P735",
+   "active_project": "RLLY-P735",
    "skills": [
     {
      "skill": "responsive_design",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P941 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P941 (synthetic accepted project)"
     },
     {
      "skill": "ux_research",
@@ -14693,7 +14693,7 @@
      "skill": "mysql",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P391 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P391 (synthetic accepted project)"
     },
     {
      "skill": "selenium",
@@ -14741,13 +14741,13 @@
      "skill": "automated_testing",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P174 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P174 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P137 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P137 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -14758,7 +14758,7 @@
      "skill": "javascript",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P226 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P226 (synthetic accepted project)"
     },
     {
      "skill": "technical_writing",
@@ -14811,19 +14811,19 @@
      "skill": "inventory_systems",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P185 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P185 (synthetic accepted project)"
     },
     {
      "skill": "csharp_dotnet",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P746 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P746 (synthetic accepted project)"
     },
     {
      "skill": "ecommerce_platforms",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P150 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P150 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -14854,7 +14854,7 @@
      "skill": "javascript",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P183 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P183 (synthetic accepted project)"
     },
     {
      "skill": "typescript",
@@ -14935,7 +14935,7 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P927 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P927 (synthetic accepted project)"
     },
     {
      "skill": "manual_testing",
@@ -14947,13 +14947,13 @@
      "skill": "technical_writing",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P383 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P383 (synthetic accepted project)"
     },
     {
      "skill": "git",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P102 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P102 (synthetic accepted project)"
     }
    ]
   },
@@ -15029,7 +15029,7 @@
      "skill": "llm_integration",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P878 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P878 (synthetic accepted project)"
     },
     {
      "skill": "machine_learning",
@@ -15040,7 +15040,7 @@
      "skill": "nlp",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P274 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P274 (synthetic accepted project)"
     },
     {
      "skill": "computer_vision",
@@ -15131,13 +15131,13 @@
      "skill": "data_visualization",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P511 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P511 (synthetic accepted project)"
     },
     {
      "skill": "etl",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P925 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P925 (synthetic accepted project)"
     },
     {
      "skill": "llm_integration",
@@ -15171,7 +15171,7 @@
      "skill": "machine_learning",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P451 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P451 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -15203,7 +15203,7 @@
      "skill": "llm_integration",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P117 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P117 (synthetic accepted project)"
     },
     {
      "skill": "nlp",
@@ -15219,7 +15219,7 @@
      "skill": "python",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P840 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P840 (synthetic accepted project)"
     }
    ]
   },
@@ -15234,7 +15234,7 @@
     "data"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P554",
+   "active_project": "RLLY-P554",
    "skills": [
     {
      "skill": "data_analysis",
@@ -15262,7 +15262,7 @@
      "skill": "etl",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P613 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P613 (synthetic accepted project)"
     },
     {
      "skill": "excel_advanced",
@@ -15405,7 +15405,7 @@
      "skill": "nodejs",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P615 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P615 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -15422,7 +15422,7 @@
      "skill": "mysql",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P225 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P225 (synthetic accepted project)"
     },
     {
      "skill": "postgresql",
@@ -15514,7 +15514,7 @@
      "skill": "vue",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P447 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P447 (synthetic accepted project)"
     },
     {
      "skill": "wordpress",
@@ -15582,13 +15582,13 @@
      "skill": "git",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P633 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P633 (synthetic accepted project)"
     },
     {
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P627 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P627 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -15630,7 +15630,7 @@
      "skill": "data_analysis",
      "level": 5,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P679 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P679 (synthetic accepted project)"
     },
     {
      "skill": "mongodb",
@@ -15658,7 +15658,7 @@
      "skill": "php",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P461 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P461 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -15711,7 +15711,7 @@
      "skill": "selenium",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P548 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P548 (synthetic accepted project)"
     }
    ]
   },
@@ -15738,13 +15738,13 @@
      "skill": "chatbot_dev",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P556 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P556 (synthetic accepted project)"
     },
     {
      "skill": "fastapi",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P405 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P405 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
@@ -15756,7 +15756,7 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P420 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P420 (synthetic accepted project)"
     },
     {
      "skill": "python",
@@ -15767,7 +15767,7 @@
      "skill": "recommendation_systems",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P228 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P228 (synthetic accepted project)"
     }
    ]
   },
@@ -15793,7 +15793,7 @@
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P642 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P642 (synthetic accepted project)"
     },
     {
      "skill": "csharp_dotnet",
@@ -15906,7 +15906,7 @@
      "skill": "cloud_aws",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P761 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P761 (synthetic accepted project)"
     },
     {
      "skill": "cybersecurity",
@@ -15948,7 +15948,7 @@
      "skill": "html_css",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P935 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P935 (synthetic accepted project)"
     },
     {
      "skill": "vue",
@@ -15964,13 +15964,13 @@
      "skill": "responsive_design",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P757 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P757 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P802 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P802 (synthetic accepted project)"
     }
    ]
   },
@@ -15985,13 +15985,13 @@
     "backend"
    ],
    "available_hours": 12,
-   "active_project": "QOYN-P261",
+   "active_project": "RLLY-P261",
    "skills": [
     {
      "skill": "python",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P142 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P142 (synthetic accepted project)"
     },
     {
      "skill": "git",
@@ -16072,13 +16072,13 @@
      "skill": "git",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P246 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P246 (synthetic accepted project)"
     },
     {
      "skill": "data_analysis",
      "level": 1,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P284 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P284 (synthetic accepted project)"
     }
    ]
   },
@@ -16104,7 +16104,7 @@
      "skill": "docker",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P339 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P339 (synthetic accepted project)"
     },
     {
      "skill": "php",
@@ -16160,13 +16160,13 @@
      "skill": "maps_api",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P140 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P140 (synthetic accepted project)"
     },
     {
      "skill": "mongodb",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P799 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P799 (synthetic accepted project)"
     },
     {
      "skill": "mysql",
@@ -16204,7 +16204,7 @@
      "skill": "python",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P839 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P839 (synthetic accepted project)"
     },
     {
      "skill": "chatbot_dev",
@@ -16259,7 +16259,7 @@
      "skill": "html_css",
      "level": 2,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P737 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P737 (synthetic accepted project)"
     },
     {
      "skill": "nextjs",
@@ -16296,13 +16296,13 @@
      "skill": "selenium",
      "level": 4,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P267 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P267 (synthetic accepted project)"
     },
     {
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P100 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P100 (synthetic accepted project)"
     },
     {
      "skill": "technical_writing",
@@ -16341,7 +16341,7 @@
      "skill": "git",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P371 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P371 (synthetic accepted project)"
     },
     {
      "skill": "mongodb",
@@ -16408,13 +16408,13 @@
      "skill": "javascript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P241 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P241 (synthetic accepted project)"
     },
     {
      "skill": "typescript",
      "level": 3,
      "evidence": "accepted_project",
-     "evidence_ref": "QOYN-P114 (synthetic accepted project)"
+     "evidence_ref": "RLLY-P114 (synthetic accepted project)"
     },
     {
      "skill": "web_accessibility",
