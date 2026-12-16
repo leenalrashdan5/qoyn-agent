@@ -78,7 +78,7 @@ def _post(model: str, body: dict) -> requests.Response:
 def _call(prompt: str, system: str, temperature: float, run_id: str | None, operation: str,
           extra_parts: list[dict] | None = None) -> str:
     if not settings.tool_status()["gemini"]["ok"]:
-        raise LLMError("مفتاح Gemini غير مضبوط. أضيفي GEMINI_API_KEY في ملف .env ثم أعيدي تشغيل الخادم.")
+        raise LLMError("مفتاح Gemini غير مضبوط. أضف GEMINI_API_KEY في ملف .env ثم أعد تشغيل الخادم.")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}] + (extra_parts or [])}],
@@ -131,7 +131,7 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
                 break  # try fallback model
             if r.status_code in (400, 401, 403):
                 msg = _error_message(r)
-                raise LLMError(f"رفضت Gemini الطلب ({r.status_code}): {msg}. تحققي من المفتاح GEMINI_API_KEY.")
+                raise LLMError(f"رفضت Gemini الطلب ({r.status_code}): {msg}. تحقق من المفتاح GEMINI_API_KEY.")
             last = f"Gemini أعادت {r.status_code} ({model})"
             if r.status_code == 503:
                 break  # model overloaded: go straight to the next model
@@ -140,7 +140,10 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
                 last = f"انتهت الحصة اليومية للنموذج {model}"
                 break  # quota for the day: go to the next model and skip this one for a while
             time.sleep(2.0)  # 429 / other 5xx: one short retry, then the next model
-    raise LLMError(f"فشل الاتصال بـ Gemini بعد عدة محاولات ({last}). حاولي مرة أخرى بعد قليل.")
+    if all(_cooldown.get(m, 0) > time.time() for m in models):
+        raise LLMError("وصلت كل نماذج Gemini المتاحة لهذا المفتاح إلى حدّها اليومي، فلم يُنفَّذ أي إجراء. "
+                       "اضغط «حاول مرة أخرى» لاحقًا.")
+    raise LLMError(f"تعذّر الوصول إلى Gemini بعد عدة محاولات ({last})، ولم يُنفَّذ أي إجراء. اضغط «حاول مرة أخرى» بعد قليل.")
 
 
 def _error_message(r: requests.Response) -> str:
@@ -161,7 +164,7 @@ def generate_json(prompt: str, *, system: str, run_id: str | None, operation: st
         except (json.JSONDecodeError, ValueError, KeyError, TypeError) as e:
             store.log_tool_call(run_id, "gemini", f"{operation} · validate", "invalid-json", 0, str(e)[:200])
             if attempt == 1:
-                raise LLMError("أعادت Gemini ردًا غير صالح مرتين متتاليتين؛ لم يُتخذ أي إجراء. أعيدي المحاولة.") from e
+                raise LLMError("أعادت Gemini ردًا غير صالح مرتين متتاليتين؛ لم يُتخذ أي إجراء. أعد المحاولة.") from e
             repair = (f"{prompt}\n\nYour previous reply was invalid: {str(e)[:300]}\n"
                       f"Previous reply:\n{text[:3000]}\n\nReturn ONLY corrected JSON that follows the schema exactly.")
             text = _call(repair, system, 0.0, run_id, f"{operation} · repair")

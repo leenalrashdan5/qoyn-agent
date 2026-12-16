@@ -112,14 +112,14 @@ def _connect() -> smtplib.SMTP:
 def send_batch(run_id: str, messages: list[dict]) -> list[dict]:
     """messages: [{tag, to_name, subject, text, html, attachment?}] -> per-message result."""
     if not settings.tool_status()["smtp"]["ok"]:
-        raise MailError("إعدادات SMTP غير مكتملة. أضيفي SMTP_HOST وSMTP_USER وSMTP_PASSWORD وINVITE_INBOX في ملف .env.")
+        raise MailError("إعدادات SMTP غير مكتملة. أضف SMTP_HOST وSMTP_USER وSMTP_PASSWORD وINVITE_INBOX في ملف .env.")
     t0 = time.monotonic()
     try:
         server = _connect()
     except (smtplib.SMTPException, OSError) as e:
         store.log_tool_call(run_id, "smtp", f"connect {settings.smtp_host}:{settings.smtp_port}", "error",
                             int((time.monotonic() - t0) * 1000), str(e))
-        hint = " (تحققي من كلمة مرور التطبيق)" if isinstance(e, smtplib.SMTPAuthenticationError) else ""
+        hint = " (تحقق من كلمة مرور التطبيق)" if isinstance(e, smtplib.SMTPAuthenticationError) else ""
         raise MailError(f"تعذّر الاتصال بخادم البريد: {e.__class__.__name__}{hint}") from e
     store.log_tool_call(run_id, "smtp", f"connect+login {settings.smtp_host}:{settings.smtp_port}", "ok",
                         int((time.monotonic() - t0) * 1000))

@@ -214,7 +214,7 @@ def create_run(request: Request, brief: str = Form(""), notify_email: str = Form
     elif mail and not mailer.valid_email(mail):
         error = "البريد الإلكتروني غير صحيح. اكتبه كاملًا مثل name@example.com أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
-        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاولي بعد قليل."
+        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاول بعد قليل."
     elif not settings.tool_status()["gemini"]["ok"]:
         error = "مفتاح Gemini غير مضبوط في ملف .env؛ لا يمكن للوكيل التخطيط بدونه."
     if error:
@@ -492,6 +492,8 @@ def report_pdf(request: Request, run_id: str):
 
 @app.get("/runs/{run_id}/audit.json")
 def audit_json(run_id: str):
+    if not store.get_run(run_id):
+        return JSONResponse({"error": "هذا الطلب غير موجود."}, status_code=404)
     return JSONResponse(audit.entries(run_id))
 
 

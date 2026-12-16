@@ -9,3 +9,4 @@ reportlab>=4.0
 arabic-reshaper>=3.0
 python-bidi>=0.4.2
 tzdata>=2024.1
+pytest>=8.0           # only for the offline tests (python -m pytest -q tests)
