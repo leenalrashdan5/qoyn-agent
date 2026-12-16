@@ -66,13 +66,15 @@
     <div class="status danger">
       <div class="ic">!</div>
       <div class="grow"><h2>توقف الوكيل بأمان</h2><p>{{ run.status_detail }}</p></div>
-      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn" type="submit">حاول مرة أخرى</button></form>
+      <div class="row" style="flex-wrap:nowrap"><a class="btn ghost" href="/?edit={{ run.id }}" data-edit>عدّل الوصف</a>
+      <form method="post" action="/runs/{{ run.id }}/retry"><button class="btn primary" type="submit">حاول مرة أخرى</button></form></div>
     </div>
+    <p class="tiny muted">لم يُنفَّذ أي إجراء خارجي، فإعادة المحاولة آمنة وتكمل من الخطوة التي توقف عندها.</p>
   {% elif st == "invalid_input" %}
     <div class="status neutral">
       <div class="ic">✎</div>
       <div class="grow"><h2>نحتاج وصفًا أوضح للمشروع</h2><p>{{ run.status_detail }}</p></div>
-      <a class="btn" href="/">عدّل الوصف</a>
+      <a class="btn primary" href="/?edit={{ run.id }}" data-edit>عدّل الوصف</a>
     </div>
   {% elif st == "rejected" %}
     <div class="status neutral">
@@ -91,7 +93,8 @@
       <div class="ic"></div>
       <div class="grow">
         <h2>{% if current %}{{ STEP_AR[current.action] }}…{% else %}الوكيل يقرأ وصفك ويبني خطة خاصة بمشروعك…{% endif %}</h2>
-        <p>{% if current and current.reason and (steps | map(attribute='reason') | list).count(current.reason) == 1 %}{{ current.reason }}{% else %}تتحدث هذه الصفحة تلقائيًا، لا داعي لإعادة تحميلها.{% endif %}</p>
+        <p>{% if current and current.reason and (steps | map(attribute='reason') | list).count(current.reason) == 1 %}{{ current.reason }}{% else %}تتحدّث الصفحة تلقائيًا، فلا حاجة لإعادة تحميلها.{% endif %}</p>
+        <p class="wait-note tiny" data-wait><span data-elapsed></span></p>
       </div>
     </div>
   {% endif %}
@@ -114,7 +117,7 @@
             {% if state.team %}<div><span>تغطية المهارات الأساسية</span><b style="color:var(--brand)">{{ state.team.critical_coverage | int }}٪</b></div>{% endif %}
           </div>
         {% else %}
-          <div class="reading"><span class="spinner" aria-hidden="true"></span><span>يظهر الملخص بعد أن يفهم الوكيل وصفك.</span></div>
+          {% if st in ["planning", "running"] %}<div class="reading"><span class="spinner" aria-hidden="true"></span><span>يظهر الملخص بعد أن يفهم الوكيل وصفك.</span></div>{% else %}<div class="reading">وصفك كما كتبته:</div>{% endif %}
           <blockquote class="brief-quote">{{ run.brief }}</blockquote>
         {% endif %}
       </section>

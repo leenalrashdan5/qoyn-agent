@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}عمل الوكيل{% endblock %}
 {% block body %}
-<div id="live" data-run="{{ run.id }}">{% include "_live_person.html" if run.state.kind == "person" else "_live.html" %}</div>
+<div id="live" data-run="{{ run.id }}" data-started="{{ run.created_at }}" data-brief="{{ run.brief }}">{% include "_live_person.html" if run.state.kind == "person" else "_live.html" %}</div>
 {% endblock %}
 {% block footer_extra %}<a class="tiny" href="/runs/{{ run.id }}/details">السجل التقني للتدقيق</a>{% endblock %}
 {% block scripts %}
@@ -31,6 +31,18 @@
     if (['planning', 'running'].includes(st)) setTimeout(tick, 1200);
   }
   setTimeout(tick, 600);
+  /* how long it has been working, and what to expect when it is slow */
+  const EN = document.documentElement.lang === 'en', t0 = Date.parse(live.dataset.started) || Date.now();
+  setInterval(() => {
+    const el = live.querySelector('[data-elapsed]'); if (!el) return;
+    const s = Math.max(0, Math.round((Date.now() - t0) / 1000));
+    el.textContent = s < 60 ? (EN ? `Working for ${s} s · usually under a minute.` : `الوقت حتى الآن: ${s} ث · يستغرق عادةً أقل من دقيقة.`)
+      : (EN ? `Taking longer than usual (${Math.floor(s / 60)} min). The model may be busy; this page keeps updating, and if the agent stops it will say why.`
+            : `يستغرق وقتًا أطول من المعتاد (${Math.floor(s / 60)} د). قد يكون النموذج مشغولًا؛ ستبقى الصفحة تتحدّث، وإذا توقف الوكيل سيوضح السبب.`);
+    el.parentNode.classList.toggle('slow', s >= 60);
+  }, 1000);
+  /* "edit the brief": take the text back to the home box */
+  live.addEventListener('click', e => { if (e.target.closest('[data-edit]')) sessionStorage.setItem('rlly-brief', live.dataset.brief); });
   live.addEventListener('click', e => { const li = e.target.closest('.plan li.step.done'); if (li) li.classList.toggle('open'); });
   live.addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); if (b) { b.disabled = true; b.innerHTML = '<span class="spinner"></span> ' + (document.documentElement.lang === 'en' ? 'One moment…' : 'لحظة…'); } });
 })();

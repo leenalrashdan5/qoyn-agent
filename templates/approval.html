@@ -11,7 +11,7 @@
     <h1 style="font-size:28px">{{ req.project_title }}</h1>
     <p class="lead">{{ req.summary }}</p>
   </div>
-  {% if waiting %}<a class="btn" href="#decide">انتقل للقرار ↓</a>{% endif %}
+  {% if waiting %}<a class="btn" href="#decide">انتقل للقرار ↓</a><a class="btn primary dock" href="#decide">انتقل للقرار ↓</a>{% endif %}
 </div>
 
 {% set err = request.query_params.get('err') %}
@@ -226,5 +226,10 @@
 {% endblock %}
 {% block footer_extra %}<a class="tiny" href="/runs/{{ run.id }}/details">السجل التقني للتدقيق</a>{% endblock %}
 {% block scripts %}
+<script>
+(() => { const d = document.getElementById('decide'), k = document.querySelector('.dock'); if (!d || !k || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([e]) => { k.style.visibility = e.isIntersecting ? 'hidden' : 'visible'; }, { threshold: 0.05 }).observe(d); })();
+</script>
+
 <script>document.querySelector('form.decide')?.addEventListener('submit', e => { setTimeout(() => e.target.querySelectorAll('button').forEach(b => b.disabled = true), 0); });</script>
 {% endblock %}

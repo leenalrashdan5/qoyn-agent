@@ -241,7 +241,6 @@ main:has(.home) > .wrap { max-width: none; padding: 0; }
 .status.ok .ic { background: var(--ok); color: #fff; }
 .status.danger { border-color: var(--danger-line); background: var(--rose-soft); }
 .status.danger .ic { background: var(--danger); color: #fff; }
-.thinking-card h2::after { content: ""; display: inline-block; width: 1.2em; text-align: start; animation: dots 1.2s steps(4) infinite; }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 .thinking-card .ic { background: var(--c-soft); }
 .thinking-card .ic::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); animation: beat 1.2s ease-in-out infinite; }
@@ -523,3 +522,24 @@ html[dir=ltr] .flow i { transform: scaleX(-1); display: inline-block; }
 .top-nav > a.side-switch:hover { background: var(--c-soft); color: var(--c); }
 .knows2 { margin-bottom: var(--s4); }
 .k-list { height: 180px; }
+
+.wait-note { margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.wait-note.slow { color: var(--warn); }
+.status.danger + .tiny, .status + p.tiny { margin-top: 8px; }
+.skip { position: absolute; inset-inline-start: 12px; top: -48px; z-index: 50; background: var(--c); color: #fff; padding: 8px 14px; border-radius: 8px; }
+.skip:focus { top: 8px; }
+.menu { max-width: calc(100vw - 24px); }
+@media (max-width: 640px) {
+  [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .row[style*="nowrap"] { flex-wrap: wrap !important; }
+  .btn { min-height: 44px; }
+}
+
+.dock { display: none; }
+@media (max-width: 1100px) {
+  .dock { display: flex; position: fixed; z-index: 40; inset-inline: 16px; bottom: 16px; justify-content: center; height: 50px; box-shadow: 0 10px 30px -10px rgba(28,43,82,.6); }
+  body:has(.decide:target) .dock, body:has(.decide:focus-within) .dock { display: none; }
+  .decide { scroll-margin-top: 80px; }
+  main:has(.dock) { padding-bottom: 110px; }
+}
+#live .g-main:has(> aside:first-child) { grid-template-columns: minmax(0, 760px); }
