@@ -188,14 +188,14 @@ async def voice(audio: UploadFile = File(...)):
     if len(data) > VOICE_MAX_BYTES:
         return JSONResponse({"error": "التسجيل أطول من المسموح (دقيقتان)."}, status_code=413)
     if len(data) < 2000:
-        return JSONResponse({"error": "التسجيل قصير جدًا، حاول مرة أخرى."}, status_code=400)
+        return JSONResponse({"error": "التسجيل قصير جدًا، الرجاء المحاولة مرة أخرى."}, status_code=400)
     _voice_times.append(now)
     try:
         text = await run_in_threadpool(llm.transcribe, data, "audio/wav" if mime == "audio/x-wav" else mime)
     except llm.LLMError as e:
         return JSONResponse({"error": str(e)}, status_code=502)
     if not text:
-        return JSONResponse({"error": "لم نسمع كلامًا واضحًا، حاول مرة أخرى بصوت أقرب للميكروفون."}, status_code=422)
+        return JSONResponse({"error": "لم نسمع كلامًا واضحًا، الرجاء المحاولة مرة أخرى بصوت أقرب للميكروفون."}, status_code=422)
     return {"text": text[:4000]}
 
 
@@ -214,7 +214,7 @@ def create_run(request: Request, brief: str = Form(""), notify_email: str = Form
     elif mail and not mailer.valid_email(mail):
         error = "البريد الإلكتروني غير صحيح. اكتبه كاملًا مثل name@example.com أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
-        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاول بعد قليل."
+        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. الرجاء المحاولة بعد قليل."
     elif not settings.tool_status()["gemini"]["ok"]:
         error = "مفتاح Gemini غير مضبوط في ملف .env؛ لا يمكن للوكيل التخطيط بدونه."
     if error:
@@ -266,7 +266,7 @@ def join(request: Request, about: str = Form(""), github: str = Form(""), consen
     elif user and not consent:
         error = "لقراءة حسابك على GitHub نحتاج موافقتك (المربع تحت الحقل). أو اترك الحقل فارغًا."
     elif store.runs_last_hour() >= settings.runs_per_hour:
-        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. حاول بعد قليل."
+        error = "تم الوصول للحد الأقصى من التشغيلات في الساعة لهذا العرض التجريبي. الرجاء المحاولة بعد قليل."
     elif not settings.tool_status()["gemini"]["ok"]:
         error = "مفتاح Gemini غير مضبوط؛ لا يمكن للوكيل التخطيط بدونه."
     if error:

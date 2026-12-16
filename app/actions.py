@@ -572,7 +572,7 @@ def act_send_invitations(ctx: Ctx) -> Result:
     ctx.state["emails"] = [e for e in ctx.state["emails"] if e.get("ok")] + results
     ok = sum(1 for e in ctx.state["emails"] if e["ok"])
     if ok == 0:
-        raise MailError("لم تُرسل أي دعوة. راجعي إعدادات SMTP.")
+        raise MailError("لم تُرسل أي دعوة. الرجاء مراجعة إعدادات SMTP.")
     audit.log(ctx.run_id, "agent", "invitations_sent", {"sent": ok, "total": len(team)})
     return Result({"emails": ctx.state["emails"]}, headline=f"وصلت الدعوة إلى {ok} من {_n(len(team), 'طالب')}")
 

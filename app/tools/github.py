@@ -27,7 +27,7 @@ def _headers() -> dict:
 
 def _req(method: str, path: str, run_id: str | None, op: str, **kw) -> requests.Response:
     if not settings.tool_status()["github"]["ok"]:
-        raise GitHubError("توكن GitHub غير مضبوط. أضف GITHUB_TOKEN في ملف .env ثم أعد تشغيل الخادم.")
+        raise GitHubError("توكن GitHub غير مضبوط. الرجاء إضافة GITHUB_TOKEN في ملف .env ثم إعادة تشغيل الخادم.")
     last_exc = None
     for attempt in range(3):
         t0 = time.monotonic()

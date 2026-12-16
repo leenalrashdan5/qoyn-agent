@@ -78,7 +78,7 @@ def _post(model: str, body: dict) -> requests.Response:
 def _call(prompt: str, system: str, temperature: float, run_id: str | None, operation: str,
           extra_parts: list[dict] | None = None) -> str:
     if not settings.tool_status()["gemini"]["ok"]:
-        raise LLMError("مفتاح Gemini غير مضبوط. أضف GEMINI_API_KEY في ملف .env ثم أعد تشغيل الخادم.")
+        raise LLMError("مفتاح Gemini غير مضبوط. الرجاء إضافة GEMINI_API_KEY في ملف .env ثم إعادة تشغيل الخادم.")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}] + (extra_parts or [])}],
@@ -131,7 +131,7 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
                 break  # try fallback model
             if r.status_code in (400, 401, 403):
                 msg = _error_message(r)
-                raise LLMError(f"رفضت Gemini الطلب ({r.status_code}): {msg}. تحقق من المفتاح GEMINI_API_KEY.")
+                raise LLMError(f"رفضت Gemini الطلب ({r.status_code}): {msg}. الرجاء التحقق من المفتاح GEMINI_API_KEY.")
             last = f"Gemini أعادت {r.status_code} ({model})"
             if r.status_code == 503:
                 break  # model overloaded: go straight to the next model
@@ -142,8 +142,8 @@ def _call(prompt: str, system: str, temperature: float, run_id: str | None, oper
             time.sleep(2.0)  # 429 / other 5xx: one short retry, then the next model
     if all(_cooldown.get(m, 0) > time.time() for m in models):
         raise LLMError("وصلت كل نماذج Gemini المتاحة لهذا المفتاح إلى حدّها اليومي، فلم يُنفَّذ أي إجراء. "
-                       "اضغط «حاول مرة أخرى» لاحقًا.")
-    raise LLMError(f"تعذّر الوصول إلى Gemini بعد عدة محاولات ({last})، ولم يُنفَّذ أي إجراء. اضغط «حاول مرة أخرى» بعد قليل.")
+                       "يمكن الضغط على «حاول مرة أخرى» لاحقًا.")
+    raise LLMError(f"تعذّر الوصول إلى Gemini بعد عدة محاولات ({last})، ولم يُنفَّذ أي إجراء. يمكن الضغط على «حاول مرة أخرى» بعد قليل.")
 
 
 def _error_message(r: requests.Response) -> str:
