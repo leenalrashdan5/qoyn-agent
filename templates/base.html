@@ -11,6 +11,7 @@
 <body>
 {% set en = request and request.cookies.get('lang') == 'en' %}
 {% set here = request.url.path if request else '/' %}
+<a class="skip" href="#main">انتقل للمحتوى</a>
 <header class="topbar">
   <div class="bar-in">
     <a class="brand" href="/" aria-label="Rlly"><span class="mk" aria-hidden="true"></span>Rlly</a>
@@ -36,7 +37,7 @@
     </nav>
   </div>
 </header>
-<main><div class="wrap">{% block body %}{% endblock %}</div></main>
+<main id="main"><div class="wrap">{% block body %}{% endblock %}</div></main>
 <footer class="footer"><div class="wrap row between">
   <span>Rlly · نموذج تجريبي، وكل بيانات الطلاب والشركات فيه وهمية ومولّدة للاختبار.</span>
   {% block footer_extra %}{% endblock %}

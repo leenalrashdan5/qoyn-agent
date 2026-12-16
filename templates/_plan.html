@@ -1,3 +1,4 @@
+{% if steps or st in ["planning", "running"] %}
     <section class="card">
       <div class="card-h">
         <div><h2>{{ plan_title or "خطة الوكيل لمشروعك" }}</h2><p>{{ plan_sub or "بنى الوكيل هذه الخطة بنفسه من وصفك، ويعدّلها عندما يكتشف شيئًا جديدًا." }}</p></div>
@@ -12,7 +13,8 @@
         <span class="prog-p">{{ pct }}٪</span>
       </div>{% endif %}
       {% if not steps %}
-        <div class="empty"><span class="spinner" style="color:var(--brand)"></span><p style="margin-top:10px">يبني الوكيل الخطة الآن…</p></div>
+        {% if st in ["planning", "running"] %}<div class="empty"><span class="spinner" style="color:var(--brand)"></span><p style="margin-top:10px">يبني الوكيل الخطة الآن…</p></div>
+        {% else %}<div class="empty"><p>لا توجد خطة لهذا الطلب، لأن الوكيل توقف قبل بنائها.</p></div>{% endif %}
       {% endif %}
       {% set all_reasons = steps | map(attribute='reason') | list %}
       <ol class="plan">
@@ -40,10 +42,11 @@
             </div>
             {% if s.reason and s.status != 'done' and all_reasons.count(s.reason) == 1 %}<div class="why">{{ s.reason }}</div>{% endif %}
             {% if s.status == 'done' and s.output and s.output.headline %}<div class="res">{{ s.output.headline }}</div>{% endif %}
-            {% if s.status == 'done' and s.reason and all_reasons.count(s.reason) == 1 %}<div class="why-h">ليش هالخطوة؟ {{ s.reason }}</div>{% endif %}
+            {% if s.status == 'done' and s.reason and all_reasons.count(s.reason) == 1 %}<div class="why-h">لماذا هذه الخطوة؟ {{ s.reason }}</div>{% endif %}
             {% if s.error %}<div class="err">{{ s.error }}</div>{% endif %}
           </div>
         </li>
       {% endfor %}
       </ol>
     </section>
+{% endif %}

@@ -116,6 +116,7 @@ const data = Object.fromEntries(JSON.parse(document.getElementById('briefData').
 const ta = document.getElementById('brief'), EN = document.documentElement.lang === 'en';
 const fill = id => { ta.value = data[id].text; ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; document.getElementById('briefForm').scrollIntoView({behavior: 'smooth', block: 'center'}); };
 document.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => fill(b.dataset.id)));
+if (location.search.includes('edit=') && !ta.value) { const b = sessionStorage.getItem('rlly-brief'); if (b) { ta.value = b; ta.focus(); } }
 const nm = document.getElementById('nm'), nmh = document.getElementById('nm_h');
 nm.addEventListener('input', () => nmh.value = nm.value);
 document.getElementById('briefForm').addEventListener('submit', () => {
