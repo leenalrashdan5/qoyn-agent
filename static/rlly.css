@@ -543,3 +543,15 @@ html[dir=ltr] .flow i { transform: scaleX(-1); display: inline-block; }
   main:has(.dock) { padding-bottom: 110px; }
 }
 #live .g-main:has(> aside:first-child) { grid-template-columns: minmax(0, 760px); }
+/* the demo panel never pushes the page: its content cannot size the row, it moves only inside */
+.home { min-height: max(760px, calc(100vh - 65px)); }
+.agent { contain: size; overflow: hidden; }
+.agent-stage { min-height: 0; overflow: hidden; }
+.agent-brief { height: 3.4em; min-height: 0; overflow: hidden; }
+.agent-steps { flex: 1; min-height: 0; overflow: hidden; }
+@media (max-width: 1100px) { .agent { contain: none; height: 820px; } }
+@media (max-width: 640px) { .agent { height: 860px; } }
+.agent-steps { scrollbar-width: none; }
+.agent-steps::-webkit-scrollbar { display: none; }
+.agent-steps.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px); }
+.k-list { height: 132px; }

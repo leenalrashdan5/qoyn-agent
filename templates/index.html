@@ -60,7 +60,6 @@
         <li>يتأكد من مهارات الخريج على GitHub</li>
         <li>ينشئ مساحة العمل بعد موافقتك بس</li>
         <li>يتابع كل أسبوع وينبّه قبل التأخير</li>
-        <li>يفهم وصفك بالعامية أو الفصحى أو الإنجليزي</li>
       </ul></div>
     </div>
     <div class="agent-stage" id="agStage">
@@ -161,12 +160,14 @@ document.getElementById('briefForm').addEventListener('submit', () => {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
   const stage = $('agStage'), panel = $('agent');
+  /* the step list has a fixed height: when it fills, it glides to the newest step instead of growing */
+  const follow = () => { const over = list.scrollHeight - list.clientHeight; list.classList.toggle('scrolled', over > 2); if (over > 0) list.scrollTo({top: over, behavior: still ? 'auto' : 'smooth'}); };
   function play(i, swap) {
     if (swap && !still) { stage.classList.add('swap'); timers.forEach(clearTimeout); timers = []; setTimeout(() => { stage.classList.remove('swap'); play(i); }, 320); return; }
     timers.forEach(clearTimeout); timers = []; cur = i;
     tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
     const ex = T.ex[i];
-    list.innerHTML = ''; out.classList.remove('show');
+    list.innerHTML = ''; list.scrollTop = 0; list.classList.remove('scrolled'); out.classList.remove('show');
     $('agN1').textContent = ex.n1; $('agL1').textContent = ex.l1; $('agN2').textContent = ex.n2; $('agL2').textContent = ex.l2;
     let t = 0;
     if (still) { brief.textContent = ex.brief; } else {
@@ -182,7 +183,7 @@ document.getElementById('briefForm').addEventListener('submit', () => {
       else if (head === 'G') { li.className = 'gate'; li.innerHTML = `<span class="m">✋</span><div>${T.gate}</div>`; }
       else { li.innerHTML = `<span class="m">${tick}</span><div>${esc(head)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`; }
       li.setAttribute('data-hide', '');
-      later(() => { list.appendChild(li); requestAnimationFrame(() => { li.classList.add('show'); if (!li.matches('.replan, .gate')) li.classList.add('run'); }); }, t += (still ? 0 : head === 'R' ? 900 : 650));
+      later(() => { list.appendChild(li); requestAnimationFrame(() => { li.classList.add('show'); if (!li.matches('.replan, .gate')) li.classList.add('run'); follow(); }); }, t += (still ? 0 : head === 'R' ? 900 : 650));
       if (!li.matches('.replan, .gate') && head !== 'R' && head !== 'G') later(() => { li.classList.remove('run'); li.classList.add('done'); }, t += (still ? 0 : 700));
     });
     later(() => out.classList.add('show'), t += (still ? 0 : 500));
